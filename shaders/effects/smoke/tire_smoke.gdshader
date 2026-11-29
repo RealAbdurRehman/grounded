@@ -40,6 +40,9 @@ const float MAX_SOFT_M = 0.45;
 const float CABIN_DEPTH_M = 0.25;
 const float CABIN_SOFT_M = 0.35;
 
+const float FAINTEST = 0.02;
+const float EDGE = 0.93;
+
 const float PULL_RADII = 0.35;
 const float MAX_PULL_M = 0.15;
 
@@ -102,7 +105,9 @@ void vertex() {
 
 	strength = INSTANCE_CUSTOM.x * smoothstep(0.0, 0.08, age) * (1.0 - smoothstep(0.45, 1.0, used))
 			* thinning * (1.0 - too_close) * smoothstep(0.3, 1.2, away) * alive;
-	radius = min(radius * COLOR.a, away * widest_on_screen * 1.4) * step(0.004, strength);
+
+	strength = max(strength - FAINTEST, 0.0) / (1.0 - FAINTEST);
+	radius = min(radius * COLOR.a, away * widest_on_screen * 1.4) * step(0.001, strength);
 
 	float soft_m = clamp(radius * SOFT_RADII * smoothstep(0.0, 0.8, age), MIN_SOFT_M, MAX_SOFT_M);
 	ragged = 0.35 * used;
@@ -115,6 +120,7 @@ void vertex() {
 	vec2 turned = vec2(disc.x * turn.x - disc.y * turn.y, disc.x * turn.y + disc.y * turn.x);
 	noise_uv = turned * 0.34 + vec2(seed, fract(seed * 7.31)) + vec2(0.013, -0.021) * age;
 
+	disc *= EDGE;
 	vec3 corner = view_center + vec3(disc * radius, 0.0);
 	vec3 corner_world = (INV_VIEW_MATRIX * vec4(corner, 1.0)).xyz;
 	above_ground = (corner_world.y - timing.y) / GROUND_FADE_M;
@@ -162,15 +168,18 @@ void vertex() {
 }
 
 void fragment() {
+	float rim = dot(disc, disc);
+	if (rim >= EDGE * EDGE) discard;
+	
+
 	vec4 noise = texture(noise_tex, noise_uv);
 	vec2 swirl = noise.gb * 2.0 - 1.0;
 	vec2 bump = vec2(swirl.x * turn.x + swirl.y * turn.y, swirl.y * turn.x - swirl.x * turn.y);
 
 	vec2 torn = disc + bump * 0.25;
 
-	float rim = dot(disc, disc);
 	float body = 1.0 - dot(torn, torn) + (noise.r - 0.6) * 1.8;
-	float density = smoothstep(ragged, 1.0, body) * (1.0 - smoothstep(0.55, 1.0, rim));
+	float density = smoothstep(ragged, 1.0, body) * (1.0 - smoothstep(0.45, EDGE * EDGE, rim));
 
 	vec3 normal = vec3(disc * 0.6 + bump * 0.5, 1.25 - 0.7 * rim);
 	float facing = clamp(dot(normal, sun_view) * 0.4 + 0.45, 0.0, 1.0);

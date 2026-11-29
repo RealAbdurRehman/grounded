@@ -8,6 +8,10 @@ const NOISE_SIZE: int = 256
 
 const MIN_RATE: float = 0.03
 
+const CROWD_FROM: int = 2
+const CROWD_THINNING: float = 0.125
+const LEAST_SHARE: float = 0.75
+
 const TRAIL_PUFFS_PER_S: float = 16.0
 const TRAIL_SPACING_M: float = 0.7
 const MAX_TRAIL_PUFFS_PER_S: float = 34.0
@@ -67,6 +71,9 @@ var _born_at: PackedVector3Array = PackedVector3Array()
 var _dies_s: PackedFloat32Array = PackedFloat32Array()
 
 var _next: int = 0
+
+var _smoking: int = 0
+var _share: float = 1.0
 
 var _clock_s: float = 0.0
 var _empty_s: float = WARM_UP_S
@@ -144,6 +151,9 @@ func _process(_delta: float) -> void:
 func step(delta: float) -> void:
 	_clock_s += delta
 
+	_share = clampf(1.0 - CROWD_THINNING * float(_smoking - CROWD_FROM), LEAST_SHARE, 1.0)
+	_smoking = 0
+
 	for i in range(sources.size()):
 		var wheel: Wheel = _vehicle.wheels[i]
 		var source: TireSmokeSource = sources[i]
@@ -154,6 +164,8 @@ func step(delta: float) -> void:
 			_owed_trail[i] = 0.0
 			_owed_boil[i] = 0.0
 			continue
+
+		_smoking += 1
 
 		_read_contact(wheel, source.rate)
 		_emit(i, delta)
@@ -198,14 +210,14 @@ func _emit(index: int, delta: float) -> void:
 		MAX_TRAIL_PUFFS_PER_S,
 	)
 
-	_owed_trail[index] += trail_per_s * lerpf(0.5, 1.0, rate) * delta
+	_owed_trail[index] += trail_per_s * lerpf(0.5, 1.0, rate) * _share * delta
 
 	while _owed_trail[index] >= 1.0:
 		_owed_trail[index] -= 1.0
 		_spawn_trail(randf() * delta)
 
 	var spinning: float = minf(absf(_contact.slip_mps) / FULL_BOIL_SLIP_MPS, 1.0)
-	_owed_boil[index] += BOIL_PUFFS_PER_S * rate * spinning * delta
+	_owed_boil[index] += BOIL_PUFFS_PER_S * rate * spinning * _share * delta
 
 	while _owed_boil[index] >= 1.0:
 		_owed_boil[index] -= 1.0
@@ -294,7 +306,8 @@ func _add_puff(
 		Vector3(_contact.wind.x, _contact.wind.z, size_m),
 	)
 
-	var custom := Color(opacity, growth_m, randf(), 0.0)
+	var thicker: float = 1.0 - pow(1.0 - clampf(opacity, 0.0, 1.0), 1.0 / _share)
+	var custom := Color(thicker, growth_m, randf(), 0.0)
 
 	multimesh.set_instance_transform(_next, Transform3D(data, start))
 	multimesh.set_instance_custom_data(_next, custom)

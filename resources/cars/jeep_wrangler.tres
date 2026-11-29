@@ -124,6 +124,7 @@ approach_angle_deg = 17.0
 departure_angle_deg = 12.0
 collision = ExtResource("4_1852c")
 panels = Array[ExtResource("12_sif40")]([SubResource("Resource_4m5w4"), SubResource("Resource_6g1dl"), SubResource("Resource_unedq"), SubResource("Resource_g1ffx"), SubResource("Resource_mcu5i")])
+crush_share = 0.2
 mass_kg = 2315.0
 wheelbase_m = 3.008
 front_track_m = 1.7

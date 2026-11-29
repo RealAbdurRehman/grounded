@@ -13,22 +13,55 @@ const RESTITUTION: float = 0.1 # 0.1 is realistic.
 const MIN_WIDTH_M: float = 0.5
 const MAX_WIDTH_M: float = 1.8
 
-## No point on the body is pushed further than this.
-const MAX_OFFSET_M: float = 0.6
+const SIDE_ZONE_M: float = 0.45
+const ROOF_ZONE_M: float = 0.3
+const FLOOR_ZONE_M: float = 0.15
 
-const BOW_SHARE: float = 0.3
+const STIFF_ZONE_M: float = 0.12
 
-const BUCKLE_AT_M: float = 0.38
-const BUCKLE_FRONT_M: float = 0.16
-const BUCKLE_BACK_M: float = 0.36
+const MAX_STRAIN: float = 0.65
 
-const BUCKLE_SHARE: float = 1.3
-const BUCKLE_REACH: float = 1.6
+const EDGE_M: float = 0.2
+const EDGE_PER_CRUSH: float = 0.8
+const MAX_EDGE_REACH_M: float = 0.6
 
-const FOLD_SHARE: float = 0.1
-const CRINKLE_SHARE: float = 0.25
+const AHEAD_M: float = 0.35
 
-const ROUGH_MAX_CRUSH_M: float = 0.12
+const STRAIGHT_ALIGNMENT: float = 0.85
+
+const FOLD_PER_CRUSH: float = 0.35
+const MAX_FOLD_M: float = 0.11
+const FOLD_AT: float = 0.45
+const FOLD_HALF_M: float = 0.3
+
+const CRINKLE_ALONG: float = 0.12
+const CRINKLE_ASIDE: float = 0.09
+const CRINKLE_UP_TO_M: float = 0.3
+
+const SCUFF_DEPTH_M: float = 0.35
+
+const TIRE_ROOM_M: float = 0.04
+const TIRE_SOFT_M: float = 0.25
+const TIRE_GAP_KEEP: float = 0.85
+const SIDE_OPEN_M: float = 3.0
+
+const LEAST_SHIFT_M: float = 0.002
+
+const GRIT_DEPTH_M: float = 0.7
+const GRIT_EDGE_M: float = 0.4
+const GRIT_FULL_CRUSH_M: float = 0.4
+
+const LEAST_GRIT: float = 0.02
+const VISIBLE_GRIT: float = 0.1
+
+const SCRAPE_DEPTH_M: float = 0.18
+const SCRAPE_EDGE_M: float = 0.05
+
+const JAG_M: float = 0.07
+const CREASE_SHARPEN: float = 0.8
+
+const MAX_WHEEL_BACK_M: float = 0.4
+const MAX_WHEEL_IN_M: float = 0.12
 
 const BROAD_LUMPS_PER_M: float = 7.0
 const FINE_LUMPS_PER_M: float = 22.0
@@ -63,23 +96,13 @@ const SAME_CRASH_S: float = 0.03
 const SAME_CRASH_M: float = 1.2
 const SAME_CRASH_ALIGNMENT: float = 0.7
 
-# Between two dents that are close, area in the middle is pulled in too to avoid creating a point.
-const BRIDGE_SHARE: float = 0.6
-
-const SPREAD_PER_DEPTH: float = 1.4
-const MAX_RADIUS_M: float = 0.7
-
-const BRIDGE_MAX_GAP_M: float = 1.4
-const BRIDGE_MIN_GAP_M: float = 0.25
-const BRIDGE_ALIGNMENT: float = 0.5
-
 const ANIMATION_S: float = 0.18
-
 const SETTLE_S: float = 0.5
 
 const UPLOAD_BUDGET_USEC: int = 3000
 
 const MAX_APPLIED: int = 16
+const MAX_HULL_JOBS: int = 64
 
 const START_AFTER_TICKS: int = 30
 
@@ -112,6 +135,9 @@ class Piece extends RefCounted:
 	var dirty: bool = false
 	var deformed: bool = false
 
+	var painted: bool = false
+	var worn: bool = false
+
 	var busy: bool = false
 	var task: int = -1
 
@@ -128,6 +154,7 @@ class Piece extends RefCounted:
 	var progress: float = 0.0
 
 	var rest_pos: PackedVector3Array
+	var rest_floats: PackedFloat32Array
 	var pos: PackedVector3Array
 
 	var auth_normal: PackedVector3Array
@@ -151,6 +178,10 @@ class Piece extends RefCounted:
 	var w_dirt: PackedFloat32Array
 	var w_rough: PackedFloat32Array
 
+	var w_grit: PackedFloat32Array
+	var w_scrape: PackedFloat32Array
+	var w_jag: PackedVector3Array
+
 	var w_vert_start: PackedInt32Array
 	var w_verts: PackedInt32Array
 
@@ -166,6 +197,38 @@ class Piece extends RefCounted:
 	var cells: Dictionary = { }
 
 
+class WheelSpot extends RefCounted:
+	var wheel: Wheel
+	var built: Vector3
+	var moved: Vector3 = Vector3.ZERO
+
+
+class WheelBlock extends RefCounted:
+	var center: Vector3
+
+	var radius: float
+	var half: float
+
+	var move: float
+	var sideways: bool
+
+	var area: AABB
+
+
+	func copy() -> WheelBlock:
+		var made := WheelBlock.new()
+		made.center = center
+		made.radius = radius
+
+		made.half = half
+		made.move = move
+
+		made.sideways = sideways
+		made.area = area
+
+		return made
+
+
 class Job extends RefCounted:
 	var pieces: Array[Piece] = []
 	var next: int = 0
@@ -178,7 +241,12 @@ class Job extends RefCounted:
 
 	var plane: float
 	var crush: float
-	var radius: float
+
+	var zone: float
+	var edge: float
+
+	var grit: float = 0.0
+	var blocks: Array[WheelBlock] = []
 
 	var center_side: float
 	var center_up: float
@@ -193,8 +261,6 @@ class Job extends RefCounted:
 
 	var slab: int = 0
 	var started: bool = false
-
-	var fills: bool = false
 
 	var carve: bool = false
 
@@ -212,9 +278,11 @@ var prepared: int = 0
 var _car: RigidBody3D
 var _all_bounds: AABB
 
-var _crush_share: float = 0.25
-var _max_crush_m: float = 0.12
+var _crush_share: float = 1.0
 var _crumple_zone_m: float = 1.2
+
+var _wheels: Array[WheelSpot] = []
+var _grit: CrashGrit = CrashGrit.new()
 
 var _queue: Array[Piece] = []
 var _jobs: Array[Job] = []
@@ -232,7 +300,6 @@ var _group: int = -1
 var _group_job: Job = null
 
 var _applied: Array[Job] = []
-var _recent: Array[Job] = []
 
 var _hull_shapes: Dictionary = { }
 var _hull_queue: Array[CollisionShape3D] = []
@@ -251,8 +318,9 @@ func _init(car: RigidBody3D, model: Node3D) -> void:
 	var body := car.get_node_or_null(^"Body") as CarBody
 	if body != null and body.definition != null:
 		_crush_share = body.definition.crush_share
-		_max_crush_m = body.definition.max_crush_m
 		_crumple_zone_m = body.definition.crumple_zone_m
+
+	CrashGrit.overlay()
 
 	car.tree_exiting.connect(_stop_threads)
 	var to_car_root: Transform3D = car.global_transform.affine_inverse()
@@ -272,6 +340,7 @@ func _init(car: RigidBody3D, model: Node3D) -> void:
 
 		var paint := piece.material as BaseMaterial3D
 		if paint != null and paint.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED:
+			piece.painted = true
 			paint.vertex_color_use_as_albedo = true
 
 		piece.to_car = to_car_root * mesh_node.global_transform
@@ -331,7 +400,9 @@ func repair() -> void:
 	_jobs.clear()
 	_hits.clear()
 	_applied.clear()
-	_recent.clear()
+
+	for spot in _wheels:
+		spot.moved = Vector3.ZERO
 
 	_hull_due = false
 	_hull_restore = true
@@ -346,11 +417,16 @@ func repair() -> void:
 		piece.tangent = piece.auth_tangent.duplicate()
 
 		piece.w_pos = piece.w_rest.duplicate()
+
 		piece.w_dirt.fill(0.0)
+		piece.w_grit.fill(0.0)
+		piece.w_scrape.fill(0.0)
+
 		piece.color.fill(Color.WHITE)
 
 		piece.face = _rest_faces(piece)
 
+		piece.worn = false
 		piece.deformed = false
 		piece.dirty = true
 
@@ -395,7 +471,10 @@ func _start_crashes() -> void:
 		for crash in crashes:
 			if (
 				(crash["push"] as Vector3).dot(hit["push"]) > SAME_CRASH_ALIGNMENT
-				and (crash["middle"] as Vector3).distance_to(hit["middle"]) < SAME_CRASH_M
+				and absf(
+					((crash["middle"] as Vector3) - (hit["middle"] as Vector3)).dot(hit["push"])
+				)
+				< SAME_CRASH_M
 			):
 				crash["points"] = (crash["points"] as PackedVector3Array) + (
 					hit["points"] as PackedVector3Array
@@ -418,6 +497,12 @@ func _start_crashes() -> void:
 func _start_job(points: PackedVector3Array, push: Vector3, delta_v: float) -> void:
 	if _jobs.size() >= MAX_JOBS:
 		return
+
+	var main: int = push.abs().max_axis_index()
+	if absf(push[main]) > STRAIGHT_ALIGNMENT:
+		var straight := Vector3.ZERO
+		straight[main] = signf(push[main])
+		push = straight
 
 	var touch: PackedVector3Array = _probe(points, push)
 
@@ -455,50 +540,171 @@ func _start_job(points: PackedVector3Array, push: Vector3, delta_v: float) -> vo
 
 	job.axis /= float(touch.size())
 
-	job.crush = _crush_m(delta_v, clampf(side_high - side_low, MIN_WIDTH_M, MAX_WIDTH_M))
-	if job.crush < 0.005:
-		return
-
 	job.center_side = (side_low + side_high) * 0.5
 	job.center_up = (up_low + up_high) * 0.5
 	job.half_side = (side_high - side_low) * 0.5
 	job.half_up = (up_high - up_low) * 0.5
 
-	var already: float = _depth_there(job)
-	job.radius = clampf(
-		maxf(0.2 + 0.8 * job.crush, SPREAD_PER_DEPTH * (job.crush + already)),
-		0.3,
-		MAX_RADIUS_M,
+	var surface: Vector2 = _surface(job)
+	job.plane = maxf(job.plane, surface.x)
+
+	var already: float = maxf(job.plane - surface.y, 0.0) if surface.y < INF else 0.0
+	job.zone = _zone_left(job)
+
+	var width: float = clampf(side_high - side_low, MIN_WIDTH_M, MAX_WIDTH_M)
+	var reach: float = job.zone * MAX_STRAIN
+
+	job.crush = reach * tanh(_crush_m(delta_v, width, already) / reach)
+	if job.crush < 0.005:
+		return
+
+	job.edge = minf(EDGE_M + EDGE_PER_CRUSH * job.crush, MAX_EDGE_REACH_M)
+
+	var full_crush: float = _crush_m(delta_v, width, 0.0) / _crush_share
+	job.grit = smoothstep(0.02, GRIT_FULL_CRUSH_M, full_crush)
+
+	_block_wheels(job)
+	_queue_job(job)
+
+
+func add_wheel(wheel: Wheel) -> void:
+	var spot := WheelSpot.new()
+	spot.wheel = wheel
+	spot.built = _car.to_local(wheel.global_position)
+
+	_wheels.append(spot)
+
+
+func wheel_moved(wheel: Wheel) -> Vector3:
+	for spot in _wheels:
+		if spot.wheel == wheel:
+			return spot.moved
+
+	return Vector3.ZERO
+
+
+func _block_wheels(job: Job) -> void:
+	if absf(job.push.y) > STRAIGHT_ALIGNMENT:
+		return
+
+	var flat := Vector3(job.push.x, 0.0, job.push.z)
+	var limit := Vector3(MAX_WHEEL_IN_M, 0.0, MAX_WHEEL_BACK_M)
+
+	for spot in _wheels:
+		if not is_instance_valid(spot.wheel) or spot.wheel.detached:
+			continue
+
+		var config: SuspensionConfig = spot.wheel.suspension_config
+
+		var center: Vector3 = spot.built + spot.moved
+		center.y = _car.to_local(spot.wheel.hub_world_position()).y
+
+		var depth: float = center.dot(job.push) - job.plane
+		if depth - config.wheel_radius >= job.zone:
+			continue
+
+		var move: float = 0.0
+		if depth < job.zone:
+			move = job.crush * minf(1.0 - depth / job.zone, 1.0) * _edge_weight(job, center)
+
+		for axis in [0, 2]:
+			if absf(flat[axis]) > 0.01:
+				var room: float = limit[axis] - spot.moved[axis] * signf(flat[axis])
+				move = minf(move, maxf(room, 0.0) / absf(flat[axis]))
+
+		var block := WheelBlock.new()
+		block.center = center
+		block.radius = config.wheel_radius + TIRE_ROOM_M
+		block.half = config.width_m() * 0.5 + TIRE_ROOM_M
+		block.move = move
+		block.sideways = absf(job.push.x) > absf(job.push.z)
+
+		block.area = _block_area(block, maxf(job.crush * 1.3, move) / TIRE_GAP_KEEP)
+
+		job.blocks.append(block)
+		spot.moved += flat * move
+
+
+func _block_area(block: WheelBlock, reach: float) -> AABB:
+	var outer: float = block.radius + TIRE_SOFT_M
+
+	var low := Vector3(block.half + reach, outer, outer)
+	var high: Vector3 = low
+
+	if not block.sideways:
+		low = Vector3(block.half + TIRE_SOFT_M, outer, block.radius + reach)
+		high = low
+
+		if block.center.x > 0.0:
+			high.x = SIDE_OPEN_M
+		else:
+			low.x = SIDE_OPEN_M
+
+	return AABB(block.center - low, low + high)
+
+
+func _tire_hold(block: WheelBlock, point: Vector3) -> float:
+	var from: Vector3 = point - block.center
+	var outer: float = block.radius + TIRE_SOFT_M
+
+	if block.sideways:
+		var around: float = Vector2(from.y, from.z).length()
+		if around >= outer or point.x * block.center.x <= 0.0:
+			return 0.0
+
+		return 1.0 - smoothstep(block.radius, outer, around)
+
+	var height: float = absf(from.y)
+	var inward: float = absf(block.center.x) - block.half - point.x * signf(block.center.x)
+	if height >= outer or inward >= TIRE_SOFT_M:
+		return 0.0
+
+	return (
+		(1.0 - smoothstep(block.radius, outer, height))
+		* (1.0 - smoothstep(0.0, TIRE_SOFT_M, inward))
 	)
 
-	_queue_job(job)
-	_bridge(job)
 
-	_recent.append(job)
-	if _recent.size() > MAX_APPLIED:
-		_recent.pop_front()
+func _against_tire(block: WheelBlock, point: Vector3, push: Vector3, along: float) -> float:
+	var from: Vector3 = point - block.center
+
+	var chord: float = block.half
+	if not block.sideways:
+		chord = sqrt(maxf(block.radius * block.radius - from.y * from.y, 0.0))
+
+	var ahead: float = -from.dot(push)
+	var gap: float = (absf(ahead) - chord) * TIRE_GAP_KEEP
+
+	if gap <= 0.0:
+		return block.move
+
+	if ahead >= 0.0:
+		return minf(along, block.move + gap)
+
+	return maxf(along, block.move - gap)
 
 
 func _queue_job(job: Job) -> void:
+	var far: float = job.plane + job.zone
+	for block in job.blocks:
+		if block.move > 0.0:
+			far = maxf(far, block.center.dot(job.push) + block.radius + block.move / TIRE_GAP_KEEP)
+
 	var corners: Array[Vector3] = []
 	for a in [-1.0, 1.0]:
 		for b in [-1.0, 1.0]:
-			for c in [-0.5, 2.5]:
+			for c in [job.plane - AHEAD_M, far]:
 				corners.append(
-					job.side * (job.center_side + a * (job.half_side + job.radius * BUCKLE_REACH))
-					+ job.up * (job.center_up + b * (job.half_up + job.radius * BUCKLE_REACH))
-					+ job.push * (job.plane + c * job.radius)
+					job.side * (job.center_side + a * (job.half_side + job.edge))
+					+ job.up * (job.center_up + b * (job.half_up + job.edge)) + job.push * c
 				)
 
 	job.box = AABB(corners[0], Vector3.ZERO)
 	for corner in corners:
 		job.box = job.box.expand(corner)
 
-	job.low = Vector3i((job.box.position / CELL_M).floor())
-	job.high = Vector3i((job.box.end / CELL_M).floor())
-
 	for piece in pieces:
-		if not piece.skip and piece.bounds.intersects(job.box):
+		if not piece.skip and piece.bounds.grow(piece.reach).intersects(job.box):
 			job.pieces.append(piece)
 
 	job.pieces.sort_custom(
@@ -512,102 +718,62 @@ func _queue_job(job: Job) -> void:
 	_jobs.append(job)
 
 
-func _depth_there(job: Job) -> float:
-	var middle: Vector3 = _rect_centre(job)
-	var along: Vector3 = job.side * job.half_side
+func _surface(job: Job) -> Vector2:
+	var found := Vector2(INF, INF)
 
-	var depth: float = 0.0
-	for point in [middle, middle - along, middle + along]:
-		depth = maxf(depth, (_crushed_by(point, _recent) - point).dot(job.push))
-
-	return depth
-
-
-func _rect_centre(job: Job) -> Vector3:
-	return job.side * job.center_side + job.up * job.center_up + job.push * job.plane
-
-
-func _rect_reach(job: Job, direction: Vector3) -> float:
-	return absf(job.side.dot(direction)) * job.half_side + absf(job.up.dot(direction)) * job.half_up
-
-
-func _bridge(job: Job) -> void:
-	if _jobs.size() >= MAX_JOBS:
-		return
-
-	var best: Job = null
-	var best_gap: float = BRIDGE_MAX_GAP_M
-
-	for other in _recent:
-		if other.push.dot(job.push) < BRIDGE_ALIGNMENT:
+	for child in _car.get_children():
+		var node := child as CollisionShape3D
+		if node == null or not node.shape is ConvexPolygonShape3D:
 			continue
 
-		var push: Vector3 = (job.push + other.push).normalized()
+		var now: PackedVector3Array = (node.shape as ConvexPolygonShape3D).points
+		var built: PackedVector3Array = _hull_shapes.get(node, now)
 
-		var side: Vector3 = push.cross(Vector3.UP)
-		if side.length_squared() < 0.01:
-			side = Vector3.RIGHT
+		found.x = minf(found.x, _front_of(job, node.transform, now))
+		found.y = minf(found.y, _front_of(job, node.transform, built))
 
-		side = side.normalized()
-		var up: Vector3 = push.cross(side).normalized()
+	if found.x == INF:
+		found.x = job.plane
 
-		var between: Vector3 = _rect_centre(other) - _rect_centre(job)
+	return found
 
-		var gap: float = absf(between.dot(side)) - _rect_reach(job, side) - _rect_reach(other, side)
-		var rise: float = absf(between.dot(up)) - _rect_reach(job, up) - _rect_reach(other, up)
 
-		if gap < BRIDGE_MIN_GAP_M or gap >= best_gap or rise > 0.0:
-			continue
+func _front_of(job: Job, frame: Transform3D, points: PackedVector3Array) -> float:
+	var front: float = INF
 
-		best = other
-		best_gap = gap
+	for point in points:
+		var at: Vector3 = frame * point
 
-	if best == null:
-		return
+		if (
+			absf(at.dot(job.side) - job.center_side) <= job.half_side
+			and absf(at.dot(job.up) - job.center_up) <= job.half_up
+		):
+			front = minf(front, at.dot(job.push))
 
-	var bridge := Job.new()
-	bridge.fills = true
+	return front
 
-	bridge.push = (job.push + best.push).normalized()
 
-	bridge.side = bridge.push.cross(Vector3.UP)
-	if bridge.side.length_squared() < 0.01:
-		bridge.side = Vector3.RIGHT
+func _zone_left(job: Job) -> float:
+	var push: Vector3 = job.push
+	var upright: float = ROOF_ZONE_M if push.y < 0.0 else FLOOR_ZONE_M
 
-	bridge.side = bridge.side.normalized()
-	bridge.up = bridge.push.cross(bridge.side).normalized()
-
-	var a: Vector3 = _rect_centre(job)
-	var b: Vector3 = _rect_centre(best)
-
-	bridge.axis = (a + b) * 0.5
-	bridge.plane = minf(a.dot(bridge.push), b.dot(bridge.push))
-
-	var a_side: float = a.dot(bridge.side)
-	var b_side: float = b.dot(bridge.side)
-
-	var inner_a: float = a_side + _rect_reach(job, bridge.side) * signf(b_side - a_side)
-	var inner_b: float = b_side + _rect_reach(best, bridge.side) * signf(a_side - b_side)
-
-	bridge.center_side = (inner_a + inner_b) * 0.5
-	bridge.half_side = absf(inner_a - inner_b) * 0.5
-
-	var low: float = minf(
-		a.dot(bridge.up) - _rect_reach(job, bridge.up),
-		b.dot(bridge.up) - _rect_reach(best, bridge.up),
-	)
-	var high: float = maxf(
-		a.dot(bridge.up) + _rect_reach(job, bridge.up),
-		b.dot(bridge.up) + _rect_reach(best, bridge.up),
+	var zone: float = (
+		_crumple_zone_m * push.z * push.z
+		+ SIDE_ZONE_M * push.x * push.x + upright * push.y * push.y
 	)
 
-	bridge.center_up = (low + high) * 0.5
-	bridge.half_up = (high - low) * 0.5
+	var surface: float = INF
+	for i in range(8):
+		surface = minf(surface, _all_bounds.get_endpoint(i).dot(push))
 
-	bridge.crush = BRIDGE_SHARE * 0.5 * (job.crush + best.crush)
-	bridge.radius = minf(job.radius, best.radius)
+	return clampf(surface + zone - job.plane, STIFF_ZONE_M, maxf(zone, STIFF_ZONE_M))
 
-	_queue_job(bridge)
+
+func _edge_weight(job: Job, point: Vector3) -> float:
+	var across: float = maxf(absf(point.dot(job.side) - job.center_side) - job.half_side, 0.0)
+	var over: float = maxf(absf(point.dot(job.up) - job.center_up) - job.half_up, 0.0)
+
+	return 1.0 - smoothstep(0.0, job.edge, sqrt(across * across + over * over))
 
 
 func _probe(points: PackedVector3Array, push: Vector3) -> PackedVector3Array:
@@ -661,7 +827,7 @@ func _probe(points: PackedVector3Array, push: Vector3) -> PackedVector3Array:
 	return found
 
 
-func _crush_m(delta_v: float, width_m: float) -> float:
+func _crush_m(delta_v: float, width_m: float, already_m: float) -> float:
 	var felt: float = delta_v - FORGIVEN_DELTA_V_MPS
 	if felt <= 0.0:
 		return 0.0
@@ -669,16 +835,16 @@ func _crush_m(delta_v: float, width_m: float) -> float:
 	var approach: float = felt / (1.0 + RESTITUTION)
 	var energy: float = 0.5 * _car.mass * approach * approach * (1.0 - RESTITUTION * RESTITUTION)
 
-	var per_width: float = energy / width_m
+	var before_m: float = already_m
+	var stored: float = CRUSH_A_N_PER_M + CRUSH_B_N_PER_M2 * before_m
 
-	var threshold: float = CRUSH_A_N_PER_M * CRUSH_A_N_PER_M / (2.0 * CRUSH_B_N_PER_M2)
-	if per_width <= threshold:
-		return 0.0
+	var total: float = (
+		stored * stored - CRUSH_A_N_PER_M * CRUSH_A_N_PER_M
+		+ 2.0 * CRUSH_B_N_PER_M2 * energy / width_m
+	)
+	var after_m: float = (sqrt(maxf(total, 0.0)) - CRUSH_A_N_PER_M) / CRUSH_B_N_PER_M2
 
-	var crush: float = (sqrt(2.0 * CRUSH_B_N_PER_M2 * per_width) - CRUSH_A_N_PER_M) / CRUSH_B_N_PER_M2
-
-	var shown: float = crush * _crush_share
-	return _max_crush_m * (1.0 - exp(-shown / _max_crush_m))
+	return maxf(after_m - before_m, 0.0) * _crush_share
 
 
 func _work() -> void:
@@ -698,17 +864,23 @@ func _work() -> void:
 
 		if not job.started:
 			job.started = true
+
+			if piece.ready and not job.carve:
+				var cells: Array[Vector3i] = _cells_in(piece, job)
+				job.low = cells[0]
+				job.high = cells[1]
+
 			job.slab = job.low.x
 
 		if piece.ready:
 			if job.carve:
 				_carve_piece(piece, job, job.next)
-			else:
-				_dent_slab(piece, job, job.slab)
+			elif job.slab <= job.high.x:
+				_crush_slab(piece, job, job.slab, job.low, job.high)
 
 		job.slab += 1
 
-		if job.slab > job.high.x or not piece.ready:
+		if job.carve or job.slab > job.high.x or not piece.ready:
 			job.next += 1
 			job.started = false
 
@@ -716,38 +888,63 @@ func _work() -> void:
 				piece.dirty = true
 
 
-func _dent_slab(piece: Piece, job: Job, x: int) -> void:
+func _cells_in(piece: Piece, job: Job) -> Array[Vector3i]:
+	var area: AABB = job.box.grow(piece.reach).intersection(piece.bounds.grow(CELL_M))
+	var cells: Array[Vector3i] = [
+		Vector3i((area.position / CELL_M).floor()),
+		Vector3i((area.end / CELL_M).floor()),
+	]
+
+	return cells
+
+
+func _crush_slab(piece: Piece, job: Job, x: int, low: Vector3i, high: Vector3i) -> void:
 	var push: Vector3 = job.push
 	var side: Vector3 = job.side
 	var up: Vector3 = job.up
-	var axis: Vector3 = job.axis
 
 	var plane: float = job.plane
 	var crush: float = job.crush
-	var fills: bool = job.fills
+
+	var zone: float = job.zone
+	var edge: float = job.edge
 
 	var center_side: float = job.center_side
 	var center_up: float = job.center_up
+
 	var half_side: float = job.half_side
 	var half_up: float = job.half_up
 
-	var low: Vector3i = job.low
-	var high: Vector3i = job.high
+	var fold_height: float = minf(crush * FOLD_PER_CRUSH, MAX_FOLD_M)
+	var fold_at: float = zone * FOLD_AT
 
-	var radius_squared: float = job.radius * job.radius
-	var crease_reach: float = job.radius * BUCKLE_REACH
-	var crease_squared: float = crease_reach * crease_reach
-	var scuff: float = 0.0 if fills else clampf(crush * 5.0, 0.0, 1.0)
+	var scuff: float = clampf(crush * 5.0, 0.0, 1.0)
+	var job_grit: float = job.grit
+
+	var blocks: Array[WheelBlock] = []
+	var wheel_area := AABB()
+
+	for shared in job.blocks:
+		wheel_area = shared.area if blocks.is_empty() else wheel_area.merge(shared.area)
+		blocks.append(shared.copy())
 
 	var cells: Dictionary = piece.cells
+
 	var rest_of: PackedVector3Array = piece.w_rest
 	var now_of: PackedVector3Array = piece.w_pos
+
 	var normal_of: PackedVector3Array = piece.w_normal_rest
 	var rough_of: PackedFloat32Array = piece.w_rough
+
 	var dirt_of: PackedFloat32Array = piece.w_dirt
+	var grit_of: PackedFloat32Array = piece.w_grit
+	var scrape_of: PackedFloat32Array = piece.w_scrape
+
+	var jag_of: PackedVector3Array = piece.w_jag
 
 	var furthest: float = piece.reach
 	var moved := PackedInt32Array()
+	var worn: bool = false
 
 	for y in range(low.y, high.y + 1):
 		for z in range(low.z, high.z + 1):
@@ -756,83 +953,94 @@ func _dent_slab(piece: Piece, job: Job, x: int) -> void:
 				continue
 
 			for w in list:
-				var rest: Vector3 = rest_of[w]
+				var now: Vector3 = now_of[w]
 
-				var behind: float = maxf(rest.dot(push) - plane, 0.0)
-				var spread: float = 1.0 - behind / _crumple_zone_m
-				if spread <= 0.0:
+				var depth: float = now.dot(push) - plane
+				if depth < -AHEAD_M:
 					continue
 
-				var across: float = maxf(absf(rest.dot(side) - center_side) - half_side, 0.0)
-				var over: float = maxf(absf(rest.dot(up) - center_up) - half_up, 0.0)
-
-				var lateral: float = across * across + over * over
-				var gap: float = lateral + behind * behind * 0.25
+				var across: float = maxf(absf(now.dot(side) - center_side) - half_side, 0.0)
+				var over: float = maxf(absf(now.dot(up) - center_up) - half_up, 0.0)
+				var aside: float = sqrt(across * across + over * over)
 
 				var weight: float = 0.0
-				var give: float = 0.0
+				if depth < zone and aside < edge:
+					weight = 1.0 - smoothstep(0.0, edge, aside)
 
-				if gap < radius_squared:
-					var fall: float = 1.0 - gap / radius_squared
-					weight = fall * fall
-
-					give = crush * spread * weight
-
-				var offset: Vector3 = now_of[w] - rest
-				if fills:
-					give = maxf(give - maxf(offset.dot(push), 0.0), 0.0)
-
-				var normal: Vector3 = normal_of[w]
-				var parallel: float = 1.0 - absf(normal.dot(push))
-
-				var rise: float = 0.0
-				if not fills and lateral < crease_squared:
-					var from_crease: float = behind - BUCKLE_AT_M
-					var ridge: float = 1.0 - absf(from_crease) / (
-						BUCKLE_FRONT_M if from_crease < 0.0 else BUCKLE_BACK_M
+				var grit: float = 0.0
+				if aside < GRIT_EDGE_M and depth < GRIT_DEPTH_M:
+					grit = (
+						job_grit * (1.0 - smoothstep(0.0, GRIT_EDGE_M, aside))
+						* (1.0 - smoothstep(GRIT_DEPTH_M * 0.4, GRIT_DEPTH_M, depth))
 					)
 
-					if ridge > 0.0:
-						var fade: float = 1.0 - lateral / crease_squared
-						var ridged: float = minf(crush, ROUGH_MAX_CRUSH_M)
-
-						rise = ridged * BUCKLE_SHARE * ridge * fade * parallel * parallel
-
-				if give < 0.0005 and rise < 0.0005:
+				var shift: float = crush * minf(1.0 - depth / zone, 1.15) * weight
+				var near_wheel: bool = wheel_area.has_point(now)
+				if shift < LEAST_SHIFT_M and grit < LEAST_GRIT and not near_wheel:
 					continue
 
-				var rough: float = rough_of[w * 2]
+				var rest: Vector3 = rest_of[w]
+				var offset: Vector3 = now - rest
 
-				if give >= 0.0005:
-					give *= 1.0 - 0.5 * offset.length() / MAX_OFFSET_M
+				var done: float = clampf(offset.dot(push), 0.0, CRINKLE_UP_TO_M)
+				var fresh: float = clampf(done + shift, 0.0, CRINKLE_UP_TO_M) - done
 
-					var away: Vector3 = rest - axis
-					away -= push * away.dot(push)
+				var along: float = shift + fresh * rough_of[w * 2] * CRINKLE_ALONG
+				var free: float = 1.0
 
-					var bow: Vector3 = away.normalized() * clampf(away.length() / 0.3, 0.0, 1.0)
-					var fold: float = 1.0 + rough_of[w * 2 + 1] * FOLD_SHARE
+				if near_wheel:
+					for block in blocks:
+						if not block.area.has_point(now):
+							continue
 
-					var uneven: float = minf(give, ROUGH_MAX_CRUSH_M)
-					offset += push * (give + uneven * rough * CRINKLE_SHARE)
-					offset += bow * (uneven * BOW_SHARE * parallel * fold)
+						var hold: float = _tire_hold(block, now)
+						if hold > 0.0:
+							along = lerpf(along, _against_tire(block, now, push, along), hold)
+							free *= 1.0 - hold
 
-				if rise >= 0.0005:
-					var outward: Vector3 = Vector3.UP
-					if absf(normal.y) <= 0.6:
-						outward = Vector3(rest.x, 0.0, rest.z)
-						outward -= push * outward.dot(push)
-						outward = outward.normalized()
+				if (shift < LEAST_SHIFT_M and grit < LEAST_GRIT and absf(along) < LEAST_SHIFT_M):
+					continue
 
-					offset += outward * (
-						rise * (1.0 + rough * 0.3) * (1.0 - 0.5 * offset.length() / MAX_OFFSET_M)
-					)
+				var normal: Vector3 = normal_of[w]
 
-				if offset.length() > MAX_OFFSET_M:
-					offset = offset.normalized() * MAX_OFFSET_M
+				var outward: Vector3 = Vector3.UP
+				if absf(normal.y) <= 0.6:
+					outward = Vector3(rest.x, 0.0, rest.z)
+					outward -= push * outward.dot(push)
+					outward = outward.normalized()
 
-				furthest = maxf(furthest, offset.length())
-				now_of[w] = rest + offset
-				dirt_of[w] = minf(1.0, dirt_of[w] + weight * scuff)
+				now += push * along
+				now += outward * (fresh * rough_of[w * 2 + 1] * CRINKLE_ASIDE * free)
+
+				var parallel: float = 1.0 - absf(normal.dot(push))
+				var hump: float = 1.0 - absf(depth - fold_at) / FOLD_HALF_M
+
+				if hump > 0.0:
+					var fold: float = fold_height * hump * weight * free * parallel * parallel
+					now += outward * maxf(fold - maxf(offset.dot(outward), 0.0), 0.0)
+
+				if grit >= LEAST_GRIT:
+					var before: float = grit_of[w]
+					var after: float = 1.0 - (1.0 - before) * (1.0 - grit)
+
+					now += jag_of[w] * ((after - before) * JAG_M * free)
+					grit_of[w] = after
+
+				var scrape: float = (
+					job_grit * (1.0 - smoothstep(0.0, SCRAPE_EDGE_M, aside))
+					* (1.0 - smoothstep(SCRAPE_DEPTH_M * 0.5, SCRAPE_DEPTH_M, depth))
+					* smoothstep(0.35, 0.75, absf(normal.dot(push)))
+				)
+
+				if scrape > scrape_of[w]:
+					scrape_of[w] = scrape
+					worn = worn or scrape > VISIBLE_GRIT
+
+				var near: float = clampf(1.0 - depth / SCUFF_DEPTH_M, 0.0, 1.0)
+
+				furthest = maxf(furthest, (now - rest).length())
+				now_of[w] = now
+				dirt_of[w] = minf(1.0, dirt_of[w] + weight * near * scuff)
 
 				moved.append(w)
 
@@ -840,7 +1048,10 @@ func _dent_slab(piece: Piece, job: Job, x: int) -> void:
 		return
 
 	piece.reach = furthest
+	piece.worn = piece.worn or worn
+
 	_refresh(piece, moved)
+
 	piece.deformed = true
 
 
@@ -991,7 +1202,12 @@ func _refresh(piece: Piece, moved: PackedInt32Array) -> void:
 
 	var welded: PackedVector3Array = piece.w_pos
 	var rest_normal: PackedVector3Array = piece.w_normal_rest
+
 	var dirt: PackedFloat32Array = piece.w_dirt
+	var grit: PackedFloat32Array = piece.w_grit
+	var scrape: PackedFloat32Array = piece.w_scrape
+
+	var painted: bool = piece.painted
 	var faces: PackedVector3Array = piece.face
 
 	var around := PackedInt32Array()
@@ -1050,6 +1266,12 @@ func _refresh(piece: Piece, moved: PackedInt32Array) -> void:
 				tilt = rotation_back * Quaternion(rest_normal[w], now) * turn
 
 		var shade: Color = Color.WHITE.lerp(SCUFF_COLOR, dirt[w] * 0.85)
+		if painted:
+			shade.a = 1.0 - grit[w]
+			shade.a = 1.0 - scrape[w]
+
+		if grit[w] > 0.0:
+			tilt = Quaternion.IDENTITY.slerp(tilt, 1.0 + grit[w] * CREASE_SHARPEN)
 
 		for k in range(vert_start[w], vert_start[w + 1]):
 			var v: int = verts[k]
@@ -1141,8 +1363,16 @@ func _upload(piece: Piece) -> void:
 	piece.mesh.add_blend_shape(&"bend")
 	piece.mesh.blend_shape_mode = Mesh.BLEND_SHAPE_MODE_NORMALIZED
 
-	piece.mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [shape])
+	var format: int = 0
+	if piece.painted:
+		arrays[Mesh.ARRAY_CUSTOM0] = piece.rest_floats
+		format = Mesh.ARRAY_CUSTOM_RGB_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT
+
+	piece.mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [shape], { }, format)
 	piece.mesh.surface_set_material(0, piece.material)
+
+	if piece.painted:
+		piece.node.material_overlay = CrashGrit.overlay() if piece.worn else null
 
 	if piece.node.mesh != piece.mesh:
 		piece.node.mesh = piece.mesh
@@ -1315,8 +1545,9 @@ func _dent_in_thread(index: int, job: Job) -> void:
 		_carve_piece(piece, job, index)
 		return
 
-	for x in range(job.low.x, job.high.x + 1):
-		_dent_slab(piece, job, x)
+	var cells: Array[Vector3i] = _cells_in(piece, job)
+	for x in range(cells[0].x, cells[1].x + 1):
+		_crush_slab(piece, job, x, cells[0], cells[1])
 
 
 func _finish_job(job: Job) -> void:
@@ -1328,8 +1559,6 @@ func _finish_job(job: Job) -> void:
 			piece.dirty = true
 
 	_applied.append(job)
-	if _applied.size() > MAX_APPLIED:
-		_applied.pop_front()
 
 	_hull_due = true
 	_hull_restore = false
@@ -1339,38 +1568,26 @@ func _finish_job(job: Job) -> void:
 
 
 func crushed(point: Vector3) -> Vector3:
-	return _crushed_by(point, _applied)
-
-
-func _crushed_by(point: Vector3, jobs: Array[Job]) -> Vector3:
-	var offset: Vector3 = Vector3.ZERO
-
-	for job in jobs:
-		var behind: float = maxf(point.dot(job.push) - job.plane, 0.0)
-		var spread: float = 1.0 - behind / _crumple_zone_m
-		if spread <= 0.0:
+	for job in _applied:
+		var depth: float = point.dot(job.push) - job.plane
+		if depth < -AHEAD_M:
 			continue
 
-		var across: float = maxf(absf(point.dot(job.side) - job.center_side) - job.half_side, 0.0)
-		var over: float = maxf(absf(point.dot(job.up) - job.center_up) - job.half_up, 0.0)
+		var shift: float = 0.0
+		if depth < job.zone:
+			shift = job.crush * minf(1.0 - depth / job.zone, 1.15) * _edge_weight(job, point)
 
-		var gap: float = across * across + over * over + behind * behind * 0.25
-		if gap >= job.radius * job.radius:
-			continue
+		for block in job.blocks:
+			if not block.area.has_point(point):
+				continue
 
-		var fall: float = 1.0 - gap / (job.radius * job.radius)
+			var hold: float = _tire_hold(block, point)
+			if hold > 0.0:
+				shift = lerpf(shift, _against_tire(block, point, job.push, shift), hold)
 
-		var give: float = job.crush * spread * fall * fall
-		if job.fills:
-			give = maxf(give - maxf(offset.dot(job.push), 0.0), 0.0)
+		point += job.push * shift
 
-		give *= 1.0 - 0.5 * offset.length() / MAX_OFFSET_M
-		offset += job.push * give
-
-		if offset.length() > MAX_OFFSET_M:
-			offset = offset.normalized() * MAX_OFFSET_M
-
-	return point + offset
+	return point
 
 
 func _follow_with_hull() -> void:
@@ -1472,6 +1689,8 @@ func _read(piece: Piece) -> void:
 
 func _finish(piece: Piece) -> void:
 	piece.rest_pos = piece.pos.duplicate()
+	piece.rest_floats = piece.rest_pos.to_byte_array().to_float32_array()
+
 	piece.normal = piece.auth_normal.duplicate()
 	piece.tangent = piece.auth_tangent.duplicate()
 
@@ -1634,6 +1853,15 @@ func _weld_table(piece: Piece) -> void:
 	piece.w_rough = PackedFloat32Array()
 	piece.w_rough.resize(rest.size() * 2)
 
+	piece.w_grit = PackedFloat32Array()
+	piece.w_grit.resize(rest.size())
+
+	piece.w_scrape = PackedFloat32Array()
+	piece.w_scrape.resize(rest.size())
+
+	piece.w_jag = PackedVector3Array()
+	piece.w_jag.resize(rest.size())
+
 	for i in range(rest.size()):
 		var at: Vector3 = rest[i]
 
@@ -1645,6 +1873,7 @@ func _weld_table(piece: Piece) -> void:
 
 		piece.w_rough[i * 2] = broad * BROAD_SHARE + fine * FINE_SHARE + crease * CREASE_SHARE
 		piece.w_rough[i * 2 + 1] = broad
+		piece.w_jag[i] = _grit.jag(at)
 
 
 func _weld_links(piece: Piece) -> void:

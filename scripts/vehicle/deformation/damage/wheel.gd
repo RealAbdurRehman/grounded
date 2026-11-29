@@ -80,6 +80,8 @@ const HISTORY_TICKS: int = 12
 const SLOWED_RATIO: float = 1.2
 const SLOWED_SLACK_MPS: float = 1.0
 
+const CRUMPLE_NO_CARVE_M: float = 0.03
+
 
 class WheelState extends RefCounted:
 	var wheel: Wheel
@@ -99,6 +101,7 @@ class WheelState extends RefCounted:
 
 	var sag_m: float = 0.0
 	var setback_m: float = 0.0
+	var crumple: Vector3 = Vector3.ZERO
 
 	var tilt_rad: float = 0.0
 	var tilt_phase: float = 0.0
@@ -176,6 +179,9 @@ func _init(car: RigidBody3D, wheels: Array[Wheel], deformer: CarDeformer) -> voi
 		states.append(state)
 
 	if _deformer != null:
+		for state in states:
+			_deformer.add_wheel(state.wheel)
+
 		_deformer.dented.connect(_on_dented)
 
 
@@ -292,6 +298,8 @@ func _is_twisted(state: WheelState) -> bool:
 
 func _on_dented(box: AABB) -> void:
 	for state in states:
+		_follow_body(state)
+
 		var hub: Vector3 = _car.to_local(state.wheel.hub_world_position())
 		var reach: float = state.wheel.suspension_config.wheel_radius + CARVE_NEAR_M
 
@@ -302,6 +310,12 @@ func _on_dented(box: AABB) -> void:
 
 
 func _carve(state: WheelState) -> void:
+	if _deformer.wheel_moved(state.wheel).length() > CRUMPLE_NO_CARVE_M:
+		state.carve_due = false
+		state.well_due = false
+
+		return
+
 	var wheel: Wheel = state.wheel
 	var config: SuspensionConfig = wheel.suspension_config
 
@@ -446,6 +460,7 @@ func repair() -> void:
 
 		state.sag_m = 0.0
 		state.setback_m = 0.0
+		state.crumple = Vector3.ZERO
 
 		state.tilt_rad = 0.0
 
@@ -621,7 +636,7 @@ func _apply(state: WheelState) -> void:
 	var lever_x: float = state.side * state.lever_m
 	state.setback_m = clampf(-state.swing_rad * lever_x, -MAX_SETBACK_M, MAX_SETBACK_M)
 
-	var shift := Vector3(state.sideways_m, state.sag_m, state.setback_m)
+	var shift := Vector3(state.sideways_m, state.sag_m, state.setback_m) + state.crumple
 
 	var parent: Node3D = wheel.get_parent_node_3d()
 	if parent != null:
@@ -630,6 +645,18 @@ func _apply(state: WheelState) -> void:
 		)
 
 	wheel.position = state.rest_position + shift
+
+
+func _follow_body(state: WheelState) -> void:
+	if state.torn:
+		return
+
+	var crumple: Vector3 = _deformer.wheel_moved(state.wheel)
+	if crumple.is_equal_approx(state.crumple):
+		return
+
+	state.crumple = crumple
+	_apply(state)
 
 
 func _nearest_on_tire(wheel: Wheel, hub: Vector3, point: Vector3) -> Vector3:

@@ -72,6 +72,7 @@ fixed_words = Array[String](["BRAKE_CALIPER"])
 collision_parts = Array[ExtResource("4_s8te6")]([SubResource("Resource_haaif"), SubResource("Resource_jme0n"), SubResource("Resource_my5hf"), SubResource("Resource_lvchu"), SubResource("Resource_nhcp4"), SubResource("Resource_co1yc"), SubResource("Resource_ayebo"), SubResource("Resource_imkon")])
 not_body_words = Array[String](["EXHAUST", "BRAKE", "ROTOR", "WHEEL", "TYRE"])
 collision = ExtResource("4_wf4es")
+crush_share = 0.15000000000000002
 mass_kg = 1270.0
 wheelbase_m = 2.52
 front_track_m = 1.48

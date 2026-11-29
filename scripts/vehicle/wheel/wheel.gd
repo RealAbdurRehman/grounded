@@ -16,6 +16,9 @@ const HUB_STIFFNESS_N_M: float = 400000.0
 const HUB_FRICTION: float = 0.45
 const HUB_LOCK_NM: float = 100000.0
 
+const SINK_EASE_FROM: float = 0.45
+const SINK_EASE_TO: float = 0.75
+
 @export var suspension_config: SuspensionConfig
 
 @export var tire_model: Tire
@@ -49,6 +52,9 @@ var detached: bool = false
 
 var bottomed_mps: float = 0.0
 var damper_health: float = 1.0
+
+var sink_m: float = 0.0
+var sunk_m: float = 0.0
 
 var compression: float = 0.0
 var spring_displacement: float = 0.0
@@ -442,6 +448,10 @@ func update_wheel(
 		)
 
 		_ground.displacement += damage_radial_m * cos(_spin_angle + damage_tilt_phase)
+
+		var squeezed: float = spring_displacement / suspension_config.suspension_rest_length
+		sunk_m = sink_m * (1.0 - smoothstep(SINK_EASE_FROM, SINK_EASE_TO, squeezed))
+		_ground.displacement -= sunk_m
 
 	_step_hub(chassis, delta)
 

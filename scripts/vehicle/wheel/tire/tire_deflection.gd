@@ -43,6 +43,8 @@ var depths: PackedFloat32Array = PackedFloat32Array()
 
 var side_room: PackedFloat32Array = PackedFloat32Array()
 
+var ground_drop_m: float = 0.0
+
 var _raw: PackedFloat32Array = PackedFloat32Array()
 var _ray: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.new()
 
@@ -271,11 +273,14 @@ func _cast(start: Vector3, k: int) -> float:
 	if hit.is_empty():
 		return MISS
 
+	var head_on: float = -_directions[k].dot(hit["normal"])
 	var squash: float = _radius - start.distance_to(hit["position"])
+
+	squash -= ground_drop_m / maxf(head_on, SLANT_FULL_COS)
 	if squash <= 0.0:
 		return squash
 
-	return squash * slant_weight(-_directions[k].dot(hit["normal"]))
+	return squash * slant_weight(head_on)
 
 
 static func slant_weight(head_on: float) -> float:

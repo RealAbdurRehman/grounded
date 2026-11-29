@@ -43,6 +43,7 @@ static var _by_body: Dictionary = { }
 @export_range(-30.0, 200.0, 1.0) var max_temperature_c: float = 200.0
 
 var spray: SprayStyle
+var rut: RutStyle
 
 
 func temperature_c(air: AirConfig) -> float:
@@ -112,6 +113,14 @@ static func _build_presets() -> void:
 	_presets[&"snow"].spray = SprayStyle.snow()
 	_presets[&"ice"].spray = SprayStyle.ice()
 	_presets[&"mud"].spray = SprayStyle.mud()
+
+	_presets[&"gravel"].rut = RutStyle.gravel()
+	_presets[&"dirt"].rut = RutStyle.dirt()
+	_presets[&"sand"].rut = RutStyle.sand()
+	_presets[&"grass"].rut = RutStyle.grass()
+	_presets[&"snow"].rut = RutStyle.snow()
+	_presets[&"ice"].rut = RutStyle.ice()
+	_presets[&"mud"].rut = RutStyle.mud()
 
 
 static func _add(

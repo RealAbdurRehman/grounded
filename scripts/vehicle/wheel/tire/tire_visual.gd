@@ -73,6 +73,7 @@ func update(wheel: Wheel, chassis: RigidBody3D, delta: float) -> void:
 	delta = _since_update_s
 	_since_update_s = 0.0
 
+	_deflection.ground_drop_m = wheel.sunk_m
 	_deflection.update(
 		wheel.get_world_3d().direct_space_state,
 		[chassis.get_rid()],

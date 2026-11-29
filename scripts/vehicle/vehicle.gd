@@ -86,6 +86,7 @@ var mechanical_damage: MechanicalDamage
 var impacts: ImpactResponse
 
 var tire_smoke: TireSmoke
+var tire_marks: TireMarks
 
 var obstacles: ObstacleSolver = ObstacleSolver.new()
 
@@ -171,6 +172,8 @@ func _ready() -> void:
 	tire_smoke = TireSmoke.new(self)
 	add_child(tire_smoke)
 
+	tire_marks = TireMarks.new(self)
+
 
 func _sync_center_of_mass() -> void:
 	var local_com: Vector3 = to_local(center_of_mass_node.global_position)
@@ -199,6 +202,8 @@ func _physics_process(delta: float) -> void:
 	_update_drivetrain_and_wheels(delta)
 
 	tire_smoke.step(delta)
+	tire_marks.step(delta, tire_smoke.sources)
+
 	aero.apply()
 
 	damage.step()

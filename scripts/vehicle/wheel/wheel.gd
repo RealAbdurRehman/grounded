@@ -280,6 +280,10 @@ func spin_axis(chassis: RigidBody3D) -> Vector3:
 	return -(chassis.global_transform.basis * _alignment_basis()).x
 
 
+func ground_body() -> Object:
+	return instance_from_id(_ground.collider_id)
+
+
 func hub_speed() -> float:
 	return _hub_speed
 

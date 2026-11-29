@@ -29,6 +29,9 @@ static var _by_body: Dictionary = { }
 ## Tire smoke scale.
 @export_range(0.0, 1.0, 0.05) var smoke_scale: float = 0.0
 
+## Skid mark scale.
+@export_range(0.0, 1.0, 0.05) var mark_scale: float = 0.0
+
 @export_group("Heat")
 ## How well heat transfers between the tire and the surface compared to asphalt.
 @export_range(0.0, 3.0, 0.05) var heat_transfer_scale: float = 1.0
@@ -87,6 +90,9 @@ static func _build_presets() -> void:
 
 	_presets[&"asphalt"].smoke_scale = 1.0
 	_presets[&"concrete"].smoke_scale = 0.85
+
+	_presets[&"asphalt"].mark_scale = 1.0
+	_presets[&"concrete"].mark_scale = 0.75
 
 	_presets[&"gravel"].slide_drop_scale = 0.35
 	_presets[&"dirt"].slide_drop_scale = 0.2

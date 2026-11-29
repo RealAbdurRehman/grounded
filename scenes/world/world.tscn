@@ -504,6 +504,20 @@ shader_parameter/variation = 1.0
 [sub_resource type="BoxMesh" id="BoxMesh_jum6b"]
 size = Vector3(4, 0.2, 80)
 
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_x0nq1"]
+render_priority = 0
+shader = ExtResource("10_jyr8v")
+shader_parameter/albedo_tex = ExtResource("23_7mx70")
+shader_parameter/normal_tex = ExtResource("24_1cxds")
+shader_parameter/orm_tex = ExtResource("25_2m0ga")
+shader_parameter/use_normal = true
+shader_parameter/use_orm = true
+shader_parameter/tint = Color(0.41960785, 0.3019608, 0.21176471, 1)
+shader_parameter/tile_m = 24.0
+shader_parameter/normal_strength = 1.0
+shader_parameter/roughness_scale = 0.800000038
+shader_parameter/variation = 1.0
+
 [sub_resource type="BoxShape3D" id="BoxShape3D_l4ul6"]
 size = Vector3(4, 0.2, 80)
 
@@ -1434,6 +1448,16 @@ shape = SubResource("BoxShape3D_kx0xk")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="TerrainTests/Dirt" unique_id=961003889]
 material_override = SubResource("ShaderMaterial_5fxch")
+mesh = SubResource("BoxMesh_jum6b")
+
+[node name="Mud" type="StaticBody3D" parent="TerrainTests" unique_id=813169397 groups=["surface_mud"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36, -0.08, -40)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="TerrainTests/Mud" unique_id=399584950]
+shape = SubResource("BoxShape3D_kx0xk")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="TerrainTests/Mud" unique_id=376177178]
+material_override = SubResource("ShaderMaterial_x0nq1")
 mesh = SubResource("BoxMesh_jum6b")
 
 [node name="Grass" type="StaticBody3D" parent="TerrainTests" unique_id=851970036 groups=["surface_grass"]]

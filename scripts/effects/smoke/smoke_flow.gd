@@ -54,6 +54,7 @@ var _first_m: PackedFloat32Array = PackedFloat32Array()
 var _growth_m: PackedFloat32Array = PackedFloat32Array()
 
 var _phase: PackedFloat32Array = PackedFloat32Array()
+var _rise_mps: PackedFloat32Array = PackedFloat32Array()
 
 var _offset: PackedVector3Array = PackedVector3Array()
 var _drift: PackedVector3Array = PackedVector3Array()
@@ -81,6 +82,7 @@ func _init(puffs: int) -> void:
 	_growth_m.resize(puffs)
 
 	_phase.resize(puffs)
+	_rise_mps.resize(puffs)
 
 	_offset.resize(puffs)
 	_drift.resize(puffs)
@@ -102,8 +104,10 @@ func add(
 	floor_y: float,
 	first_m: float,
 	custom: Color,
+	rise_mps: float = RISE_MPS,
 ) -> void:
 	_start[index] = start
+	_rise_mps[index] = rise_mps
 	_push[index] = push
 	_wind[index] = wind
 
@@ -158,7 +162,7 @@ func _move(
 	var phase: float = _phase[i]
 
 	var at: Vector3 = _start[i] + wind * age + thrown * (DRAG_S * (1.0 - drag))
-	at.y += RISE_MPS * (age - RISE_DELAY_S * (1.0 - exp(-age / RISE_DELAY_S)))
+	at.y += _rise_mps[i] * (age - RISE_DELAY_S * (1.0 - exp(-age / RISE_DELAY_S)))
 	at += Vector3(
 		sin(age * 1.7 + phase) - sin(phase),
 		0.4 * (sin(age * 2.3 + phase * 1.7) - sin(phase * 1.7)),
@@ -182,7 +186,7 @@ func _move(
 
 	if obstacles.area.has_point(at):
 		var moving: Vector3 = wind + thrown * drag
-		moving.y += RISE_MPS * (1.0 - exp(-age / RISE_DELAY_S))
+		moving.y += _rise_mps[i] * (1.0 - exp(-age / RISE_DELAY_S))
 
 		var feel: float = FEEL_M + radius * FEEL_RADII
 		var keep_off: float = radius * KEEP_OFF_RADII

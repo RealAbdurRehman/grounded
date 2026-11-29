@@ -42,6 +42,8 @@ static var _by_body: Dictionary = { }
 ## How hot the surface can get.
 @export_range(-30.0, 200.0, 1.0) var max_temperature_c: float = 200.0
 
+var spray: SprayStyle
+
 
 func temperature_c(air: AirConfig) -> float:
 	return minf(air.air_temperature_c + air.road_above_air_c * sun_heating_scale, max_temperature_c)
@@ -87,6 +89,7 @@ static func _build_presets() -> void:
 	_add(&"sand", "Sand", 0.75, 5.0, 0.03, 2.5, 0.4, 0.8, 200.0)
 	_add(&"snow", "Snow", 0.25, 2.0, 0.02, 3.0, 0.3, 0.0, 0.0)
 	_add(&"ice", "Ice", 0.11, 1.0, 0.0, 2.0, 1.2, 0.0, 0.0)
+	_add(&"mud", "Mud", 0.5, 6.0, 0.03, 1.8, 1.4, 0.1, 40.0)
 
 	_presets[&"asphalt"].smoke_scale = 1.0
 	_presets[&"concrete"].smoke_scale = 0.85
@@ -100,6 +103,15 @@ static func _build_presets() -> void:
 	_presets[&"sand"].slide_drop_scale = 0.3
 	_presets[&"snow"].slide_drop_scale = 1.3
 	_presets[&"ice"].slide_drop_scale = 1.5
+	_presets[&"mud"].slide_drop_scale = 0.4
+
+	_presets[&"gravel"].spray = SprayStyle.gravel()
+	_presets[&"dirt"].spray = SprayStyle.dirt()
+	_presets[&"sand"].spray = SprayStyle.sand()
+	_presets[&"grass"].spray = SprayStyle.grass()
+	_presets[&"snow"].spray = SprayStyle.snow()
+	_presets[&"ice"].spray = SprayStyle.ice()
+	_presets[&"mud"].spray = SprayStyle.mud()
 
 
 static func _add(

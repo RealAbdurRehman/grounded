@@ -87,6 +87,7 @@ var impacts: ImpactResponse
 
 var tire_smoke: TireSmoke
 var tire_marks: TireMarks
+var terrain_spray: TerrainSpray
 
 var obstacles: ObstacleSolver = ObstacleSolver.new()
 
@@ -174,6 +175,9 @@ func _ready() -> void:
 
 	tire_marks = TireMarks.new(self)
 
+	terrain_spray = TerrainSpray.new(self)
+	add_child(terrain_spray)
+
 
 func _sync_center_of_mass() -> void:
 	var local_com: Vector3 = to_local(center_of_mass_node.global_position)
@@ -203,6 +207,7 @@ func _physics_process(delta: float) -> void:
 
 	tire_smoke.step(delta)
 	tire_marks.step(delta, tire_smoke.sources)
+	terrain_spray.step(delta)
 
 	aero.apply()
 

@@ -236,7 +236,7 @@ func _spawn_trail(back_s: float) -> void:
 		velocity,
 		size_m,
 		lerpf(0.35, 0.95, rate) * randf_range(0.7, 1.3),
-		lerpf(1.2, 4.4, rate) * randf_range(0.75, 1.25),
+		lerpf(0.8, 2.2, rate) * randf_range(0.75, 1.25),
 		lerpf(0.2, 1.0, rate) * randf_range(0.8, 1.0),
 		back_s,
 	)

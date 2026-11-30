@@ -5,13 +5,19 @@ enum Kind {
 	HINGED,
 	HANGING,
 	GLASS,
+	LAMINATED,
+	LENS,
 }
+
+const TAIL_RED: Color = Color(0.6, 0.02, 0.02)
 
 @export var panel_name: String = "Panel"
 @export var kind: Kind = Kind.HINGED
 
 @export var words: Array[String] = []
 @export var except_words: Array[String] = []
+
+@export var carried_by: String = ""
 
 @export_group("Mounts")
 @export var mount_words: Array[String] = []
@@ -49,6 +55,8 @@ enum Kind {
 @export var touch_piece: String = ""
 @export var touch_limit_ns: float = 0.0
 
+@export var lens_tint: Color = Color.WHITE
+
 
 func matches(node: Node) -> bool:
 	var text: String = String(node.name) + "|" + String(node.get_parent().name)
@@ -62,6 +70,10 @@ func matches(node: Node) -> bool:
 			return true
 
 	return false
+
+
+func is_pane() -> bool:
+	return kind == Kind.GLASS or kind == Kind.LAMINATED or kind == Kind.LENS
 
 
 func holds_mounts(node: Node) -> bool:
@@ -211,6 +223,7 @@ static func defaults() -> Array[CarPanel]:
 	mirror_left.load_floor = 0.6
 	mirror_left.touch_piece = "MirrorLeft"
 	mirror_left.touch_limit_ns = 1.5
+	mirror_left.carried_by = "Door Left"
 
 	list.append(mirror_left)
 
@@ -233,6 +246,7 @@ static func defaults() -> Array[CarPanel]:
 	mirror_right.load_floor = 0.6
 	mirror_right.touch_piece = "MirrorRight"
 	mirror_right.touch_limit_ns = 1.5
+	mirror_right.carried_by = "Door Right"
 
 	list.append(mirror_right)
 
@@ -274,6 +288,30 @@ static func defaults() -> Array[CarPanel]:
 			0.2,
 		)
 	)
+
+	var windshield: CarPanel = _glass(
+		"Windshield",
+		["GLASS_FRONT"],
+		7.0,
+		Vector3(1.1, 1.0, 1.7),
+		from_front,
+		0.4,
+	)
+
+	windshield.kind = Kind.LAMINATED
+
+	list.append(windshield)
+
+	for side: String in ["Left", "Right"]:
+		var word: String = side.to_upper()
+
+		list.append(_lens("Headlight " + side, ["HEADLIGHT_LENS_" + word], from_front, Color.WHITE))
+		list.append(_lens("Taillight " + side, ["TAILLIGHT_LENS_" + word], from_rear, TAIL_RED))
+
+	for panel: CarPanel in list:
+		for word in panel.words:
+			if word.begins_with("GLASS_") or word.begins_with("DOOR_"):
+				panel.except_words = ["MIRROR"]
 
 	return list
 
@@ -338,5 +376,26 @@ static func _glass(
 	panel.reach_m = reach
 	panel.load_direction = new_load_direction
 	panel.load_floor = new_load_floor
+
+	return panel
+
+
+static func _lens(
+	new_name: String,
+	new_words: Array[String],
+	new_load_direction: Vector3,
+	tint: Color,
+) -> CarPanel:
+	var panel: CarPanel = _glass(
+		new_name,
+		new_words,
+		5.5,
+		Vector3(0.35, 0.4, 0.55),
+		new_load_direction,
+		0.3,
+	)
+
+	panel.kind = Kind.LENS
+	panel.lens_tint = tint
 
 	return panel

@@ -86,6 +86,7 @@ var mechanical_damage: MechanicalDamage
 var impacts: ImpactResponse
 
 var scraping: CarScraping
+var crash_effects: CrashEffects
 
 var tire_smoke: TireSmoke
 var tire_marks: TireMarks
@@ -152,6 +153,11 @@ func _ready() -> void:
 	wheel_damage = WheelDamage.new(self, wheels, deformer)
 	deformer.crashed.connect(wheel_damage.on_crash)
 	damage.repaired.connect(wheel_damage.repair)
+
+	crash_effects = CrashEffects.new(self)
+	add_child(crash_effects)
+	deformer.crashed.connect(crash_effects.on_crash)
+	damage.repaired.connect(crash_effects.repair)
 
 	var body := get_node_or_null(^"Body") as CarBody
 	if body != null and body.definition != null:
@@ -231,6 +237,7 @@ func _physics_process(delta: float) -> void:
 
 	mechanical_damage.step(delta)
 	scraping.step(delta)
+	crash_effects.step(delta)
 
 
 func _handle_inputs(delta: float) -> void:

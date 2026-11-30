@@ -100,12 +100,12 @@ load_floor = 0.3
 [sub_resource type="Resource" id="Resource_mcu5i"]
 script = ExtResource("12_sif40")
 panel_name = "Windshield"
-kind = 2
+kind = 3
 words = Array[String](["WINDSHIELD"])
-reach_m = Vector3(1, 0.8, 0.9)
+reach_m = Vector3(1.2, 1.4, 2.6)
 load_direction = Vector3(0, 0, 1)
-load_floor = 0.3
-break_mps = 12.0
+load_floor = 0.4
+break_mps = 7.0
 
 [resource]
 script = ExtResource("15_m4ct6")

@@ -77,6 +77,9 @@ class PanelState extends RefCounted:
 	var body: RigidBody3D
 	var joint: Generic6DOFJoint3D
 
+	var carrier: PanelState
+	var carried_shapes: Array[CollisionShape3D] = []
+
 	var springy: bool = false
 
 	var face: Vector3 = Vector3.UP
@@ -148,10 +151,12 @@ func _init(car: RigidBody3D, model: Node3D, definitions: Array[CarPanel]) -> voi
 
 		state.strength = _roll_strength()
 
-		if def.kind != CarPanel.Kind.GLASS:
+		if not def.is_pane():
 			_make_mounts(state)
 
 		panels.append(state)
+
+	_find_carriers()
 
 
 func on_crash(points: PackedVector3Array, push: Vector3, delta_v: float) -> void:
@@ -162,8 +167,8 @@ func on_crash(points: PackedVector3Array, push: Vector3, delta_v: float) -> void
 			continue
 
 		var facing: float = _facing(state.def, push)
-		if state.def.kind == CarPanel.Kind.GLASS:
-			_hit_glass(state, points, delta_v, facing)
+		if state.def.is_pane():
+			_hit_glass(state, points, delta_v, facing, push)
 		else:
 			_hit_panel(state, points, delta_v, facing)
 
@@ -205,17 +210,21 @@ func step(delta: float) -> void:
 
 		_air(state, delta)
 
-		var wanted: Vector3 = _car.to_global(state.bounds.get_center())
+		var wanted: Vector3 = _seat(state) * state.bounds.get_center()
 		if state.joint != null and state.body.global_position.distance_to(wanted) > STRAY_M:
 			_put_back(state)
 
 
 func update_visuals() -> void:
 	for state in panels:
-		if state.body == null:
+		var holder: RigidBody3D = state.body
+		if holder == null and state.carrier != null:
+			holder = state.carrier.body
+
+		if holder == null:
 			continue
 
-		var at: Transform3D = state.body.global_transform
+		var at: Transform3D = holder.global_transform
 		for i in range(state.nodes.size()):
 			if is_instance_valid(state.nodes[i]):
 				state.nodes[i].global_transform = at * state.offsets[i]
@@ -246,6 +255,54 @@ func repair() -> void:
 			for node in state.nodes:
 				if is_instance_valid(node):
 					node.visible = true
+
+
+func _find_carriers() -> void:
+	for state in panels:
+		for other in panels:
+			if other.def.panel_name == state.def.carried_by:
+				state.carrier = other
+
+
+func _anchor(state: PanelState) -> RigidBody3D:
+	if state.carrier != null and state.carrier.body != null:
+		return state.carrier.body
+
+	return _car
+
+
+func _seat(state: PanelState) -> Transform3D:
+	var anchor: RigidBody3D = _anchor(state)
+	var seat: Transform3D = anchor.global_transform.orthonormalized()
+
+	if anchor != _car:
+		seat = seat.translated_local(-state.carrier.bounds.get_center())
+
+	return seat
+
+
+func _carry(state: PanelState) -> void:
+	if state.body != null:
+		_connect(state)
+		return
+
+	var body: RigidBody3D = state.carrier.body
+	var middle: Vector3 = state.carrier.bounds.get_center()
+	var from_body: Transform3D = body.global_transform.affine_inverse()
+
+	state.offsets.clear()
+	for node in state.nodes:
+		state.offsets.append(from_body * node.global_transform)
+
+	for hull in _hulls_of(state.def):
+		var shape := CollisionShape3D.new()
+		shape.shape = hull.shape.duplicate()
+		shape.transform = Transform3D(Basis.IDENTITY, -middle) * hull.transform
+
+		body.add_child(shape)
+		state.carried_shapes.append(shape)
+
+		hull.disabled = true
 
 
 func _make_mounts(state: PanelState) -> void:
@@ -290,7 +347,11 @@ func _hit_glass(
 	points: PackedVector3Array,
 	delta_v: float,
 	facing: float,
+	push: Vector3,
 ) -> void:
+	if state.def.kind == CarPanel.Kind.LAMINATED:
+		return
+
 	var nearest: float = INF
 	for point in points:
 		nearest = minf(nearest, _distance_to_box(state.bounds, point, state.def.reach_m))
@@ -305,7 +366,7 @@ func _hit_glass(
 	state.wear += glass_load * glass_load
 
 	if sqrt(state.wear) / state.strength >= state.def.break_mps:
-		_break(state)
+		_break(state, push)
 
 
 func _hit_panel(
@@ -390,7 +451,7 @@ func _let_go(state: PanelState, gave_way: Array[Mount], delta_v: float, facing: 
 
 	at /= float(gave_way.size())
 
-	var open: Vector3 = _car.global_basis * def.open_direction.normalized()
+	var open: Vector3 = _anchor(state).global_basis * def.open_direction.normalized()
 	var shove: float = def.mass_kg * delta_v * POP_SHARE * facing * _random.randf_range(0.4, 1.2)
 
 	state.body.apply_impulse(open * shove, at - state.body.global_position)
@@ -459,27 +520,41 @@ func _make_body(state: PanelState) -> void:
 	world.add_child(body)
 	body.add_collision_exception_with(_car)
 
-	var rigid := Transform3D(
-		_car.global_basis.orthonormalized(),
-		_car.to_global(state.bounds.get_center()),
-	)
+	var anchor: RigidBody3D = _anchor(state)
+	var seat: Transform3D = _seat(state)
+	var rigid: Transform3D = seat.translated_local(middle)
 	body.global_transform = rigid
 
-	state.offsets.clear()
-	for node in state.nodes:
-		state.offsets.append(rigid.affine_inverse() * node.global_transform)
+	var from_body: Transform3D = rigid.affine_inverse()
+
+	if anchor == _car:
+		state.offsets.clear()
+		for node in state.nodes:
+			state.offsets.append(from_body * node.global_transform)
+	else:
+		for i in range(state.offsets.size()):
+			state.offsets[i] = from_body * anchor.global_transform * state.offsets[i]
+
+	for shape in state.carried_shapes:
+		shape.free()
+
+	state.carried_shapes.clear()
 
 	for mount in state.mounts:
-		mount.on_panel = rigid.affine_inverse() * _car.to_global(mount.point)
+		mount.on_panel = from_body * seat * mount.point
 
-	var physics: PhysicsDirectBodyState3D = PhysicsServer3D.body_get_direct_state(_car.get_rid())
+	var physics: PhysicsDirectBodyState3D = PhysicsServer3D.body_get_direct_state(anchor.get_rid())
 	if physics != null:
 		body.linear_velocity = physics.get_velocity_at_local_position(
-			rigid.origin - _car.global_position
+			rigid.origin - anchor.global_position
 		)
 
-	body.angular_velocity = _car.angular_velocity
+	body.angular_velocity = anchor.angular_velocity
 	state.body = body
+
+	for other in panels:
+		if other.carrier == state:
+			_carry(other)
 
 
 func _hulls_of(def: CarPanel) -> Array[CollisionShape3D]:
@@ -556,7 +631,8 @@ func _connect(state: PanelState) -> void:
 
 	var def: CarPanel = state.def
 	var body: RigidBody3D = state.body
-	var car_basis: Basis = _car.global_basis.orthonormalized()
+	var anchor: RigidBody3D = _anchor(state)
+	var car_basis: Basis = anchor.global_basis.orthonormalized()
 
 	var open: Vector3 = car_basis * def.open_direction.normalized()
 
@@ -646,7 +722,7 @@ func _connect(state: PanelState) -> void:
 	world.add_child(joint)
 
 	joint.global_transform = Transform3D(basis, pivot)
-	joint.node_a = joint.get_path_to(_car)
+	joint.node_a = joint.get_path_to(anchor)
 	joint.node_b = joint.get_path_to(body)
 
 	for i in range(3):
@@ -783,13 +859,11 @@ func _turned_about(axis: Vector3, car_basis: Basis, panel_basis: Basis) -> float
 
 
 func _put_back(state: PanelState) -> void:
-	state.body.global_transform = Transform3D(
-		_car.global_basis.orthonormalized(),
-		_car.to_global(state.bounds.get_center()),
-	)
+	var anchor: RigidBody3D = _anchor(state)
+	state.body.global_transform = _seat(state).translated_local(state.bounds.get_center())
 
-	state.body.linear_velocity = _car.linear_velocity
-	state.body.angular_velocity = _car.angular_velocity
+	state.body.linear_velocity = anchor.linear_velocity
+	state.body.angular_velocity = anchor.angular_velocity
 
 	_connect(state)
 
@@ -807,6 +881,7 @@ func _free_physics(state: PanelState) -> void:
 	state.joint = null
 	state.body = null
 	state.springy = false
+	state.carried_shapes.clear()
 
 
 func _free_all() -> void:
@@ -831,11 +906,13 @@ func _facing(def: CarPanel, push: Vector3) -> float:
 	)
 
 
-func _break(state: PanelState) -> void:
+func _break(state: PanelState, push: Vector3) -> void:
 	state.broken = true
-	for node in state.nodes:
-		if is_instance_valid(node):
-			node.visible = false
+
+	if state.def.kind == CarPanel.Kind.LENS:
+		_vehicle.crash_effects.break_lens(state.nodes, state.def.lens_tint, push)
+	else:
+		_vehicle.crash_effects.break_glass(state.nodes, push)
 
 
 func _slowed_by() -> Vector3:

@@ -1,15 +1,17 @@
 shader_type spatial;
 render_mode cull_disabled, skip_vertex_transform;
 
+#include "res://shaders/common/display.gdshaderinc"
+
 uniform float debris_time = 0.0;
 uniform int shape = 0;
 
-uniform sampler2D soil_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
-uniform sampler2D gravel_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D soil_tex : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D gravel_tex : filter_linear_mipmap_anisotropic, repeat_enable;
 
-uniform sampler2D sand_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
-uniform sampler2D snow_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
-uniform sampler2D grass_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D sand_tex : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D snow_tex : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D grass_tex : filter_linear_mipmap_anisotropic, repeat_enable;
 
 const int MAX_BOXES = 16;
 const int CAR_BOXES = 2;
@@ -311,4 +313,9 @@ void fragment() {
 	ROUGHNESS = mix(0.95, 0.18, shine);
 	SPECULAR = mix(0.15, 0.7, shine);
 	EMISSION = ALBEDO * (leaf ? 0.18 : (made_of == SNOW ? 0.14 : 0.1));
+
+	if (!OUTPUT_IS_SRGB) {
+		ALBEDO = to_linear(ALBEDO);
+		EMISSION = to_linear(EMISSION);
+	}
 }

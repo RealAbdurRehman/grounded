@@ -1,6 +1,8 @@
 shader_type spatial;
 render_mode blend_mix, depth_draw_never, cull_disabled, shadows_disabled;
 
+#include "res://shaders/common/display.gdshaderinc"
+
 const int MOST_EDGES = 96;
 
 uniform bool shattered = false;
@@ -89,4 +91,10 @@ void fragment() {
 
 	ROUGHNESS = 0.18;
 	SPECULAR = 0.7;
+
+	if (!OUTPUT_IS_SRGB) {
+		ALPHA = linear_alpha(ALBEDO, ALPHA);
+		ALBEDO = to_linear(ALBEDO);
+		EMISSION = to_linear(EMISSION);
+	}
 }

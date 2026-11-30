@@ -1,6 +1,8 @@
 shader_type spatial;
 render_mode blend_premul_alpha, unshaded, depth_draw_never, cull_disabled, skip_vertex_transform, shadows_disabled, fog_disabled;
 
+#include "res://shaders/common/display.gdshaderinc"
+
 uniform float spark_time = 0.0;
 uniform vec3 camera_velocity = vec3(0.0);
 
@@ -203,4 +205,12 @@ void fragment() {
 	ALBEDO = (mix(body, core, sqrt(middle)) * (cover * body_light)
 			+ body_colour(heat * 0.62) * (glow * glow_light * (1.0 - cover))) * glowing;
 	ALPHA = clamp(cover * glowing * 0.96, 0.0, 1.0);
+
+	if (!OUTPUT_IS_SRGB) {
+		float kept = pow(1.0 - ALPHA, 2.2);
+		vec3 under = vec3(BEHIND * (1.0 - ALPHA));
+
+		ALBEDO = max(to_linear(ALBEDO + under) - to_linear(vec3(BEHIND)) * kept, vec3(0.0));
+		ALPHA = 1.0 - kept;
+	}
 }

@@ -1,6 +1,8 @@
 shader_type spatial;
 render_mode blend_mix, depth_draw_never, cull_back;
 
+#include "res://shaders/common/display.gdshaderinc"
+
 uniform sampler2DArray cells : filter_nearest, repeat_disable;
 uniform sampler2D strokes : filter_nearest, repeat_disable;
 uniform sampler2D noise_tex : filter_linear_mipmap_anisotropic, repeat_enable;
@@ -142,7 +144,7 @@ void fragment() {
 
 	float soft = clamp(fwidth(max(hard, -0.45)) * 0.8 + pixel_m * 14.0, 0.05, 0.38);
 
-	vec3 color = haze_color;
+	vec3 color = AS_SET(haze_color);
 	float cover = smoothstep(0.05, 0.9, haze) * 0.13;
 	float rough = 0.55;
 	float metal = 0.0;
@@ -151,15 +153,15 @@ void fragment() {
 	float under = smoothstep(0.27 - soft, 0.27 + soft, hard);
 	float bare = smoothstep(0.58 - soft, 0.58 + soft, hard);
 
-	color = mix(color, trim ? trim_scuff_color : scuff_color, scuff / max(scuff + cover, 0.001));
+	color = mix(color, trim ? AS_SET(trim_scuff_color) : AS_SET(scuff_color), scuff / max(scuff + cover, 0.001));
 	cover = max(cover, scuff);
 
-	vec3 beneath = trim ? trim_under_color : primer_color;
+	vec3 beneath = trim ? AS_SET(trim_under_color) : AS_SET(primer_color);
 	color = mix(color, beneath * (0.88 + hard_fine * 0.22), under);
 	cover = max(cover, under * 0.97);
 	rough = mix(rough, 0.68, under);
 
-	vec3 raw = trim ? trim_raw_color : metal_color;
+	vec3 raw = trim ? AS_SET(trim_raw_color) : AS_SET(metal_color);
 	color = mix(color, raw * (0.72 + hard_fine * 0.5), bare);
 	rough = mix(rough, trim ? 0.85 : 0.3 + hard_break * 0.25, bare);
 	metal = mix(metal, trim ? 0.0 : 0.75, bare);
@@ -167,7 +169,7 @@ void fragment() {
 	float asphalt = 1.0 - step(0.15, hard_kind);
 	float grime = under * asphalt
 			* smoothstep(0.6 - soft * 0.5, 0.84 + soft * 0.5, hard_fine * 0.35 + hard_break * 0.65);
-	color = mix(color, grime_color, grime * 0.55);
+	color = mix(color, AS_SET(grime_color), grime * 0.55);
 	rough = mix(rough, 0.8, grime);
 	metal *= 1.0 - grime;
 
@@ -196,4 +198,9 @@ void fragment() {
 	ALPHA = clamp(cover, 0.0, 1.0);
 	ROUGHNESS = rough;
 	METALLIC = metal;
+
+	if (!OUTPUT_IS_SRGB) {
+		ALPHA = linear_alpha(ALBEDO, ALPHA);
+		ALBEDO = to_linear(ALBEDO);
+	}
 }

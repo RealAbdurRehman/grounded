@@ -345,6 +345,7 @@ func _init(car: RigidBody3D, model: Node3D) -> void:
 		if paint != null and paint.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED:
 			piece.painted = true
 			paint.vertex_color_use_as_albedo = true
+			paint.vertex_color_is_srgb = true
 
 		piece.to_car = to_car_root * mesh_node.global_transform
 		piece.from_car = piece.to_car.affine_inverse()

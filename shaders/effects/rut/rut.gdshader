@@ -1,7 +1,9 @@
 shader_type spatial;
 render_mode cull_disabled, skip_vertex_transform;
 
-uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+#include "res://shaders/common/display.gdshaderinc"
+
+uniform sampler2D albedo_tex : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D normal_tex : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D orm_tex : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
 
@@ -23,7 +25,7 @@ uniform vec4 rut_rects[32];
 uniform float rut_levels[32];
 
 uniform sampler2D noise_tex : filter_linear_mipmap, repeat_enable;
-uniform sampler2D soil_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D soil_tex : filter_linear_mipmap_anisotropic, repeat_enable;
 
 uniform vec4 area = vec4(-1000.0, -1000.0, 1000.0, 1000.0);
 
@@ -32,15 +34,15 @@ uniform vec3 sun_direction = vec3(0.0, 1.0, 0.0);
 uniform float tread_m = 0.004;
 uniform float lumps_m = 0.004;
 
-uniform vec3 floor_tint = vec3(0.8);
-uniform vec3 berm_tint = vec3(1.0);
+uniform vec3 floor_tint : source_color = vec3(0.8);
+uniform vec3 berm_tint : source_color = vec3(1.0);
 
 uniform float floor_gloss = 0.0;
 uniform float flatten = 0.5;
 uniform float relief = 1.0;
 
-uniform vec3 shadow_tint = vec3(0.45);
-uniform vec3 scatter = vec3(0.0);
+uniform vec3 shadow_tint : source_color = vec3(0.45);
+uniform vec3 scatter : source_color = vec3(0.0);
 
 uniform float water_depth_m = 0.0;
 uniform float tear = 0.0;
@@ -170,7 +172,7 @@ void fragment() {
 
 	float slow_change = value_noise(world.xz / 37.0) - 0.5;
 	color *= 1.0 + slow_change * 0.3 * variation;
-	color = clamp(color, 0.0, 1.0) * tint.rgb;
+	color = clamp(color, 0.0, 1.0) * AS_SET(tint.rgb);
 
 	float rough = 1.0;
 	float occlusion = 1.0;
@@ -257,10 +259,10 @@ void fragment() {
 				* (lumps_m * (loose * 150.0 + floor_k * 25.0)));
 
 		float sunk = clamp(-height / DEEP_M, 0.0, 1.0);
-		hollow = sunk * (1.0 - shadow_tint.g);
+		hollow = sunk * (1.0 - AS_SET(shadow_tint).g);
 
-		color *= mix(vec3(1.0), floor_tint, marked * (0.75 + 0.5 * (patchy - 0.5)));
-		color *= mix(vec3(1.0), berm_tint, ridge_k);
+		color *= mix(vec3(1.0), AS_SET(floor_tint), marked * (0.75 + 0.5 * (patchy - 0.5)));
+		color *= mix(vec3(1.0), AS_SET(berm_tint), ridge_k);
 		color *= 1.0 + (tread - 0.45) * 0.22 * print_k;
 		color *= 1.0 - 0.35 * hollow;
 
@@ -280,7 +282,7 @@ void fragment() {
 			float line = textureLod(noise_tex, vec2(along * 0.12, (world.x + world.z) * 2.6), 0.0).b;
 			float scratch = floor_k * smoothstep(0.06, 0.25, abs(line - 0.5));
 
-			color = mix(color, color * floor_tint, scratch);
+			color = mix(color, color * AS_SET(floor_tint), scratch);
 			rough = mix(rough, 0.55, scratch);
 		}
 
@@ -311,7 +313,7 @@ void fragment() {
 			}
 		}
 
-		color *= mix(vec3(1.0), shadow_tint, shadow * (1.0 - pool));
+		color *= mix(vec3(1.0), AS_SET(shadow_tint), shadow * (1.0 - pool));
 	}
 
 	normal = normalize(vec3(normal.x, max(normal.y, 0.2), normal.z));
@@ -323,7 +325,14 @@ void fragment() {
 	AO = occlusion * (1.0 - 0.7 * hollow * (1.0 - pool));
 	AO_LIGHT_AFFECT = 0.5;
 
-	EMISSION = ALBEDO * scatter * floor_k;
+	EMISSION = ALBEDO * AS_SET(scatter) * floor_k;
 
 	NORMAL = normalize((VIEW_MATRIX * vec4(normal, 0.0)).xyz);
+
+	if (!OUTPUT_IS_SRGB) {
+		ALBEDO = to_linear(ALBEDO);
+		ROUGHNESS = max(ROUGHNESS, SMOOTHEST);
+		AO_LIGHT_AFFECT = 0.0;
+		EMISSION = to_linear(EMISSION);
+	}
 }

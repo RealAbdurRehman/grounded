@@ -4,12 +4,16 @@
 [ext_resource type="Texture2D" uid="uid://cbv4iwr77qvoy" path="res://assets/textures/surfaces/grass/diff.jpg" id="1_v5dby"]
 [ext_resource type="Texture2D" uid="uid://c4iuxf2c8214a" path="res://assets/textures/surfaces/grass/nor.jpg" id="3_bq33v"]
 [ext_resource type="PackedScene" uid="uid://dg7jd7552pl25" path="res://scenes/vehicles/subaru/impreza.tscn" id="3_j2gmx"]
+[ext_resource type="Script" uid="uid://c0jac54c2jb0v" path="res://scripts/world/sunlight.gd" id="3_ues17"]
 [ext_resource type="Texture2D" uid="uid://c7ma8ggfipg" path="res://assets/textures/surfaces/grass/arm.jpg" id="4_j2gmx"]
 [ext_resource type="Script" uid="uid://dvp5aua86h7p4" path="res://scripts/camera/camera.gd" id="6_t5ptc"]
 [ext_resource type="Shader" uid="uid://c1yjkv4u8c2k2" path="res://shaders/world/ground.gdshader" id="10_jyr8v"]
 [ext_resource type="Texture2D" uid="uid://cbp36dfkn5lf0" path="res://assets/textures/surfaces/asphalt/diff.jpg" id="11_5o5dd"]
 [ext_resource type="Texture2D" uid="uid://dm03i2jucylwn" path="res://assets/textures/surfaces/asphalt/nor.jpg" id="12_d0ajt"]
+[ext_resource type="Texture2D" uid="uid://c0joxs4t1rr4e" path="res://assets/textures/surfaces/concrete/diff.jpg" id="12_rwifv"]
+[ext_resource type="Texture2D" uid="uid://k0xjlmtgnljo" path="res://assets/textures/surfaces/concrete/nor.jpg" id="13_ckok1"]
 [ext_resource type="Texture2D" uid="uid://bodfe2icc81qm" path="res://assets/textures/surfaces/asphalt/arm.jpg" id="13_fymcc"]
+[ext_resource type="Texture2D" uid="uid://dcux16ru37gem" path="res://assets/textures/surfaces/concrete/arm.jpg" id="14_2x71e"]
 [ext_resource type="Texture2D" uid="uid://b28execre2u08" path="res://assets/textures/surfaces/gravel/diff.jpg" id="20_cmg7y"]
 [ext_resource type="Texture2D" uid="uid://ccrbgs0xcvycj" path="res://assets/textures/surfaces/gravel/nor.jpg" id="21_nqe8x"]
 [ext_resource type="Texture2D" uid="uid://2rdag5b68dgc" path="res://assets/textures/surfaces/gravel/arm.jpg" id="22_sh7a8"]
@@ -460,6 +464,21 @@ size = Vector3(4, 0.2, 80)
 size = Vector3(4, 0.2, 80)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_sygq6"]
+render_priority = 0
+shader = ExtResource("10_jyr8v")
+shader_parameter/albedo_tex = ExtResource("12_rwifv")
+shader_parameter/normal_tex = ExtResource("13_ckok1")
+shader_parameter/orm_tex = ExtResource("14_2x71e")
+shader_parameter/use_normal = true
+shader_parameter/use_orm = true
+shader_parameter/tint = Color(1, 1, 1, 1)
+shader_parameter/tile_m = 6.0
+shader_parameter/normal_strength = 1.0
+shader_parameter/roughness_scale = 1.0
+shader_parameter/variation = 1.0
+shader_parameter/rut_enabled = false
+shader_parameter/rut_rects = PackedVector4Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+shader_parameter/rut_levels = PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
 
 [sub_resource type="BoxMesh" id="BoxMesh_nqe8x"]
 size = Vector3(4, 0.2, 80)
@@ -476,7 +495,7 @@ shader_parameter/orm_tex = ExtResource("22_sh7a8")
 shader_parameter/use_normal = true
 shader_parameter/use_orm = true
 shader_parameter/tint = Color(0.95, 0.95, 0.92, 1)
-shader_parameter/tile_m = 24.0
+shader_parameter/tile_m = 6.0
 shader_parameter/normal_strength = 1.0
 shader_parameter/roughness_scale = 1.0
 shader_parameter/variation = 1.0
@@ -499,7 +518,7 @@ shader_parameter/orm_tex = ExtResource("25_2m0ga")
 shader_parameter/use_normal = true
 shader_parameter/use_orm = true
 shader_parameter/tint = Color(1, 0.88, 0.72, 1)
-shader_parameter/tile_m = 24.0
+shader_parameter/tile_m = 6.0
 shader_parameter/normal_strength = 1.0
 shader_parameter/roughness_scale = 1.0
 shader_parameter/variation = 1.0
@@ -519,7 +538,7 @@ shader_parameter/orm_tex = ExtResource("25_2m0ga")
 shader_parameter/use_normal = true
 shader_parameter/use_orm = true
 shader_parameter/tint = Color(0.41960785, 0.3019608, 0.21176471, 1)
-shader_parameter/tile_m = 24.0
+shader_parameter/tile_m = 6.0
 shader_parameter/normal_strength = 1.0
 shader_parameter/roughness_scale = 0.800000038
 shader_parameter/variation = 1.0
@@ -545,7 +564,7 @@ shader_parameter/orm_tex = ExtResource("28_5fxch")
 shader_parameter/use_normal = true
 shader_parameter/use_orm = true
 shader_parameter/tint = Color(1, 1, 1, 1)
-shader_parameter/tile_m = 24.0
+shader_parameter/tile_m = 6.0
 shader_parameter/normal_strength = 1.0
 shader_parameter/roughness_scale = 1.0
 shader_parameter/variation = 1.0
@@ -568,7 +587,7 @@ shader_parameter/orm_tex = ExtResource("31_jum6b")
 shader_parameter/use_normal = true
 shader_parameter/use_orm = true
 shader_parameter/tint = Color(1, 1, 1, 1)
-shader_parameter/tile_m = 24.0
+shader_parameter/tile_m = 6.0
 shader_parameter/normal_strength = 1.0
 shader_parameter/roughness_scale = 1.0
 shader_parameter/variation = 1.0
@@ -591,7 +610,7 @@ shader_parameter/orm_tex = ExtResource("31_jum6b")
 shader_parameter/use_normal = true
 shader_parameter/use_orm = true
 shader_parameter/tint = Color(0.62, 0.8, 1, 1)
-shader_parameter/tile_m = 24.0
+shader_parameter/tile_m = 6.0
 shader_parameter/normal_strength = 0.35
 shader_parameter/roughness_scale = 0.25
 shader_parameter/variation = 1.0
@@ -678,7 +697,10 @@ target_vehicle = NodePath("../Vehicle")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="Environment" unique_id=1797310521]
 transform = Transform3D(0.8660254, 0.28678823, -0.40957603, 0, 0.81915206, 0.57357645, 0.5, -0.49673176, 0.7094065, 0, 0, 0)
+light_color = Color(0.9098039, 0.9529412, 1, 1)
+light_energy = 2.45
 shadow_enabled = true
+script = ExtResource("3_ues17")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="Environment" unique_id=1347009838]
 environment = SubResource("Environment_t5ptc")

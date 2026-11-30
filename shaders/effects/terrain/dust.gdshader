@@ -1,6 +1,8 @@
 shader_type spatial;
 render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, skip_vertex_transform;
 
+#include "res://shaders/common/display.gdshaderinc"
+
 uniform float dust_time = 0.0;
 
 uniform sampler2D noise_tex : repeat_enable, filter_linear_mipmap;
@@ -179,9 +181,9 @@ void vertex() {
 	sun_view = normalize((VIEW_MATRIX * vec4(sun_direction, 0.0)).xyz);
 	float glow = pow(max(dot(normalize(view_center), sun_view), 0.0), 6.0);
 
-	vec3 tone = dust_colors[kind].rgb * mix(0.93, 1.06, fract(seed * 5.77));
-	shade_light = tone * (sky_light + sun_color * (0.35 * glow));
-	sun_light = tone * sun_color;
+	vec3 tone = AS_SET(dust_colors[kind].rgb) * mix(0.93, 1.06, fract(seed * 5.77));
+	shade_light = tone * (AS_SET(sky_light) + AS_SET(sun_color) * (0.35 * glow));
+	sun_light = tone * AS_SET(sun_color);
 }
 
 float outside_of(vec3 at, vec3 size) {
@@ -226,4 +228,9 @@ void fragment() {
 			* smoothstep(-CABIN_IN_M, CABIN_OUT_M, cabin_m);
 
 	ALPHA = density * strength * off_car * clamp(above_ground, 0.0, 1.0) * clamp(clear_of, 0.0, 1.0);
+
+	if (!OUTPUT_IS_SRGB) {
+		ALPHA = linear_alpha(ALBEDO, ALPHA);
+		ALBEDO = to_linear(ALBEDO);
+	}
 }

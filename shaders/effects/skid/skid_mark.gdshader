@@ -1,6 +1,8 @@
 shader_type spatial;
 render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, skip_vertex_transform, fog_disabled;
 
+#include "res://shaders/common/display.gdshaderinc"
+
 uniform sampler2D streak_tex : repeat_enable, filter_linear_mipmap;
 uniform sampler2D grain_tex : repeat_enable, filter_linear_mipmap_anisotropic;
 
@@ -107,4 +109,8 @@ void fragment() {
 
 	ALBEDO = vec3(0.0);
 	ALPHA = strength * darkest;
+
+	if (!OUTPUT_IS_SRGB) {
+		ALPHA = 1.0 - pow(1.0 - ALPHA, 2.2);
+	}
 }

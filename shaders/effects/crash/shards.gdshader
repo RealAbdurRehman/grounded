@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode cull_back, skip_vertex_transform;
 
+#include "res://shaders/common/display.gdshaderinc"
 #include "res://shaders/effects/crash/shard_motion.gdshaderinc"
 
 const int PLASTIC = 4;
@@ -98,4 +99,9 @@ void fragment() {
 	}
 
 	EMISSION = ALBEDO * 0.05;
+
+	if (!OUTPUT_IS_SRGB) {
+		ALBEDO = to_linear(ALBEDO);
+		EMISSION = to_linear(EMISSION);
+	}
 }

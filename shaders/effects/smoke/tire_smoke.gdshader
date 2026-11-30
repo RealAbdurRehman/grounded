@@ -1,6 +1,8 @@
 shader_type spatial;
 render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, skip_vertex_transform;
 
+#include "res://shaders/common/display.gdshaderinc"
+
 uniform float smoke_time = 0.0;
 
 uniform sampler2D noise_tex : repeat_enable, filter_linear_mipmap;
@@ -163,8 +165,8 @@ void vertex() {
 	sun_view = normalize((VIEW_MATRIX * vec4(sun_direction, 0.0)).xyz);
 	float glow = pow(max(dot(normalize(view_center), sun_view), 0.0), 6.0);
 
-	shade_light = smoke_color * (sky_light + sun_color * (0.35 * glow));
-	sun_light = smoke_color * sun_color;
+	shade_light = AS_SET(smoke_color) * (AS_SET(sky_light) + AS_SET(sun_color) * (0.35 * glow));
+	sun_light = AS_SET(smoke_color) * AS_SET(sun_color);
 }
 
 void fragment() {
@@ -190,4 +192,9 @@ void fragment() {
 	float clear_of = max(box_gap.x, max(beside.x, beside.y));
 
 	ALPHA = density * strength * clamp(above_ground, 0.0, 1.0) * clamp(clear_of, 0.0, 1.0);
+
+	if (!OUTPUT_IS_SRGB) {
+		ALPHA = linear_alpha(ALBEDO, ALPHA);
+		ALBEDO = to_linear(ALBEDO);
+	}
 }

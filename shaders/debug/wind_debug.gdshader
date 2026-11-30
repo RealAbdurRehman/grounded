@@ -1,6 +1,8 @@
 shader_type spatial;
 render_mode unshaded, blend_mix, depth_draw_never, cull_disabled;
 
+#include "res://shaders/common/display.gdshaderinc"
+
 const int HALF = 8;
 const int GUSTS = 4;
 
@@ -135,4 +137,9 @@ void fragment() {
 
 	ALBEDO = final_color;
 	ALPHA = alpha * fade;
+
+	if (!OUTPUT_IS_SRGB) {
+		ALPHA = linear_alpha(ALBEDO, ALPHA);
+		ALBEDO = to_linear(ALBEDO);
+	}
 }

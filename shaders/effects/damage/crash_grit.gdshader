@@ -1,6 +1,8 @@
 shader_type spatial;
 render_mode blend_mix, depth_draw_never, cull_back;
 
+#include "res://shaders/common/display.gdshaderinc"
+
 uniform sampler2D grit : filter_linear_mipmap_anisotropic, repeat_enable;
 
 uniform vec3 grime_color : source_color = vec3(0.13, 0.11, 0.09);
@@ -58,23 +60,23 @@ void fragment() {
 
 	float dirt = smoothstep(0.25, 0.75, middle.b * 0.45 + broad.b * 0.55) * heavy * 0.92;
 
-	vec3 color = grime_color;
+	vec3 color = AS_SET(grime_color);
 
 	float cover = dirt;
 	float rough = 0.95;
 	float metal = 0.0;
 
-	color = mix(color, primer_color, primer);
+	color = mix(color, AS_SET(primer_color), primer);
 	cover = max(cover, primer);
 	rough = mix(rough, 0.7, primer);
 
 	float bare = max(steel, scratch);
-	color = mix(color, steel_color, bare);
+	color = mix(color, AS_SET(steel_color), bare);
 	cover = max(cover, bare);
 	rough = mix(rough, 0.25 + fine.r * 0.35, bare);
 	metal = mix(metal, 0.75, bare);
 
-	color = mix(color, crack_color, crack);
+	color = mix(color, AS_SET(crack_color), crack);
 	cover = max(cover, crack);
 	rough = mix(rough, 0.9, crack);
 	metal *= 1.0 - crack;
@@ -95,4 +97,9 @@ void fragment() {
 
 	ROUGHNESS = rough;
 	METALLIC = metal;
+
+	if (!OUTPUT_IS_SRGB) {
+		ALPHA = linear_alpha(ALBEDO, ALPHA);
+		ALBEDO = to_linear(ALBEDO);
+	}
 }

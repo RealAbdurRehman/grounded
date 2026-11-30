@@ -15,6 +15,9 @@ extends Node3D
 
 const SQUASH_SHADER: Shader = preload("res://shaders/tire/tire_squash.gdshader")
 
+const SMOOTHEST: float = 0.089
+const MIRROR_LIKE: float = 0.04
+
 var _made: Array[Node] = []
 var _holders: Array[Dictionary] = []
 
@@ -22,6 +25,16 @@ var _tires: Array[Dictionary] = []
 
 var _generation: int = 0
 var _rebuild_queued: bool = false
+
+
+static func tame_gloss(material: BaseMaterial3D) -> void:
+	if RenderingServer.get_current_rendering_method() == "gl_compatibility":
+		return
+
+	if material.roughness < MIRROR_LIKE:
+		material.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
+
+	material.roughness = maxf(material.roughness, SMOOTHEST)
 
 
 func _ready() -> void:
@@ -67,6 +80,7 @@ func _build() -> void:
 	_made.append(model)
 
 	_hide_parts(model)
+	_tame_materials(model)
 
 	var vehicle := get_parent() as Node3D
 	if vehicle == null:
@@ -88,6 +102,18 @@ func _build() -> void:
 
 	_add_collision.call_deferred(_generation)
 	_set_body_material(vehicle)
+
+
+func _tame_materials(model: Node3D) -> void:
+	for node in model.find_children("*", "MeshInstance3D", true, false):
+		var part := node as MeshInstance3D
+		if part.mesh == null:
+			continue
+
+		for i in range(part.mesh.get_surface_count()):
+			var material := part.get_active_material(i) as BaseMaterial3D
+			if material != null:
+				tame_gloss(material)
 
 
 func _add_collision(generation: int) -> void:

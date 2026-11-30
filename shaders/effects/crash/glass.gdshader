@@ -1,6 +1,8 @@
 shader_type spatial;
 render_mode blend_premul_alpha, depth_draw_always, cull_back, unshaded, skip_vertex_transform, shadows_disabled;
 
+#include "res://shaders/common/display.gdshaderinc"
+
 #include "res://shaders/effects/crash/shard_motion.gdshaderinc"
 
 const int GLASS = 0;
@@ -52,8 +54,8 @@ void fragment() {
 	vec3 bounced = reflect(-VIEW, facing);
 	float height = (INV_VIEW_MATRIX * vec4(bounced, 0.0)).y;
 
-	vec3 around = mix(ground_color, horizon_color, smoothstep(-0.3, 0.05, height));
-	around = mix(around, sky_color, smoothstep(0.1, 0.7, height));
+	vec3 around = mix(AS_SET(ground_color), AS_SET(horizon_color), smoothstep(-0.3, 0.05, height));
+	around = mix(around, AS_SET(sky_color), smoothstep(0.1, 0.7, height));
 
 	float facet = fract(sin(dot(face, vec3(12.99, 78.23, 37.72)) + chance * 61.0) * 4375.85);
 	float lit = abs(dot(facing, sun_view));
@@ -86,4 +88,12 @@ void fragment() {
 
 	ALBEDO = color;
 	ALPHA = clamp(solid + fresnel * 0.5 + sparkle * 0.5 + glint, 0.0, 1.0);
+
+	if (!OUTPUT_IS_SRGB) {
+		float kept = pow(1.0 - ALPHA, 2.2);
+		vec3 under = vec3(BEHIND * (1.0 - ALPHA));
+
+		ALBEDO = max(to_linear(ALBEDO + under) - to_linear(vec3(BEHIND)) * kept, vec3(0.0));
+		ALPHA = 1.0 - kept;
+	}
 }

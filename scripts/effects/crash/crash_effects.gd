@@ -590,6 +590,8 @@ func _cover(node: MeshInstance3D, matter: CrashShards.Matter) -> Material:
 	own.metallic = 0.35
 	own.roughness = 0.06
 
+	CarBody.tame_gloss(own)
+
 	return own
 
 

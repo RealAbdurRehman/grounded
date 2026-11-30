@@ -31,6 +31,7 @@ func _ready() -> void:
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	material.no_depth_test = true
 	material.vertex_color_use_as_albedo = true
+	material.vertex_color_is_srgb = true
 
 	_mesh_instance.material_override = material
 	add_child(_mesh_instance)

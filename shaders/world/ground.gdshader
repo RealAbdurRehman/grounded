@@ -1,6 +1,8 @@
 shader_type spatial;
 
-uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+#include "res://shaders/common/display.gdshaderinc"
+
+uniform sampler2D albedo_tex : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D normal_tex : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D orm_tex : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
 
@@ -99,7 +101,7 @@ void fragment() {
 	float slow_change = value_noise(world_xz / 37.0) - 0.5;
 	color *= 1.0 + slow_change * 0.3 * variation;
 
-	ALBEDO = clamp(color, 0.0, 1.0) * tint.rgb;
+	ALBEDO = clamp(color, 0.0, 1.0) * AS_SET(tint.rgb);
 
 	float rough = 1.0;
 	float occlusion = 1.0;
@@ -128,5 +130,11 @@ void fragment() {
 
 		vec3 world_normal = normalize(vec3(n.x * normal_strength, n.z, -n.y * normal_strength));
 		NORMAL = normalize((VIEW_MATRIX * vec4(world_normal, 0.0)).xyz);
+	}
+
+	if (!OUTPUT_IS_SRGB) {
+		ALBEDO = to_linear(ALBEDO);
+		ROUGHNESS = max(ROUGHNESS, SMOOTHEST);
+		AO_LIGHT_AFFECT = 0.0;
 	}
 }

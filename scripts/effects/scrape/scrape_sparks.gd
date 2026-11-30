@@ -3,20 +3,19 @@ extends Node3D
 
 const SHADER: Shader = preload("res://shaders/effects/scrape/sparks.gdshader")
 
-const MOST: int = 512
+const MOST: int = 3072
 
 const GRAVITY_MPS2: float = 9.81
 
-const LEAST_DRAG: float = 1.2
-const MOST_DRAG: float = 3.6
+const LEAST_DRAG: float = 0.5
+const MOST_DRAG: float = 2.2
 
-const LEAST_RADIUS_M: float = 0.0021
-const MOST_RADIUS_M: float = 0.0052
+const SIZE_SKEW: float = 2.4
 
-const SHORTEST_LIFE_S: float = 0.09
-const LONGEST_LIFE_S: float = 0.48
+const SHORTEST_LIFE_S: float = 0.2
+const LONGEST_LIFE_S: float = 0.9
 
-const GLINT_RADIUS_M: float = 0.0075
+const GLINT_SIZE: float = 1.5
 const GLINT_LIFE_S: float = 0.045
 
 const BOUNCE: float = 0.3
@@ -158,13 +157,21 @@ func _follow_eye(delta: float) -> void:
 	_material.set_shader_parameter("camera_velocity", _eye_velocity)
 
 
-func emit(at: Vector3, velocity: Vector3, ground: Plane, heat: float, back_s: float) -> void:
-	var size: float = pow(randf(), 2.2)
-	var radius: float = lerpf(LEAST_RADIUS_M, MOST_RADIUS_M, size)
-	var life_s: float = lerpf(SHORTEST_LIFE_S, LONGEST_LIFE_S, size) * randf_range(0.6, 1.3)
+func emit(
+	at: Vector3,
+	velocity: Vector3,
+	ground: Plane,
+	heat: float,
+	back_s: float,
+	lasting: float = 1.0,
+) -> void:
+	var size: float = pow(randf(), SIZE_SKEW)
+	var life_s: float = (
+		lerpf(SHORTEST_LIFE_S, LONGEST_LIFE_S, size) * randf_range(0.6, 1.3) * lasting
+	)
 	var drag: float = lerpf(MOST_DRAG, LEAST_DRAG, size) * randf_range(0.85, 1.2)
 
-	_add(at, velocity, drag, ground, heat, _clock_s - back_s, life_s, radius)
+	_add(at, velocity, drag, ground, heat, _clock_s - back_s, life_s, size)
 
 
 func glint(at: Vector3, velocity: Vector3, ground: Plane, heat: float, back_s: float) -> void:
@@ -174,7 +181,7 @@ func glint(at: Vector3, velocity: Vector3, ground: Plane, heat: float, back_s: f
 		Vector3(NEVER_S, NEVER_S, ground.distance_to(at)),
 	)
 
-	_store(at, data, ground, GLINT_RADIUS_M * randf_range(0.7, 1.3), heat, 1.0)
+	_store(at, data, ground, GLINT_SIZE * randf_range(0.8, 1.2), heat, 1.0)
 	_empty_s = maxf(_empty_s, _clock_s - back_s + GLINT_LIFE_S)
 
 
@@ -186,7 +193,7 @@ func _add(
 	heat: float,
 	born_s: float,
 	life_s: float,
-	radius: float,
+	size: float,
 ) -> void:
 	var height: float = ground.distance_to(at)
 	if height < LIFT_M:
@@ -208,22 +215,15 @@ func _add(
 
 	var data := Basis(velocity, Vector3(born_s, life_s, drag), Vector3(first_s, second_s, height))
 
-	_store(at, data, ground, radius, heat, 0.0)
+	_store(at, data, ground, size, heat, 0.0)
 	_empty_s = maxf(_empty_s, born_s + life_s)
 
 
-func _store(
-	at: Vector3,
-	data: Basis,
-	ground: Plane,
-	radius: float,
-	heat: float,
-	kind: float,
-) -> void:
+func _store(at: Vector3, data: Basis, ground: Plane, size: float, heat: float, kind: float) -> void:
 	var up: Vector3 = ground.normal
 
 	_sparks.set_instance_transform(_next, Transform3D(data, at))
-	_sparks.set_instance_custom_data(_next, Color(BOUNCE, BOUNCE_KEEP, radius, heat))
+	_sparks.set_instance_custom_data(_next, Color(BOUNCE, BOUNCE_KEEP, size, heat))
 	_sparks.set_instance_color(_next, Color(up.x, up.y, up.z, kind))
 
 	_next = (_next + 1) % MOST

@@ -4,16 +4,16 @@ extends RefCounted
 const SPARK_FRICTION: float = 0.35
 
 const LEAST_SPARK_W: float = 700.0
-const WATTS_PER_SPARK: float = 90.0
+const WATTS_PER_SPARK: float = 20.0
 
-const MOST_SPARKS_PER_S: float = 240.0
-const MOST_PER_TICK: int = 8
+const MOST_SPARKS_PER_S: float = 1500.0
+const MOST_PER_TICK: int = 26
 
 const SPARK_FROM_MPS: float = 3.0
 const SPARK_FULL_MPS: float = 11.0
 
-const SPARKS_PER_S: float = 480.0
-const SPARK_RESERVE: float = 30.0
+const SPARKS_PER_S: float = 2200.0
+const SPARK_RESERVE: float = 120.0
 
 const SHORTEST_PULSE_S: float = 0.025
 const LONGEST_PULSE_S: float = 0.12
@@ -21,13 +21,21 @@ const QUIETEST_PULSE: float = 0.08
 const LOUDEST_PULSE: float = 2.8
 const SPIT_CHANCE: float = 0.04
 
-const STRAY_CHANCE: float = 0.32
-const GLINT_CHANCE: float = 0.6
+const STRAY_CHANCE: float = 0.36
+const STRAY_SCATTER: float = 3.5
+const GLINT_CHANCE: float = 0.4
 
 const HIT_MPS: float = 1.5
-const SPARKS_PER_HIT_NS: float = 0.01
+const HIT_FULL_MPS: float = 7.0
 
-const MOST_BURST: int = 24
+const SPARKS_PER_CLOSING_MPS: float = 24.0
+const SPARKS_PER_SLIDE_MPS: float = 6.0
+
+const MOST_BURST: int = 300
+const BURSTS_PER_S: float = 700.0
+const BURST_RESERVE: float = 440.0
+
+const FAN_MPS: float = 2.5
 
 const RUB_FROM_MPS: float = 0.4
 const RUB_FROM_N: float = 150.0
@@ -102,9 +110,13 @@ var _vehicle: Vehicle
 var _spots: Dictionary = { }
 var _pieces: Dictionary[MeshInstance3D, CarDeformer.Piece] = { }
 
+var _was_moving: Vector3 = Vector3.ZERO
+var _was_spinning: Vector3 = Vector3.ZERO
+
 var _clock_s: float = 0.0
 var _ticks: int = 0
 var _spare_sparks: float = SPARK_RESERVE
+var _spare_burst: float = BURST_RESERVE
 
 
 func _init(vehicle: Vehicle) -> void:
@@ -121,6 +133,7 @@ func step(delta: float) -> void:
 	_clock_s += delta
 	_ticks += 1
 	_spare_sparks = minf(_spare_sparks + SPARKS_PER_S * delta, SPARK_RESERVE)
+	_spare_burst = minf(_spare_burst + BURSTS_PER_S * delta, BURST_RESERVE)
 
 	_body(delta)
 	_panels(delta)
@@ -129,6 +142,9 @@ func step(delta: float) -> void:
 	paint.step(_ticks % RUB_EVERY_TICKS == 0)
 
 	sparks.settle(delta)
+
+	_was_moving = _vehicle.linear_velocity
+	_was_spinning = _vehicle.angular_velocity
 
 
 func repair() -> void:
@@ -150,6 +166,10 @@ func _body(delta: float) -> void:
 
 		if trim:
 			touch.spark_share = TRIM_SPARKS
+
+		var arm: Vector3 = (touch.points[0] - _vehicle.global_transform * _vehicle.center_of_mass)
+		var before: Vector3 = _was_moving + _was_spinning.cross(arm)
+		touch.closing_mps = maxf(touch.closing_mps, -before.dot(touch.normal))
 
 		_scrape(key, touch, delta)
 		_rub_body(key, touch, delta)
@@ -273,20 +293,14 @@ func _scrape(key: Variant, touch: Touch, delta: float) -> void:
 		var count: int = mini(int(spot.owed_sparks), MOST_PER_TICK)
 		spot.owed_sparks -= float(count)
 
-		if fresh and touch.closing_mps > HIT_MPS:
-			count += mini(
-				int(
-					(touch.impulse_ns * SPARKS_PER_HIT_NS + touch.closing_mps) * share
-					* smoothstep(HIT_MPS, SPARK_FULL_MPS, slide_mps + touch.closing_mps),
-				),
-				MOST_BURST,
-			)
-
 		count = mini(count, int(_spare_sparks))
 		_spare_sparks -= float(count)
 
 		if count > 0:
 			_spray(spot, touch, count, delta)
+
+	if fresh and share > 0.0 and touch.closing_mps > HIT_MPS:
+		_hit(spot, touch, share, delta)
 
 	if touch.surface.spray != null and slide_mps > DUST_FROM_MPS:
 		spot.owed_dust += DUST_PER_S * delta * smoothstep(DUST_FROM_MPS, 12.0, slide_mps)
@@ -316,43 +330,100 @@ func _spray(spot: Spot, touch: Touch, count: int, delta: float) -> void:
 	var slide_mps: float = slide.length()
 	var normal: Vector3 = touch.normal
 
-	var heat: float = clampf(0.78 + slide_mps * 0.012, 0.0, 1.0)
-	var scatter: float = 0.2 + slide_mps * 0.022
+	var heat: float = clampf(0.82 + slide_mps * 0.01, 0.0, 1.05)
+	var scatter: float = 0.2 + slide_mps * 0.025
+
+	var on_floor: bool = normal.y > WALL_NORMAL_Y
+	var across: Vector3 = slide.cross(normal).normalized()
+	var spread_mps: float = 1.0 + slide_mps * 0.16
 
 	for i in range(count):
 		var at: Vector3 = _point_of(touch)
 		var back_s: float = randf() * delta
 
-		var carried: float = randf_range(0.74, 0.97)
+		var carried: float = randf_range(0.42, 0.88)
+		var wild: float = 1.0
+
 		if randf() < STRAY_CHANCE:
-			carried = randf_range(0.3, 0.7)
+			carried = randf_range(0.1, 0.45)
+			wild = STRAY_SCATTER
 
-		var lift: float = randf_range(0.1, 0.5 + slide_mps * 0.032)
-
-		var velocity: Vector3 = slide * carried + normal * lift + spot.jet * randf_range(0.4, 1.0)
-
+		var velocity: Vector3 = slide * carried + spot.jet * randf_range(0.4, 1.0)
 		velocity += Vector3(randf_range(-1.0, 1.0), randf_range(-0.6, 1.0), randf_range(-1.0, 1.0)) * (
-			scatter * randf()
+			scatter * wild * randf()
 		)
 
-		if normal.y < WALL_NORMAL_Y:
-			velocity += Vector3.UP * randf_range(-0.4, 0.4 + slide_mps * 0.02)
+		if on_floor:
+			velocity += across * (randfn(0.0, 0.5) * spread_mps)
+		else:
+			velocity += Vector3.UP * (randf_range(-0.7, 1.0) * spread_mps)
 
-		var leaving: float = velocity.dot(normal)
-		if leaving < 0.15:
-			velocity += normal * (0.15 - leaving + absf(leaving) * 0.4)
+		var leaving: float = (
+			randf_range(0.1, 0.6 + slide_mps * 0.06)
+			if on_floor
+			else randf_range(-0.05, 0.2)
+		)
+		velocity += normal * (leaving - velocity.dot(normal))
 
 		sparks.emit(
-			at + normal * 0.02 - slide * back_s,
+			at + normal * 0.012 - slide * back_s,
 			velocity,
 			ground,
-			heat * randf_range(0.8, 1.2),
+			heat * randf_range(0.75, 1.2),
 			back_s,
 		)
 
 	if randf() < GLINT_CHANCE:
 		var back_s: float = randf() * delta
 		sparks.glint(_point_of(touch) + normal * 0.02 - slide * back_s, slide, ground, heat, back_s)
+
+
+func _hit(spot: Spot, touch: Touch, share: float, delta: float) -> void:
+	var slide_mps: float = touch.slide.length()
+
+	var count: int = mini(
+		int(
+			(
+				(touch.closing_mps - HIT_MPS) * SPARKS_PER_CLOSING_MPS
+				+ slide_mps * SPARKS_PER_SLIDE_MPS
+			)
+			* share * smoothstep(HIT_MPS, HIT_FULL_MPS, touch.closing_mps),
+		),
+		mini(MOST_BURST, int(_spare_burst)),
+	)
+
+	if count <= 0:
+		return
+
+	_spare_burst -= float(count)
+
+	var ground: Plane = _ground_under(spot, touch)
+	var normal: Vector3 = touch.normal
+	var fan_mps: float = FAN_MPS + touch.closing_mps * 0.4 + slide_mps * 0.15
+
+	for i in range(count):
+		var around := Vector3(randfn(0.0, 1.0), randfn(0.0, 1.0), randfn(0.0, 1.0))
+		around = (around - normal * around.dot(normal)).normalized()
+
+		var way: Vector3 = (around + normal * randf_range(0.0, 0.35)).normalized()
+
+		var velocity: Vector3 = (
+			touch.slide * randf_range(0.1, 0.85) + way * (fan_mps * randf_range(0.25, 1.0))
+			+ Vector3.UP * (fan_mps * randf_range(0.0, 0.3))
+		)
+
+		var back_s: float = randf() * delta
+
+		sparks.emit(
+			_point_of(touch) + normal * 0.03 + way * randf_range(0.0, 0.32),
+			velocity,
+			ground,
+			randf_range(0.75, 1.2),
+			back_s,
+			randf_range(0.9, 1.7),
+		)
+
+	sparks.glint(_point_of(touch) + normal * 0.03, touch.slide * 0.9, ground, 1.0, 0.0)
 
 
 func _point_of(touch: Touch) -> Vector3:

@@ -12,6 +12,7 @@
 [ext_resource type="Resource" uid="uid://c451ftplc6fx1" path="res://resources/tires/rear.tres" id="10_38vcj"]
 
 [node name="Vehicle" unique_id=429220544 instance=ExtResource("1_2s51j")]
+inertia = Vector3(1746, 1845, 407)
 config = ExtResource("2_hbw80")
 aero_config = ExtResource("3_aackx")
 

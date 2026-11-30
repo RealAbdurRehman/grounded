@@ -138,6 +138,9 @@ class Piece extends RefCounted:
 	var painted: bool = false
 	var worn: bool = false
 
+	var coat: Material
+	var worn_coat: Material
+
 	var busy: bool = false
 	var task: int = -1
 
@@ -1372,7 +1375,7 @@ func _upload(piece: Piece) -> void:
 	piece.mesh.surface_set_material(0, piece.material)
 
 	if piece.painted:
-		piece.node.material_overlay = CrashGrit.overlay() if piece.worn else null
+		piece.node.material_overlay = _overlay(piece)
 
 	if piece.node.mesh != piece.mesh:
 		piece.node.mesh = piece.mesh
@@ -1565,6 +1568,37 @@ func _finish_job(job: Job) -> void:
 	_last_change = _clock
 
 	dented.emit(job.box)
+
+
+func bounds() -> AABB:
+	return _all_bounds
+
+
+func coat(piece: Piece, plain: Material, worn: Material) -> void:
+	piece.coat = plain
+	piece.worn_coat = worn
+
+	if piece.mesh != null:
+		if is_instance_valid(piece.node):
+			piece.node.material_overlay = _overlay(piece)
+	elif plain != null:
+		piece.dirty = true
+
+
+func _overlay(piece: Piece) -> Material:
+	if piece.coat != null:
+		return piece.worn_coat if piece.worn else piece.coat
+
+	return CrashGrit.overlay() if piece.worn else null
+
+
+func uncrushed(point: Vector3) -> Vector3:
+	var guess: Vector3 = point
+
+	for i in range(3):
+		guess += point - crushed(guess)
+
+	return guess
 
 
 func crushed(point: Vector3) -> Vector3:

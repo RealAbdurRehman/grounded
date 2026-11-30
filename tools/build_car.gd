@@ -4,6 +4,15 @@ extends EditorScript
 const COLLISION_PREFIX: String = "Collision"
 const OLD_BOX: String = "Collider"
 
+const SAMPLE_M: float = 0.015
+const MERGE_M: float = 0.008
+const REACH_M: float = 0.03
+const CLOSE_M: float = 0.004
+
+const MOST_POINTS: int = 48
+const HULL_DIRECTIONS: int = 256
+const REGION_DIRECTIONS: int = 64
+
 var _vehicle: Node3D
 var _definition: CarDefinition
 
@@ -302,8 +311,12 @@ func _add_pieces(part_name: String, meshes: Array[MeshInstance3D], most: int) ->
 	else:
 		shapes.append_array(_decomposed(joined, most))
 
+	var surface: PackedVector3Array = _surface_points(meshes)
+
 	var number: int = 0
 	for shape in shapes:
+		_wrap(shape, surface)
+
 		if not _lift(shape):
 			continue
 
@@ -311,6 +324,146 @@ func _add_pieces(part_name: String, meshes: Array[MeshInstance3D], most: int) ->
 
 		_collision.piece_names.append("%s%s%d" % [COLLISION_PREFIX, part_name, number])
 		_collision.shapes.append(shape)
+
+
+func _surface_points(meshes: Array[MeshInstance3D]) -> PackedVector3Array:
+	var found: Dictionary[Vector3i, Vector3] = { }
+	var to_car: Transform3D = _vehicle.global_transform.affine_inverse()
+
+	for mesh in meshes:
+		var frame: Transform3D = to_car * mesh.global_transform
+		var corners: PackedVector3Array = mesh.mesh.get_faces()
+
+		for i in range(0, corners.size(), 3):
+			var a: Vector3 = frame * corners[i]
+			var b: Vector3 = frame * corners[i + 1]
+			var c: Vector3 = frame * corners[i + 2]
+
+			var longest: float = maxf(a.distance_to(b), maxf(b.distance_to(c), c.distance_to(a)))
+			var cuts: int = maxi(ceili(longest / SAMPLE_M), 1)
+
+			for u in range(cuts + 1):
+				for v in range(cuts + 1 - u):
+					var at: Vector3 = a + (b - a) * (float(u) / cuts) + (c - a) * (float(v) / cuts)
+					found[Vector3i((at / MERGE_M).floor())] = at
+
+	return PackedVector3Array(found.values())
+
+
+func _wrap(shape: Shape3D, surface: PackedVector3Array) -> void:
+	var convex := shape as ConvexPolygonShape3D
+	if convex == null:
+		return
+
+	var near: PackedVector3Array = _near_hull(convex.points, surface)
+	if near.size() < 4:
+		return
+
+	convex.points = _outline(near)
+
+
+func _near_hull(hull: PackedVector3Array, points: PackedVector3Array) -> PackedVector3Array:
+	var directions: PackedVector3Array = _directions(REGION_DIRECTIONS)
+	var limits := PackedFloat32Array()
+
+	for direction in directions:
+		var limit: float = -INF
+		for point in hull:
+			limit = maxf(limit, point.dot(direction))
+
+		limits.append(limit + REACH_M)
+
+	var box := AABB(hull[0], Vector3.ZERO)
+	for point in hull:
+		box = box.expand(point)
+
+	box = box.grow(REACH_M)
+
+	var found := PackedVector3Array()
+
+	for point in points:
+		if not box.has_point(point):
+			continue
+
+		var inside: bool = true
+
+		for i in range(directions.size()):
+			if point.dot(directions[i]) > limits[i]:
+				inside = false
+				break
+
+		if inside:
+			found.append(point)
+
+	return found
+
+
+func _outline(points: PackedVector3Array) -> PackedVector3Array:
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = points
+
+	var cloud := ArrayMesh.new()
+	cloud.add_surface_from_arrays(Mesh.PRIMITIVE_POINTS, arrays)
+
+	var corners: PackedVector3Array = cloud.create_convex_shape(true, false).points
+
+	var directions: PackedVector3Array = _directions(HULL_DIRECTIONS)
+	var tips := PackedVector3Array()
+
+	for direction in directions:
+		var tip: Vector3 = corners[0]
+		for corner in corners:
+			if corner.dot(direction) > tip.dot(direction):
+				tip = corner
+
+		tips.append(tip)
+
+	var reached := PackedFloat32Array()
+	reached.resize(directions.size())
+	reached.fill(-INF)
+
+	var kept := PackedVector3Array()
+	var next: int = 0
+
+	while next >= 0 and kept.size() < MOST_POINTS:
+		var added: Vector3 = tips[next]
+		kept.append(added)
+
+		var worst: float = CLOSE_M
+		next = -1
+
+		for i in range(directions.size()):
+			reached[i] = maxf(reached[i], added.dot(directions[i]))
+
+			var short: float = tips[i].dot(directions[i]) - reached[i]
+			if short > worst:
+				worst = short
+				next = i
+
+	return kept
+
+
+func _directions(count: int) -> PackedVector3Array:
+	var found := PackedVector3Array(
+		[
+			Vector3.RIGHT,
+			Vector3.LEFT,
+			Vector3.UP,
+			Vector3.DOWN,
+			Vector3.BACK,
+			Vector3.FORWARD,
+		],
+	)
+
+	for i in range(count):
+		var y: float = 1.0 - 2.0 * (i + 0.5) / count
+		var turn: float = i * PI * (3.0 - sqrt(5.0))
+		var out: float = sqrt(1.0 - y * y)
+
+		found.append(Vector3(cos(turn) * out, y, sin(turn) * out))
+
+	return found
 
 
 func _lift(shape: Shape3D) -> bool:

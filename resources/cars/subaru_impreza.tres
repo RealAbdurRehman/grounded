@@ -53,12 +53,12 @@ pieces = 3
 [sub_resource type="Resource" id="Resource_ayebo"]
 script = ExtResource("4_s8te6")
 part_name = "MirrorLeft"
-words = Array[String](["MIRROR_LEFT"])
+words = Array[String](["MIRROR_LEFT", "MIRROR_GLASS_LEFT"])
 
 [sub_resource type="Resource" id="Resource_imkon"]
 script = ExtResource("4_s8te6")
 part_name = "MirrorRight"
-words = Array[String](["MIRROR_RIGHT"])
+words = Array[String](["MIRROR_RIGHT", "MIRROR_GLASS_RIGHT"])
 
 [resource]
 script = ExtResource("15_japf8")

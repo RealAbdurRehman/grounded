@@ -355,7 +355,7 @@ func _hit_panel(
 		if not mount.broken:
 			held += 1
 
-	if gave_way.size() >= held:
+	if not gave_way.is_empty() and gave_way.size() >= held:
 		var strongest: Mount = gave_way[0]
 
 		for mount in gave_way:
@@ -432,6 +432,9 @@ func _make_body(state: PanelState) -> void:
 		shape.transform = Transform3D(Basis.IDENTITY, -middle) * hull.transform
 
 		body.add_child(shape)
+
+		if def.touch_piece != "":
+			hull.disabled = true
 
 	if not hulls.is_empty():
 		var skid: ConvexPolygonShape3D = _skid_of(state, hulls)
@@ -792,6 +795,9 @@ func _put_back(state: PanelState) -> void:
 
 
 func _free_physics(state: PanelState) -> void:
+	for hull in _hulls_of(state.def):
+		hull.disabled = false
+
 	if state.joint != null and is_instance_valid(state.joint):
 		state.joint.free()
 

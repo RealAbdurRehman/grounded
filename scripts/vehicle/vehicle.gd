@@ -85,6 +85,8 @@ var wheel_damage: WheelDamage
 var mechanical_damage: MechanicalDamage
 var impacts: ImpactResponse
 
+var scraping: CarScraping
+
 var tire_smoke: TireSmoke
 var tire_marks: TireMarks
 var terrain_spray: TerrainSpray
@@ -171,6 +173,9 @@ func _ready() -> void:
 	wheel_damage.loaded.connect(mechanical_damage.on_wheel_load)
 	damage.repaired.connect(mechanical_damage.repair)
 
+	scraping = CarScraping.new(self)
+	damage.repaired.connect(scraping.repair)
+
 	tire_smoke = TireSmoke.new(self)
 	add_child(tire_smoke)
 
@@ -225,6 +230,7 @@ func _physics_process(delta: float) -> void:
 		panel_damage.step(delta)
 
 	mechanical_damage.step(delta)
+	scraping.step(delta)
 
 
 func _handle_inputs(delta: float) -> void:

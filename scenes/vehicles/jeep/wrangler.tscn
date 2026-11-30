@@ -11,6 +11,7 @@
 [ext_resource type="Resource" uid="uid://btri3um0r4aw7" path="res://resources/cars/jeep/wrangler/suspension_rear.tres" id="9_fto5s"]
 
 [node name="Vehicle" unique_id=429220544 instance=ExtResource("1_m815r")]
+inertia = Vector3(4266, 4502, 946)
 config = ExtResource("2_1q28e")
 aero_config = ExtResource("3_dyywt")
 

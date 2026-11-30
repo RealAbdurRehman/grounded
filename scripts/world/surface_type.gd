@@ -32,6 +32,11 @@ static var _by_body: Dictionary = { }
 ## Skid mark scale.
 @export_range(0.0, 1.0, 0.05) var mark_scale: float = 0.0
 
+@export_range(0.0, 1.0, 0.05) var spark_scale: float = 0.0
+@export_range(0.0, 1.0, 0.05) var scuff_scale: float = 1.0
+
+@export_range(0.0, 1.0, 0.05) var stain: float = 0.0
+
 @export_group("Heat")
 ## How well heat transfers between the tire and the surface compared to asphalt.
 @export_range(0.0, 3.0, 0.05) var heat_transfer_scale: float = 1.0
@@ -97,6 +102,26 @@ static func _build_presets() -> void:
 
 	_presets[&"asphalt"].mark_scale = 1.0
 	_presets[&"concrete"].mark_scale = 0.75
+
+	_presets[&"asphalt"].spark_scale = 1.0
+	_presets[&"concrete"].spark_scale = 0.85
+	_presets[&"gravel"].spark_scale = 0.4
+	_presets[&"dirt"].spark_scale = 0.05
+
+	_presets[&"gravel"].scuff_scale = 0.8
+	_presets[&"dirt"].scuff_scale = 0.35
+	_presets[&"grass"].scuff_scale = 0.25
+	_presets[&"sand"].scuff_scale = 0.4
+	_presets[&"snow"].scuff_scale = 0.04
+	_presets[&"ice"].scuff_scale = 0.1
+	_presets[&"mud"].scuff_scale = 0.3
+
+	_presets[&"concrete"].stain = 0.3
+	_presets[&"gravel"].stain = 0.45
+	_presets[&"sand"].stain = 0.55
+	_presets[&"dirt"].stain = 0.65
+	_presets[&"grass"].stain = 0.8
+	_presets[&"mud"].stain = 0.95
 
 	_presets[&"gravel"].slide_drop_scale = 0.35
 	_presets[&"dirt"].slide_drop_scale = 0.2

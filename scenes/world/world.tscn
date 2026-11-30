@@ -10,9 +10,6 @@
 [ext_resource type="Texture2D" uid="uid://cbp36dfkn5lf0" path="res://assets/textures/surfaces/asphalt/diff.jpg" id="11_5o5dd"]
 [ext_resource type="Texture2D" uid="uid://dm03i2jucylwn" path="res://assets/textures/surfaces/asphalt/nor.jpg" id="12_d0ajt"]
 [ext_resource type="Texture2D" uid="uid://bodfe2icc81qm" path="res://assets/textures/surfaces/asphalt/arm.jpg" id="13_fymcc"]
-[ext_resource type="Texture2D" uid="uid://c0joxs4t1rr4e" path="res://assets/textures/surfaces/concrete/diff.jpg" id="17_lbnhc"]
-[ext_resource type="Texture2D" uid="uid://k0xjlmtgnljo" path="res://assets/textures/surfaces/concrete/nor.jpg" id="18_sygq6"]
-[ext_resource type="Texture2D" uid="uid://dcux16ru37gem" path="res://assets/textures/surfaces/concrete/arm.jpg" id="19_0wrxw"]
 [ext_resource type="Texture2D" uid="uid://b28execre2u08" path="res://assets/textures/surfaces/gravel/diff.jpg" id="20_cmg7y"]
 [ext_resource type="Texture2D" uid="uid://ccrbgs0xcvycj" path="res://assets/textures/surfaces/gravel/nor.jpg" id="21_nqe8x"]
 [ext_resource type="Texture2D" uid="uid://2rdag5b68dgc" path="res://assets/textures/surfaces/gravel/arm.jpg" id="22_sh7a8"]
@@ -418,6 +415,15 @@ radius = 0.08
 
 [sub_resource type="BoxMesh" id="BoxMesh_umvgx"]
 
+[sub_resource type="BoxMesh" id="BoxMesh_ax6fg"]
+size = Vector3(0.5, 3, 100)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_tjwri"]
+albedo_color = Color(0.13333334, 0.13333334, 0.13333334, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_6hctx"]
+size = Vector3(0.5, 3, 100)
+
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_5o5dd"]
 render_priority = 0
 shader = ExtResource("10_jyr8v")
@@ -454,21 +460,6 @@ size = Vector3(4, 0.2, 80)
 size = Vector3(4, 0.2, 80)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_sygq6"]
-render_priority = 0
-shader = ExtResource("10_jyr8v")
-shader_parameter/albedo_tex = ExtResource("17_lbnhc")
-shader_parameter/normal_tex = ExtResource("18_sygq6")
-shader_parameter/orm_tex = ExtResource("19_0wrxw")
-shader_parameter/use_normal = true
-shader_parameter/use_orm = true
-shader_parameter/tint = Color(1, 1, 1, 1)
-shader_parameter/tile_m = 24.0
-shader_parameter/normal_strength = 1.0
-shader_parameter/roughness_scale = 1.0
-shader_parameter/variation = 1.0
-shader_parameter/rut_enabled = false
-shader_parameter/rut_rects = PackedVector4Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
-shader_parameter/rut_levels = PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
 
 [sub_resource type="BoxMesh" id="BoxMesh_nqe8x"]
 size = Vector3(4, 0.2, 80)
@@ -1424,6 +1415,29 @@ shape = SubResource("BoxShape3D_dlabj")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Tests/Props/Box" unique_id=180530848]
 mesh = SubResource("BoxMesh_umvgx")
+
+[node name="Walls" type="Node3D" parent="Tests" unique_id=31223641]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0)
+
+[node name="Wall1" type="StaticBody3D" parent="Tests/Walls" unique_id=1942184269 groups=["surface_concrete"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.077095, 0, -350.07193)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Tests/Walls/Wall1" unique_id=996210278]
+mesh = SubResource("BoxMesh_ax6fg")
+surface_material_override/0 = SubResource("StandardMaterial3D_tjwri")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Tests/Walls/Wall1" unique_id=1485881636]
+shape = SubResource("BoxShape3D_6hctx")
+
+[node name="Wall2" type="StaticBody3D" parent="Tests/Walls" unique_id=1856302267 groups=["surface_concrete"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.061077, 0, -350.07193)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Tests/Walls/Wall2" unique_id=975287887]
+mesh = SubResource("BoxMesh_ax6fg")
+surface_material_override/0 = SubResource("StandardMaterial3D_tjwri")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Tests/Walls/Wall2" unique_id=1131507531]
+shape = SubResource("BoxShape3D_6hctx")
 
 [node name="Ground" type="StaticBody3D" parent="." unique_id=1121558543 groups=["surface_grass"]]
 

@@ -1,7 +1,13 @@
 class_name CarDamage
 extends RefCounted
 
-signal part_hit(part_name: String, points: PackedVector3Array, direction: Vector3, delta_v: float)
+signal part_hit(
+	part_name: String,
+	points: PackedVector3Array,
+	direction: Vector3,
+	delta_v: float,
+	from_car: bool,
+)
 signal piece_pushed(piece_name: String, impulse_ns: float)
 
 signal repaired
@@ -19,6 +25,8 @@ const FLOOR_NORMAL_Y: float = 0.75
 const MIN_FLOOR_DELTA_V_MPS: float = 8.0
 
 const PIECE_PREFIX: String = "Collision"
+
+const CAR_GROUP: StringName = &"crash_cars"
 
 
 class Part extends RefCounted:
@@ -53,6 +61,7 @@ func _init(car: RigidBody3D) -> void:
 
 	_car.contact_monitor = true
 	_car.max_contacts_reported = MAX_CONTACTS
+	_car.add_to_group(CAR_GROUP)
 
 	_spawn_ms = Time.get_ticks_msec()
 
@@ -70,11 +79,19 @@ func step() -> void:
 	if state == null:
 		return
 
+	if state.get_contact_count() == 0:
+		for part_name in parts:
+			parts[part_name].was_hit = false
+
+		return
+
 	var impulses: Dictionary[String, Vector3] = { }
 	var points: Dictionary[String, PackedVector3Array] = { }
 
 	var floor_impulses: Dictionary[String, Vector3] = { }
 	var floor_points: Dictionary[String, PackedVector3Array] = { }
+
+	var from_cars: Dictionary[String, bool] = { }
 
 	impulse_scale = _impulse_scale(state, changed_mps)
 
@@ -83,6 +100,10 @@ func step() -> void:
 		var part_name: String = _part_at(state.get_contact_local_shape(i))
 
 		var on_floor: bool = absf(state.get_contact_local_normal(i).y) > FLOOR_NORMAL_Y
+
+		var other := state.get_contact_collider_object(i) as Node
+		if other != null and other.is_in_group(CAR_GROUP):
+			from_cars[part_name] = true
 
 		var sums: Dictionary[String, Vector3] = floor_impulses if on_floor else impulses
 		var spots: Dictionary[String, PackedVector3Array] = floor_points if on_floor else points
@@ -122,7 +143,13 @@ func step() -> void:
 			piece_pushed.emit(part_name, impulse.length())
 
 		if _hit(part_name, parts[part_name], delta_v):
-			part_hit.emit(part_name, points[part_name], (to_car * impulse).normalized(), delta_v)
+			part_hit.emit(
+				part_name,
+				points[part_name],
+				(to_car * impulse).normalized(),
+				delta_v,
+				from_cars.has(part_name),
+			)
 
 
 func _impulse_scale(state: PhysicsDirectBodyState3D, changed_mps: float) -> float:
@@ -135,6 +162,11 @@ func _impulse_scale(state: PhysicsDirectBodyState3D, changed_mps: float) -> floa
 		return 1.0
 
 	return (changed_mps + IMPULSE_SLACK_MPS) / claimed_mps
+
+
+func protect(for_ms: int) -> void:
+	_spawn_ms = Time.get_ticks_msec() - SPAWN_PROTECTION_MS + for_ms
+	_velocity = _car.linear_velocity
 
 
 func reset() -> void:

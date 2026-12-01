@@ -185,6 +185,22 @@ func _init(car: RigidBody3D, wheels: Array[Wheel], deformer: CarDeformer) -> voi
 		_deformer.dented.connect(_on_dented)
 
 
+func use_definition(definition: CarDefinition) -> void:
+	_suspension_strength = definition.suspension_strength
+
+
+func remember(velocity: Vector3) -> void:
+	_history.fill(velocity)
+
+
+func needs_watching() -> bool:
+	for state in states:
+		if state.torn or (state.air < 1.0 and state.air > 0.0) or state.leak_per_s > 0.0:
+			return true
+
+	return false
+
+
 func on_crash(points: PackedVector3Array, push: Vector3, delta_v: float) -> void:
 	if push.normalized().y > FLOOR_PUSH_Y:
 		return

@@ -22,7 +22,11 @@ static func is_glass(node: MeshInstance3D) -> bool:
 	if node.mesh == null or node.mesh.get_surface_count() == 0:
 		return false
 
-	var material := node.mesh.surface_get_material(0) as BaseMaterial3D
+	var surface: Material = node.mesh.surface_get_material(0)
+	if surface != null and surface.has_meta(&"glass"):
+		return true
+
+	var material := surface as BaseMaterial3D
 
 	return material != null and material.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED
 

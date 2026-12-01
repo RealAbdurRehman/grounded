@@ -83,7 +83,7 @@ class Box extends RefCounted:
 var boxes: Array[Box] = []
 var area: AABB = AABB()
 
-var _vehicle: Vehicle
+var _vehicle: RoadCar
 
 var _car: Array[Box] = []
 var _slots: Array[Box] = []
@@ -101,7 +101,7 @@ var _query: PhysicsShapeQueryParameters3D = PhysicsShapeQueryParameters3D.new()
 var _since_scan_s: float = SCAN_EVERY_S
 
 
-func _init(vehicle: Vehicle) -> void:
+func _init(vehicle: RoadCar) -> void:
 	_vehicle = vehicle
 
 	_slots.resize(MAX_BOXES)
@@ -113,6 +113,19 @@ func _init(vehicle: Vehicle) -> void:
 
 	_query.shape = _area_shape
 	_query.collision_mask = MASK
+
+
+func follow(vehicle: RoadCar) -> void:
+	if vehicle == _vehicle:
+		return
+
+	_vehicle = vehicle
+
+	for box in _car:
+		_slots[box.slot] = null
+
+	_car.clear()
+	_since_scan_s = SCAN_EVERY_S
 
 
 func update(delta: float, smoke: AABB) -> void:

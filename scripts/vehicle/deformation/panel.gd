@@ -41,6 +41,8 @@ const SKID_MIN_DROP_M: float = 0.03
 const SKID_SLOPE: float = 1.0
 const SKID_SIDE_INSET_M: float = 0.05
 
+signal taken(state: PanelState)
+
 
 class Mount extends RefCounted:
 	var point: Vector3
@@ -213,6 +215,10 @@ func step(delta: float) -> void:
 		var wanted: Vector3 = _seat(state) * state.bounds.get_center()
 		if state.joint != null and state.body.global_position.distance_to(wanted) > STRAY_M:
 			_put_back(state)
+
+
+func remember(velocity: Vector3) -> void:
+	_history.fill(velocity)
 
 
 func update_visuals() -> void:
@@ -458,6 +464,8 @@ func _let_go(state: PanelState, gave_way: Array[Mount], delta_v: float, facing: 
 
 
 func _make_body(state: PanelState) -> void:
+	taken.emit(state)
+
 	var def: CarPanel = state.def
 	var world: Node = _car.get_parent()
 
@@ -908,11 +916,16 @@ func _facing(def: CarPanel, push: Vector3) -> float:
 
 func _break(state: PanelState, push: Vector3) -> void:
 	state.broken = true
+	taken.emit(state)
+
+	var effects: CrashEffects = (_car as RoadCar).crash_effects
+	if effects == null:
+		return
 
 	if state.def.kind == CarPanel.Kind.LENS:
-		_vehicle.crash_effects.break_lens(state.nodes, state.def.lens_tint, push)
+		effects.break_lens(state.nodes, state.def.lens_tint, push)
 	else:
-		_vehicle.crash_effects.break_glass(state.nodes, push)
+		effects.break_glass(state.nodes, push)
 
 
 func _slowed_by() -> Vector3:

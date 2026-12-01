@@ -82,11 +82,11 @@ class Trail extends RefCounted:
 
 var marks: SkidMarks
 
-var _vehicle: Vehicle
+var _vehicle: RoadCar
 var _trails: Array[Trail] = []
 
 
-func _init(vehicle: Vehicle) -> void:
+func _init(vehicle: RoadCar) -> void:
 	_vehicle = vehicle
 	marks = SkidMarks.shared(vehicle)
 

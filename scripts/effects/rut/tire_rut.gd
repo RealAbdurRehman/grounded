@@ -93,12 +93,12 @@ class Contact extends RefCounted:
 
 var layers: RutLayers
 
-var _vehicle: Vehicle
+var _vehicle: RoadCar
 var _trails: Array[Trail] = []
 var _contact: Contact = Contact.new()
 
 
-func _init(vehicle: Vehicle) -> void:
+func _init(vehicle: RoadCar) -> void:
 	_vehicle = vehicle
 	layers = RutLayers.shared(vehicle)
 

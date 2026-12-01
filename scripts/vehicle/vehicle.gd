@@ -1,5 +1,5 @@
 class_name Vehicle
-extends RigidBody3D
+extends RoadCar
 
 const GEAR_HOLD_FREE: float = 0.02
 const GEAR_HOLD_FADE: float = 0.02
@@ -78,20 +78,7 @@ var steering: Steering = Steering.new()
 
 var aero: Aero
 
-var damage: CarDamage
-var deformer: CarDeformer
-var panel_damage: PanelDamage
-var wheel_damage: WheelDamage
 var mechanical_damage: MechanicalDamage
-var impacts: ImpactResponse
-
-var scraping: CarScraping
-var crash_effects: CrashEffects
-
-var tire_smoke: TireSmoke
-var tire_marks: TireMarks
-var terrain_spray: TerrainSpray
-var tire_rut: TireRut
 
 var obstacles: ObstacleSolver = ObstacleSolver.new()
 
@@ -99,8 +86,6 @@ var is_line_locked: bool = false
 
 var countersteer: float = 0.0
 
-var wheels: Array[Wheel] = []
-var axles: Array[Array] = []
 var wheel_pairs: Array[WheelPair] = []
 
 var _com_applied: Vector3 = Vector3.INF
@@ -418,20 +403,6 @@ func _name_wheels() -> void:
 			if to_local(w.global_position).x > Wheel.CENTER_WHEEL_M:
 				seen += 1
 				w.label = prefix + ("R" if seen == 1 else "R%d" % seen)
-
-
-func front_axle() -> Array[Wheel]:
-	var result: Array[Wheel] = []
-	result.assign(axles[0])
-
-	return result
-
-
-func rear_axle() -> Array[Wheel]:
-	var result: Array[Wheel] = []
-	result.assign(axles[-1])
-
-	return result
 
 
 func corner_wheel(front: bool, right: bool) -> Wheel:

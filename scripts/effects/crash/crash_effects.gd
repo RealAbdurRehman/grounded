@@ -105,10 +105,11 @@ class Shower extends RefCounted:
 	var next: int = 0
 
 
-var shards: CrashShards = CrashShards.new()
+var shards: CrashShards
 var glass: CarGlass = CarGlass.new()
 
-var _vehicle: Vehicle
+var _vehicle: RoadCar
+var _own_shards: bool = true
 var _boxes: TireSmokeObstacles
 
 var _history: PackedVector3Array = PackedVector3Array()
@@ -123,21 +124,29 @@ var _sample: MeshInstance3D
 var _warming: int = WARM_FRAMES
 
 
-func _init(vehicle: Vehicle) -> void:
+func _init(vehicle: RoadCar, shared_shards: CrashShards = null) -> void:
 	name = "CrashEffects"
+
+	_own_shards = shared_shards == null
+	shards = CrashShards.new() if _own_shards else shared_shards
 
 	_vehicle = vehicle
 	_boxes = TireSmokeObstacles.new(vehicle)
 
 	_history.resize(HISTORY_TICKS)
 
-	add_child(shards)
+	if _own_shards:
+		add_child(shards)
 
 	vehicle.tree_exiting.connect(_drop_loose)
 
 
 func _ready() -> void:
 	_paint_colour()
+
+	if not _own_shards:
+		_warming = 0
+		return
 
 	var box := BoxMesh.new()
 	box.size = Vector3.ONE * WARM_SIZE_M
@@ -155,7 +164,7 @@ func _process(_delta: float) -> void:
 		if _warming == 0:
 			_sample.queue_free()
 
-	if not shards.is_showing() or not _vehicle.is_inside_tree():
+	if not _own_shards or not shards.is_showing() or not _vehicle.is_inside_tree():
 		return
 
 	if _boxes.car_boxes().is_empty():
@@ -168,9 +177,25 @@ func step(delta: float) -> void:
 	_history[_head] = _vehicle.linear_velocity
 	_head = (_head + 1) % HISTORY_TICKS
 
-	shards.advance(delta)
+	if _own_shards:
+		shards.advance(delta)
+
 	_pour(delta)
-	shards.settle(delta)
+
+	if _own_shards:
+		shards.settle(delta)
+
+
+func is_pouring() -> bool:
+	return not _showers.is_empty()
+
+
+func remember(velocity: Vector3) -> void:
+	_history.fill(velocity)
+
+
+func use_paint(color: Color) -> void:
+	_paint = Color(color, 1.0)
 
 
 func repair() -> void:

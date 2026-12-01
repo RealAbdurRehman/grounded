@@ -54,11 +54,12 @@ static var _noise: ImageTexture
 static var _puff_mesh: ArrayMesh
 
 var sources: Array[TireSmokeSource] = []
+var buffer: TireSmoke
 
 var obstacles: TireSmokeObstacles
 var flow: TireSmokeFlow = TireSmokeFlow.new(MAX_PUFFS)
 
-var _vehicle: Vehicle
+var _vehicle: RoadCar
 var _sun: DirectionalLight3D
 var _material: ShaderMaterial = ShaderMaterial.new()
 
@@ -82,8 +83,9 @@ var _since_bounds_s: float = 0.0
 var _bounds: AABB = AABB()
 
 
-func _init(vehicle: Vehicle) -> void:
+func _init(vehicle: RoadCar, into: TireSmoke = null) -> void:
 	_vehicle = vehicle
+	buffer = into if into != null else self
 
 	name = "TireSmoke"
 	top_level = true
@@ -149,10 +151,8 @@ func _process(_delta: float) -> void:
 
 
 func step(delta: float) -> void:
-	_clock_s += delta
-
-	_share = clampf(1.0 - CROWD_THINNING * float(_smoking - CROWD_FROM), LEAST_SHARE, 1.0)
-	_smoking = 0
+	if buffer == self:
+		open(delta)
 
 	for i in range(sources.size()):
 		var wheel: Wheel = _vehicle.wheels[i]
@@ -165,11 +165,23 @@ func step(delta: float) -> void:
 			_owed_boil[i] = 0.0
 			continue
 
-		_smoking += 1
+		buffer._smoking += 1
 
 		_read_contact(wheel, source.rate)
 		_emit(i, delta)
 
+	if buffer == self:
+		close(delta)
+
+
+func open(delta: float) -> void:
+	_clock_s += delta
+
+	_share = clampf(1.0 - CROWD_THINNING * float(_smoking - CROWD_FROM), LEAST_SHARE, 1.0)
+	_smoking = 0
+
+
+func close(delta: float) -> void:
 	_since_bounds_s += delta
 	if _since_bounds_s >= BOUNDS_INTERVAL_S:
 		_since_bounds_s = 0.0
@@ -210,14 +222,14 @@ func _emit(index: int, delta: float) -> void:
 		MAX_TRAIL_PUFFS_PER_S,
 	)
 
-	_owed_trail[index] += trail_per_s * lerpf(0.5, 1.0, rate) * _share * delta
+	_owed_trail[index] += trail_per_s * lerpf(0.5, 1.0, rate) * buffer._share * delta
 
 	while _owed_trail[index] >= 1.0:
 		_owed_trail[index] -= 1.0
 		_spawn_trail(randf() * delta)
 
 	var spinning: float = minf(absf(_contact.slip_mps) / FULL_BOIL_SLIP_MPS, 1.0)
-	_owed_boil[index] += BOIL_PUFFS_PER_S * rate * spinning * _share * delta
+	_owed_boil[index] += BOIL_PUFFS_PER_S * rate * spinning * buffer._share * delta
 
 	while _owed_boil[index] >= 1.0:
 		_owed_boil[index] -= 1.0
@@ -297,7 +309,7 @@ func _add_puff(
 	opacity: float,
 	back_s: float,
 ) -> void:
-	var born_s: float = _clock_s - back_s
+	var born_s: float = buffer._clock_s - back_s
 	var start: Vector3 = at - _contact.moving * back_s
 
 	var data := Basis(
@@ -306,10 +318,34 @@ func _add_puff(
 		Vector3(_contact.wind.x, _contact.wind.z, size_m),
 	)
 
-	var thicker: float = 1.0 - pow(1.0 - clampf(opacity, 0.0, 1.0), 1.0 / _share)
+	var thicker: float = 1.0 - pow(1.0 - clampf(opacity, 0.0, 1.0), 1.0 / buffer._share)
 	var custom := Color(thicker, growth_m, randf(), 0.0)
 
-	multimesh.set_instance_transform(_next, Transform3D(data, start))
+	buffer._put(
+		Transform3D(data, start),
+		custom,
+		velocity,
+		_contact.wind,
+		born_s,
+		life_s,
+		_contact.wheel.contact_point.y,
+		size_m,
+	)
+
+
+func _put(
+	frame: Transform3D,
+	custom: Color,
+	velocity: Vector3,
+	wind: Vector3,
+	born_s: float,
+	life_s: float,
+	floor_y: float,
+	size_m: float,
+) -> void:
+	var start: Vector3 = frame.origin
+
+	multimesh.set_instance_transform(_next, frame)
 	multimesh.set_instance_custom_data(_next, custom)
 	multimesh.set_instance_color(_next, Color(0.0, 0.0, 0.0, 1.0))
 
@@ -317,10 +353,10 @@ func _add_puff(
 		_next,
 		start,
 		velocity,
-		_contact.wind,
+		wind,
 		born_s,
 		life_s,
-		_contact.wheel.contact_point.y,
+		floor_y,
 		size_m,
 		custom,
 	)

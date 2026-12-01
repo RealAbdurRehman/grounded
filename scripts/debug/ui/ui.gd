@@ -16,6 +16,8 @@ var _show_vectors: Array = [true]
 var _show_garage: Array = [false]
 var _time_scale: Array = [1.0]
 
+var _ai_cars: Array = [0]
+
 var _ui_scale: float = 1.0
 var _ui_scale_edit: Array = [1.0]
 
@@ -194,8 +196,26 @@ func _draw_garage() -> void:
 
 	if _begin_panel("Garage", rect, 0, _show_garage):
 		_garage.draw()
+		_draw_traffic()
 
 	ImGui.End()
+
+
+func _draw_traffic() -> void:
+	var traffic := get_tree().get_first_node_in_group("traffic") as Traffic
+	if traffic == null:
+		return
+
+	ImGui.Separator()
+	ImGui.AlignTextToFramePadding()
+	ImGui.TextDisabled("AI cars")
+	ImGui.SameLine()
+	ImGui.SetNextItemWidth(-1.0)
+	ImGui.SliderIntEx("##ai_cars", _ai_cars, 0, Traffic.MAX_CARS, "%d", 0)
+	if ImGui.IsItemDeactivatedAfterEdit():
+		traffic.set_count(_ai_cars[0])
+	elif not ImGui.IsItemActive():
+		_ai_cars[0] = traffic.car_count
 
 
 func _draw_dashboard() -> void:

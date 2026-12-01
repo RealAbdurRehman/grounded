@@ -42,7 +42,7 @@ var _since_bounds_s: float = 0.0
 var _bounds: AABB = AABB()
 
 
-func _init(vehicle: Vehicle) -> void:
+func _init(vehicle: RoadCar) -> void:
 	name = "DustClouds"
 	top_level = true
 	custom_aabb = EVERYWHERE

@@ -105,7 +105,8 @@ class Touch extends RefCounted:
 var sparks: ScrapeSparks
 var paint: PaintScrapes
 
-var _vehicle: Vehicle
+var _vehicle: RoadCar
+var _own_sparks: bool = true
 
 var _spots: Dictionary = { }
 var _pieces: Dictionary[MeshInstance3D, CarDeformer.Piece] = { }
@@ -119,10 +120,15 @@ var _spare_sparks: float = SPARK_RESERVE
 var _spare_burst: float = BURST_RESERVE
 
 
-func _init(vehicle: Vehicle) -> void:
+func _init(vehicle: RoadCar, shared_sparks: ScrapeSparks = null) -> void:
 	_vehicle = vehicle
 
 	paint = PaintScrapes.new(vehicle.deformer)
+
+	_own_sparks = shared_sparks == null
+	if not _own_sparks:
+		sparks = shared_sparks
+		return
 
 	sparks = ScrapeSparks.new()
 	vehicle.add_child(sparks)
@@ -141,7 +147,8 @@ func step(delta: float) -> void:
 
 	paint.step(_ticks % RUB_EVERY_TICKS == 0)
 
-	sparks.settle(delta)
+	if _own_sparks:
+		sparks.settle(delta)
 
 	_was_moving = _vehicle.linear_velocity
 	_was_spinning = _vehicle.angular_velocity
@@ -150,7 +157,9 @@ func step(delta: float) -> void:
 func repair() -> void:
 	_spots.clear()
 	paint.clear()
-	sparks.clear()
+
+	if _own_sparks:
+		sparks.clear()
 
 
 func _body(delta: float) -> void:

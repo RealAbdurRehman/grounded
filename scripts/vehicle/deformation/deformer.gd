@@ -92,6 +92,8 @@ const MAX_JOBS: int = 8
 
 const FORGIVEN_DELTA_V_MPS: float = 3.0
 
+const CAR_HIT_GAIN: float = 2.0
+
 const SAME_CRASH_S: float = 0.03
 const SAME_CRASH_M: float = 1.2
 const SAME_CRASH_ALIGNMENT: float = 0.7
@@ -105,6 +107,30 @@ const MAX_APPLIED: int = 16
 const MAX_HULL_JOBS: int = 64
 
 const START_AFTER_TICKS: int = 30
+
+const SHARED_FIELDS: Array[StringName] = [
+	&"rest_pos",
+	&"rest_floats",
+	&"auth_normal",
+	&"auth_tangent",
+	&"uv",
+	&"uv2",
+	&"index",
+	&"weld",
+	&"w_rest",
+	&"w_normal_rest",
+	&"w_rough",
+	&"w_jag",
+	&"w_vert_start",
+	&"w_verts",
+	&"w_tri_start",
+	&"w_tris",
+	&"cells",
+	&"tags",
+	&"runs",
+]
+
+const TAGS: int = 64
 
 const CARVE_MAX_M: float = 0.6
 const CARVE_CLEARANCE_M: float = 0.012
@@ -129,6 +155,7 @@ class Piece extends RefCounted:
 
 	var stage: int = 0
 	var passes: int = 0
+	var max_edge_m: float = MAX_EDGE_M
 
 	var ready: bool = false
 	var skip: bool = false
@@ -171,6 +198,8 @@ class Piece extends RefCounted:
 
 	var color: PackedColorArray
 	var index: PackedInt32Array
+	var tags: PackedByteArray
+	var runs: PackedInt32Array
 
 	var weld: PackedInt32Array
 
@@ -204,6 +233,9 @@ class WheelSpot extends RefCounted:
 	var wheel: Wheel
 	var built: Vector3
 	var moved: Vector3 = Vector3.ZERO
+	var radius: float
+	var width: float
+	var fixed: bool = false
 
 
 class WheelBlock extends RefCounted:
@@ -278,6 +310,8 @@ class Job extends RefCounted:
 var pieces: Array[Piece] = []
 var prepared: int = 0
 
+var on_hold: bool = false
+
 var _car: RigidBody3D
 var _all_bounds: AABB
 
@@ -295,6 +329,8 @@ var _clock: float = 0.0
 
 var _threaded: bool = OS.has_feature("threads")
 var _next_prepare: int = 0
+
+var _gone: PackedByteArray = PackedByteArray()
 
 var _hits: Array[Dictionary] = []
 var _first_hit: float = 0.0
@@ -320,8 +356,7 @@ func _init(car: RigidBody3D, model: Node3D) -> void:
 
 	var body := car.get_node_or_null(^"Body") as CarBody
 	if body != null and body.definition != null:
-		_crush_share = body.definition.crush_share
-		_crumple_zone_m = body.definition.crumple_zone_m
+		use_definition(body.definition)
 
 	CrashGrit.overlay()
 
@@ -356,6 +391,82 @@ func _init(car: RigidBody3D, model: Node3D) -> void:
 
 		pieces.append(piece)
 		_queue.append(piece)
+
+
+func use_definition(definition: CarDefinition) -> void:
+	_crush_share = definition.crush_share
+	_crumple_zone_m = definition.crumple_zone_m
+
+
+func is_prepared() -> bool:
+	for piece in pieces:
+		if not piece.ready and not piece.skip:
+			return false
+
+	return true
+
+
+func has_work() -> bool:
+	if not _hits.is_empty() or not _jobs.is_empty() or _group >= 0:
+		return true
+
+	if _hull_due or _hull_restore:
+		return true
+
+	for piece in pieces:
+		if piece.dirty or piece.waiting or piece.animating:
+			return true
+
+	return false
+
+
+func copy_pieces(from: CarDeformer) -> void:
+	for i in range(pieces.size()):
+		var piece: Piece = pieces[i]
+		var done: Piece = from.pieces[i]
+
+		piece.skip = done.skip
+		if piece.skip:
+			continue
+
+		for field in SHARED_FIELDS:
+			piece.set(field, done.get(field))
+
+		piece.pos = done.rest_pos.duplicate()
+		piece.normal = done.auth_normal.duplicate()
+		piece.tangent = done.auth_tangent.duplicate()
+
+		piece.w_pos = done.w_rest.duplicate()
+
+		var welds: int = done.w_rest.size()
+		piece.w_dirt.resize(welds)
+		piece.w_grit.resize(welds)
+		piece.w_scrape.resize(welds)
+		piece.w_stamp.resize(welds)
+
+		piece.t_stamp.resize(int(done.index.size() / 3.0))
+		piece.face = done.face.duplicate()
+
+		piece.color.resize(piece.pos.size())
+		piece.color.fill(Color.WHITE)
+
+		piece.shown_pos = piece.pos
+		piece.shown_normal = piece.normal
+		piece.shown_tangent = piece.tangent
+
+		piece.stage = done.stage
+		piece.ready = true
+		prepared += 1
+
+	_queue.clear()
+	_next_prepare = pieces.size()
+
+
+func release() -> void:
+	_stop_threads()
+
+	if is_instance_valid(_car) and _car.tree_exiting.is_connected(_stop_threads):
+		_car.tree_exiting.disconnect(_stop_threads)
 
 
 func step() -> void:
@@ -442,6 +553,7 @@ func dent(
 	points: PackedVector3Array,
 	direction: Vector3,
 	delta_v: float,
+	from_car: bool = false,
 ) -> void:
 	if points.is_empty() or direction.is_zero_approx():
 		return
@@ -460,7 +572,15 @@ func dent(
 	if _hits.is_empty():
 		_first_hit = _clock
 
-	_hits.append({ "points": points, "push": push, "middle": middle, "delta_v": delta_v })
+	_hits.append(
+		{
+			"points": points,
+			"push": push,
+			"middle": middle,
+			"delta_v": delta_v,
+			"gain": CAR_HIT_GAIN if from_car else 1.0,
+		}
+	)
 
 
 func _start_crashes() -> void:
@@ -484,6 +604,7 @@ func _start_crashes() -> void:
 					hit["points"] as PackedVector3Array
 				)
 				crash["delta_v"] += hit["delta_v"]
+				crash["gain"] = maxf(crash["gain"], hit["gain"])
 
 				merged = true
 				break
@@ -495,7 +616,7 @@ func _start_crashes() -> void:
 
 	for crash in crashes:
 		crashed.emit(crash["points"], crash["push"], crash["delta_v"])
-		_start_job(crash["points"], crash["push"], crash["delta_v"])
+		_start_job(crash["points"], crash["push"], crash["delta_v"] * crash["gain"])
 
 
 func _start_job(points: PackedVector3Array, push: Vector3, delta_v: float) -> void:
@@ -575,6 +696,18 @@ func add_wheel(wheel: Wheel) -> void:
 	var spot := WheelSpot.new()
 	spot.wheel = wheel
 	spot.built = _car.to_local(wheel.global_position)
+	spot.radius = wheel.suspension_config.wheel_radius
+	spot.width = wheel.suspension_config.width_m()
+
+	_wheels.append(spot)
+
+
+func add_tire_block(center: Vector3, radius: float, width: float) -> void:
+	var spot := WheelSpot.new()
+	spot.built = center
+	spot.radius = radius
+	spot.width = width
+	spot.fixed = true
 
 	_wheels.append(spot)
 
@@ -595,20 +728,20 @@ func _block_wheels(job: Job) -> void:
 	var limit := Vector3(MAX_WHEEL_IN_M, 0.0, MAX_WHEEL_BACK_M)
 
 	for spot in _wheels:
-		if not is_instance_valid(spot.wheel) or spot.wheel.detached:
-			continue
-
-		var config: SuspensionConfig = spot.wheel.suspension_config
-
 		var center: Vector3 = spot.built + spot.moved
-		center.y = _car.to_local(spot.wheel.hub_world_position()).y
+
+		if not spot.fixed:
+			if not is_instance_valid(spot.wheel) or spot.wheel.detached:
+				continue
+
+			center.y = _car.to_local(spot.wheel.hub_world_position()).y
 
 		var depth: float = center.dot(job.push) - job.plane
-		if depth - config.wheel_radius >= job.zone:
+		if depth - spot.radius >= job.zone:
 			continue
 
 		var move: float = 0.0
-		if depth < job.zone:
+		if depth < job.zone and not spot.fixed:
 			move = job.crush * minf(1.0 - depth / job.zone, 1.0) * _edge_weight(job, center)
 
 		for axis in [0, 2]:
@@ -618,8 +751,8 @@ func _block_wheels(job: Job) -> void:
 
 		var block := WheelBlock.new()
 		block.center = center
-		block.radius = config.wheel_radius + TIRE_ROOM_M
-		block.half = config.width_m() * 0.5 + TIRE_ROOM_M
+		block.radius = spot.radius + TIRE_ROOM_M
+		block.half = spot.width * 0.5 + TIRE_ROOM_M
 		block.move = move
 		block.sideways = absf(job.push.x) > absf(job.push.z)
 
@@ -1340,7 +1473,7 @@ func _upload(piece: Piece) -> void:
 	arrays[Mesh.ARRAY_VERTEX] = piece.from_car * piece.shown_pos
 	arrays[Mesh.ARRAY_NORMAL] = piece.shown_normal
 	arrays[Mesh.ARRAY_COLOR] = piece.color
-	arrays[Mesh.ARRAY_INDEX] = piece.index
+	arrays[Mesh.ARRAY_INDEX] = _kept(piece)
 
 	var shape: Array = []
 	shape.resize(Mesh.ARRAY_MAX)
@@ -1372,6 +1505,10 @@ func _upload(piece: Piece) -> void:
 		arrays[Mesh.ARRAY_CUSTOM0] = piece.rest_floats
 		format = Mesh.ARRAY_CUSTOM_RGB_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT
 
+	if (arrays[Mesh.ARRAY_INDEX] as PackedInt32Array).is_empty():
+		piece.node.visible = false
+		return
+
 	piece.mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [shape], { }, format)
 	piece.mesh.surface_set_material(0, piece.material)
 
@@ -1384,6 +1521,95 @@ func _upload(piece: Piece) -> void:
 	piece.node.set_blend_shape_value(0, 0.0)
 
 	piece.waiting = true
+
+
+func hide_tag(tag: int) -> void:
+	if _gone.is_empty():
+		_gone.resize(TAGS)
+
+	_gone[tag] = 1
+
+	for piece in pieces:
+		if piece.ready and _has_tag(piece, tag):
+			piece.dirty = true
+
+
+func extract(tag: int) -> ArrayMesh:
+	var made := ArrayMesh.new()
+
+	for piece in pieces:
+		if not piece.ready or not _has_tag(piece, tag):
+			continue
+
+		var placed: Dictionary = { }
+		var points := PackedVector3Array()
+		var normals := PackedVector3Array()
+		var tangents := PackedFloat32Array()
+		var colors := PackedColorArray()
+		var uvs := PackedVector2Array()
+		var index := PackedInt32Array()
+
+		for r in range(0, piece.runs.size(), 3):
+			if piece.runs[r + 2] != tag:
+				continue
+
+			for corner in range(piece.runs[r] * 3, piece.runs[r + 1] * 3):
+				var v: int = piece.index[corner]
+				var to: int = placed.get(v, -1)
+
+				if to < 0:
+					to = points.size()
+					placed[v] = to
+					points.append(piece.pos[v])
+					normals.append(piece.normal[v])
+					colors.append(piece.color[v])
+
+					if not piece.tangent.is_empty():
+						tangents.append_array(piece.tangent.slice(v * 4, v * 4 + 4))
+
+					if not piece.uv.is_empty():
+						uvs.append(piece.uv[v])
+
+				index.append(to)
+
+		var arrays: Array = []
+		arrays.resize(Mesh.ARRAY_MAX)
+		arrays[Mesh.ARRAY_VERTEX] = points
+		arrays[Mesh.ARRAY_NORMAL] = normals
+		arrays[Mesh.ARRAY_COLOR] = colors
+		arrays[Mesh.ARRAY_INDEX] = index
+
+		if not tangents.is_empty():
+			arrays[Mesh.ARRAY_TANGENT] = tangents
+
+		if not uvs.is_empty():
+			arrays[Mesh.ARRAY_TEX_UV] = uvs
+
+		made.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		made.surface_set_material(made.get_surface_count() - 1, piece.material)
+
+	return made
+
+
+func _has_tag(piece: Piece, tag: int) -> bool:
+	for r in range(2, piece.runs.size(), 3):
+		if piece.runs[r] == tag:
+			return true
+
+	return false
+
+
+func _kept(piece: Piece) -> PackedInt32Array:
+	if _gone.is_empty() or piece.runs.is_empty():
+		return piece.index
+
+	var kept := PackedInt32Array()
+
+	for r in range(0, piece.runs.size(), 3):
+		if _gone[piece.runs[r + 2]] == 0:
+			kept.append_array(piece.index.slice(piece.runs[r] * 3, piece.runs[r + 1] * 3))
+
+	return kept
 
 
 func _upload_pieces() -> void:
@@ -1502,7 +1728,8 @@ func _ensure_ready(piece: Piece) -> void:
 
 func _run_jobs() -> void:
 	if not _threaded:
-		_work()
+		if not on_hold:
+			_work()
 		return
 
 	if _group >= 0:
@@ -1721,6 +1948,9 @@ func _read(piece: Piece) -> void:
 	if arrays[Mesh.ARRAY_TEX_UV2] != null:
 		piece.uv2 = arrays[Mesh.ARRAY_TEX_UV2]
 
+	if piece.node.has_meta(&"tags"):
+		piece.tags = piece.node.get_meta(&"tags")
+
 
 func _finish(piece: Piece) -> void:
 	piece.rest_pos = piece.pos.duplicate()
@@ -1745,6 +1975,12 @@ func _finish(piece: Piece) -> void:
 	piece.shown_normal = piece.normal
 	piece.shown_tangent = piece.tangent
 
+	var from: int = 0
+	for t in range(1, piece.tags.size() + 1):
+		if t == piece.tags.size() or piece.tags[t] != piece.tags[from]:
+			piece.runs.append_array([from, t, piece.tags[from]])
+			from = t
+
 	piece.ready = true
 	prepared += 1
 
@@ -1763,7 +1999,7 @@ func _rest_faces(piece: Piece) -> PackedVector3Array:
 
 
 func _split_pass(piece: Piece) -> bool:
-	var limit: float = MAX_EDGE_M * MAX_EDGE_M
+	var limit: float = piece.max_edge_m * piece.max_edge_m
 
 	piece.passes += 1
 
@@ -1789,6 +2025,8 @@ func _split_pass(piece: Piece) -> bool:
 		return false
 
 	var out := PackedInt32Array()
+	var tagged: bool = not piece.tags.is_empty()
+	var tags := PackedByteArray()
 
 	for t in range(0, indices.size(), 3):
 		var a: int = indices[t]
@@ -1819,7 +2057,13 @@ func _split_pass(piece: Piece) -> bool:
 			_:
 				out.append_array([a, m0, m2, m0, b, m1, m2, m1, c, m0, m1, m2])
 
+		if tagged:
+			var tag: int = piece.tags[int(t / 3.0)]
+			while tags.size() * 3 < out.size():
+				tags.append(tag)
+
 	piece.index = out
+	piece.tags = tags
 
 	return true
 

@@ -1,26 +1,13 @@
 class_name AIDriver
-extends RefCounted
+extends AIRoute
 
 enum Mood { NORMAL, FLEEING, CHASING }
-
-enum Park { NONE, PULLING_IN, PARKED, LEAVING }
 
 const PARK_ASIDE_M: float = 2.4
 const PARK_ROOM_M: float = 22.0
 const PARK_EVERY_S: Vector2 = Vector2(45.0, 160.0)
 const PARK_FOR_S: Vector2 = Vector2(7.0, 20.0)
 
-const ROOM_MARGIN_M: float = 0.25
-const MOST_ROOM_M: float = 0.8
-const ONCOMING_ROOM_M: float = 0.25
-const TIGHT_ROOM_M: float = 0.2
-const ROOM_PER_M: float = 0.12
-const SITS_ASIDE: float = 0.8
-const WAVE_M: Vector2 = Vector2(22.0, 40.0)
-const RIPPLE_M: Vector2 = Vector2(8.0, 13.0)
-const RIPPLE_SHARE: float = 0.55
-
-const PEEK_M: float = 0.75
 const PEEK_RATE_MPS: float = 0.9
 const TAILGATE_SHARE: float = 0.65
 const OVERTAKE_PULL: float = 1.4
@@ -43,9 +30,6 @@ const CHECK_S: float = 0.6
 const STARTLE_BRAKE: float = 0.55
 const GAWK_PACE: float = 0.5
 const RAISED_M: float = 0.9
-
-const ROUTE_AHEAD_M: float = 140.0
-const REACH_M: float = 14.0
 
 const HARDEST_BRAKE: float = 8.5
 const LINE_GAP_M: float = 0.8
@@ -83,7 +67,6 @@ const SWERVE_M: float = 1.8
 const SWERVE_RATE_MPS: float = 4.5
 
 const LAPSE_EVERY_S: Vector2 = Vector2(10.0, 28.0)
-const LAPSE_S: float = 2.5
 const LAPSE_PACE: float = 0.65
 
 const FLEE_S: float = 25.0
@@ -97,13 +80,7 @@ const CHASE_STUCK_S: float = 1.5
 const BROKEN_WEAR: float = 1.0
 const LIMP_PACE_LOSS: float = 0.35
 
-var car: AICar
-var persona: AIPersonality
-
 var threat: RigidBody3D = null
-
-var route: Array[RoadMap.Lane] = []
-var s: float = 0.0
 
 var mood: Mood = Mood.NORMAL
 
@@ -116,8 +93,6 @@ var lost: bool = false
 var needs_road: bool = false
 
 var blocker: AICar = null
-var passing: float = 0.0
-var passing_to: float = 0.0
 var pass_left_m: float = 0.0
 var pass_mps: float = PASS_SPEED_MPS
 var shift_mps: float = PASS_RATE_MPS
@@ -126,15 +101,10 @@ var lane_wait_s: float = 0.0
 var passed: RigidBody3D = null
 var aborting: bool = false
 var abort_mps: float = 0.0
-var skirting: RigidBody3D = null
-var steady: bool = false
 var backing_m: float = 0.0
 var tailgating: bool = false
 var behind_s: float = 0.0
-var peek: float = 0.0
 var peek_to: float = 0.0
-
-var park: Park = Park.NONE
 
 var brake_check_s: float = 0.0
 var startle_s: float = 0.0
@@ -145,12 +115,6 @@ var player: RigidBody3D = null
 var blame: RigidBody3D = null
 var room_ahead_m: float = INF
 var line_ahead_m: float = INF
-
-var _travelled_m: float = 0.0
-var _sits: float = 0.0
-var _waves: Vector2 = Vector2.ZERO
-var _phases: Vector2 = Vector2.ZERO
-var _room: Vector2 = Vector2.ZERO
 
 var _park_s: float = 0.0
 var _launch_s: float = 0.0
@@ -166,7 +130,6 @@ var _backing_s: float = 0.0
 var _waiting_s: float = 0.0
 
 var _lapse_in_s: float = 0.0
-var _lapse_s: float = 0.0
 
 var _wall_ray: PhysicsRayQueryParameters3D
 
@@ -177,12 +140,7 @@ func _init(driven: AICar, who: AIPersonality) -> void:
 	lane_wait_s = randf_range(1.0, 4.0)
 	_lapse_in_s = randf_range(LAPSE_EVERY_S.x, LAPSE_EVERY_S.y)
 	_park_s = randf_range(PARK_EVERY_S.x, PARK_EVERY_S.y)
-	_sits = randf_range(-SITS_ASIDE, SITS_ASIDE)
-	_waves = Vector2(
-		TAU / randf_range(WAVE_M.x, WAVE_M.y),
-		TAU / randf_range(RIPPLE_M.x, RIPPLE_M.y),
-	)
-	_phases = Vector2(randf() * TAU, randf() * TAU)
+	_shape_path()
 	car.abs_brakes = who.has_abs
 
 
@@ -219,143 +177,6 @@ func calm_down() -> void:
 	_slide_s = 0.0
 	car.rear_grip = 1.0
 	car.stopped_hard = false
-
-
-func extend() -> void:
-	var ahead: float = -s
-	for lane in route:
-		ahead += lane.length
-
-	while ahead < ROUTE_AHEAD_M:
-		var choices: Array[RoadMap.Lane] = route[-1].next
-		if choices.is_empty():
-			return
-
-		var lane: RoadMap.Lane = choices[_pick(choices)]
-		route.append(lane)
-		ahead += lane.length
-
-
-func _pick(choices: Array[RoadMap.Lane]) -> int:
-	var weights: PackedFloat32Array = PackedFloat32Array()
-	var total: float = 0.0
-
-	for lane in choices:
-		var weight: float = 1.0 if lane.turn == RoadMap.Turn.STRAIGHT else 0.55
-		weights.append(weight)
-		total += weight
-
-	var roll: float = randf() * total
-	for i in range(weights.size()):
-		roll -= weights[i]
-		if roll <= 0.0:
-			return i
-
-	return choices.size() - 1
-
-
-func where(ahead: float) -> Array:
-	var at: float = s + ahead
-
-	for i in range(route.size()):
-		var lane: RoadMap.Lane = route[i]
-		if at <= lane.length or i == route.size() - 1:
-			return [lane, minf(at, lane.length)]
-		at -= lane.length
-
-	return [route[-1], route[-1].length]
-
-
-func point_ahead(ahead: float) -> Vector3:
-	var found: Array = where(ahead)
-	var lane: RoadMap.Lane = found[0]
-	var point: Vector3 = lane.point_at(found[1])
-	if found[1] < 0.0:
-		point += lane.direction_at(0.0) * (found[1] as float)
-
-	var aside: float = passing
-	if passing_to != passing:
-		aside = lerpf(passing, passing_to, clampf(ahead / 12.0, 0.0, 1.0))
-
-	var own: float = _lane_offset(ahead)
-	if peek != 0.0:
-		own = lerpf(own, signf(peek) * PEEK_M, absf(peek) / PEEK_M)
-	aside += own
-
-	if aside != 0.0:
-		point += lane.direction_at(found[1]).cross(Vector3.UP) * aside
-
-	return point
-
-
-func _lane_offset(ahead: float) -> float:
-	return 0.0 if steady or skirting != null else _own_offset(ahead)
-
-
-func _own_offset(ahead: float) -> float:
-	var at: float = _travelled_m + ahead
-	var swing: float = (
-		sin(at * _waves.x + _phases.x) + sin(at * _waves.y + _phases.y) * RIPPLE_SHARE
-	)
-	var dozing: float = clampf(minf(_lapse_s, LAPSE_S - _lapse_s), 0.0, 1.0)
-	var share: float = clampf(_sits + swing * persona.weave * (1.0 + dozing), -1.0, 1.0)
-
-	return share * (_room.x if share < 0.0 else _room.y)
-
-
-func _room_wanted() -> Vector2:
-	var lane: RoadMap.Lane = route[0]
-	var room: float = clampf(
-		(lane.width - car.model.size.x) * 0.5 - ROOM_MARGIN_M,
-		0.0,
-		MOST_ROOM_M,
-	)
-
-	if passing_to != 0.0 or park != Park.NONE or lane.junction != null:
-		room = minf(room, TIGHT_ROOM_M)
-
-	var inward: bool = lane.two_way and lane.left == null
-
-	return Vector2(minf(room, ONCOMING_ROOM_M) if inward else room, room)
-
-
-func direction_ahead(ahead: float) -> Vector3:
-	var found: Array = where(ahead)
-
-	return (found[0] as RoadMap.Lane).direction_at(found[1])
-
-
-func next_junction() -> Array:
-	var distance: float = -s
-
-	for lane in route:
-		if lane.junction != null and distance + lane.length > 0.0:
-			return [lane, distance]
-		distance += lane.length
-
-	return []
-
-
-func follow(delta: float) -> void:
-	if car.on_rails:
-		s += car.speed_mps * delta
-	else:
-		s = route[0].project(car.global_position, s, REACH_M)
-
-	extend()
-
-	while route.size() > 1 and s >= route[0].length - 0.25:
-		var left: RoadMap.Lane = route.pop_front()
-		s = maxf(s - left.length, 0.0) if car.on_rails else route[0].project(
-			car.global_position,
-			0.0,
-			REACH_M,
-		)
-		extend()
-
-	var moved: float = car.speed_mps * delta
-	_travelled_m += moved
-	_room = _room.move_toward(_room_wanted(), absf(moved) * ROOM_PER_M)
 
 
 func wish_mps() -> float:
@@ -624,6 +445,43 @@ func is_broken() -> bool:
 	return car.wear >= BROKEN_WEAR
 
 
+func doing() -> String:
+	if is_broken():
+		return " - broken down"
+
+	if mood == Mood.CHASING:
+		return " - chasing you"
+
+	if mood == Mood.FLEEING:
+		return " - fleeing"
+
+	if is_stunned():
+		return " - stopped"
+
+	if park != Park.NONE:
+		return " - parking"
+
+	if brake_check_s > 0.0:
+		return " - brake checking"
+
+	if gawk_s > 0.0:
+		return " - looking"
+
+	if backing_m > 0.0:
+		return " - backing up"
+
+	if skirting != null:
+		return " - going around"
+
+	if passing_to != 0.0:
+		return " - overtaking"
+
+	if tailgating:
+		return " - tailgating"
+
+	return ""
+
+
 func wants_to_park() -> bool:
 	return (
 		persona.parks and park == Park.NONE and _park_s <= 0.0 and mood == Mood.NORMAL
@@ -688,8 +546,6 @@ func _tick_parking(delta: float) -> void:
 	elif park == Park.LEAVING and absf(passing) < 0.2:
 		park = Park.NONE
 		_park_s = randf_range(PARK_EVERY_S.x, PARK_EVERY_S.y)
-
-
 
 
 func _on_bump(jolt: float) -> void:

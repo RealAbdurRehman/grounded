@@ -72,3 +72,16 @@ extends Resource
 @export_group("Handbrake")
 @export var handbrake_pull_rate: float = 6.0
 @export var handbrake_release_rate: float = 10.0
+
+
+func wheel_angle_rad(
+		centre_rad: float,
+		lever_m: float,
+		reference_m: float,
+		aside_m: float,
+) -> float:
+	var t: float = tan(centre_rad)
+	var straight_rad: float = atan(lever_m * t / reference_m)
+	var ideal_rad: float = atan2(lever_m * t, maxf(reference_m + aside_m * t, 0.01))
+
+	return lerpf(straight_rad, ideal_rad, ackermann_factor)

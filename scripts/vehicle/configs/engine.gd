@@ -35,3 +35,10 @@ extends Resource
 
 @export var converter_stall_rpm: float = 0.0
 @export_range(1.0, 3.0, 0.05) var converter_torque_ratio: float = 1.0
+
+
+func torque_nm(rpm: float, peak_nm: float) -> float:
+	var diff_rpm: float = rpm - cam_peak_rpm
+	var exponent: float = -pow(falloff * diff_rpm, 2.0) / maxf(pow(bandwidth, 2.0), 1.0)
+
+	return maxf(displacement + (peak_nm - displacement) * exp(exponent), 0.0)

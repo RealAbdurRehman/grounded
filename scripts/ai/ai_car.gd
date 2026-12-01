@@ -8,7 +8,6 @@ const SLIP_FLOOR_MPS: float = 1.0
 const CREEP_MPS: float = 2.5
 const HOLD_SHARE: float = 0.5
 
-const AIR_DENSITY: float = 1.225
 const SHIFT_PAUSE_S: float = 0.5
 const DOWNSHIFT_SHARE: float = 0.42
 const LAUNCH_RPM: float = 2200.0
@@ -368,7 +367,8 @@ func drive(delta: float, space: PhysicsDirectSpaceState3D) -> void:
 		sliding_w = maxf(sliding_w, heat)
 
 	apply_central_force(
-		-velocity * velocity.length() * 0.5 * AIR_DENSITY * model.drag * model.frontal_m2
+		-velocity * velocity.length() * 0.5 * Atmosphere.config.air_density
+		* model.drag * model.frontal_m2
 	)
 
 
@@ -413,7 +413,7 @@ func full_brake_n() -> float:
 
 func resistance_n() -> float:
 	return (
-		0.5 * AIR_DENSITY * model.drag * model.frontal_m2 * speed_mps * speed_mps
+		0.5 * Atmosphere.config.air_density * model.drag * model.frontal_m2 * speed_mps * speed_mps
 		+ model.rolling * mass * 9.81
 	)
 
@@ -440,10 +440,12 @@ func _wheel_angle(corner: AICarModel.Hub) -> float:
 	if absf(steer_angle) < 0.001:
 		return 0.0
 
-	var radius: float = model.wheelbase_m / tan(steer_angle)
-	var true_angle: float = atan(model.wheelbase_m / (radius + corner.mount.x))
-
-	return lerpf(steer_angle, true_angle, model.ackermann)
+	return model.steering.wheel_angle_rad(
+		steer_angle,
+		model.wheelbase_m,
+		model.wheelbase_m,
+		corner.mount.x,
+	)
 
 
 func _drivetrain_torque(delta: float) -> float:
@@ -473,8 +475,4 @@ func _engine_nm(rpm: float) -> float:
 	if rpm >= engine.rev_limiter_rpm:
 		return 0.0
 
-	var spread: float = engine.falloff * (rpm - engine.cam_peak_rpm)
-
-	return engine.displacement + (engine.boost - engine.displacement) * exp(
-		-spread * spread / maxf(engine.bandwidth * engine.bandwidth, 1.0)
-	)
+	return engine.torque_nm(rpm, engine.boost)

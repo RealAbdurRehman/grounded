@@ -31,23 +31,9 @@ const MESH_SEED: int = 19
 const REACH_M: float = 40.0
 const BOUNDS_INTERVAL_S: float = 0.25
 
-const WARM_UP_S: float = 0.5
-const EVERYWHERE: AABB = AABB(Vector3.ONE * -10000.0, Vector3.ONE * 20000.0)
 
-
-class Pile extends RefCounted:
-	var node: MultiMeshInstance3D = MultiMeshInstance3D.new()
-	var pieces: MultiMesh = MultiMesh.new()
-	var material: ShaderMaterial = ShaderMaterial.new()
-
-	var born_at: PackedVector3Array = PackedVector3Array()
-	var dies_s: PackedFloat32Array = PackedFloat32Array()
-
-	var next: int = 0
+class Pile extends EffectPile:
 	var used: int = 0
-	var empty_s: float = WARM_UP_S
-
-	var bounds: AABB = AABB()
 	var grown: bool = false
 
 
@@ -142,7 +128,7 @@ func settle(delta: float) -> void:
 
 	for pile in _piles:
 		if shrink:
-			_shrink_bounds(pile)
+			pile.shrink(_clock_s, REACH_M)
 
 		if pile.grown:
 			pile.grown = false
@@ -204,11 +190,7 @@ func _make_pile(shape: int, form: ShardMeshes.Form) -> Pile:
 	var pile := Pile.new()
 	var most: int = MOST_PIECES[shape]
 
-	pile.pieces.transform_format = MultiMesh.TRANSFORM_3D
-	pile.pieces.use_custom_data = true
-	pile.pieces.use_colors = true
-	pile.pieces.mesh = form.mesh
-	pile.pieces.instance_count = most
+	pile.build(form.mesh, most)
 
 	var nothing := Transform3D(Basis(Vector3.ZERO, Vector3.ZERO, Vector3.ZERO), Vector3.ZERO)
 	pile.pieces.set_instance_transform(0, nothing)
@@ -219,38 +201,15 @@ func _make_pile(shape: int, form: ShardMeshes.Form) -> Pile:
 	pile.material.shader = GLASS_SHADER if glassy else SHADER
 	pile.material.set_shader_parameter("thickness", form.height)
 
-	pile.node.multimesh = pile.pieces
-	pile.node.material_override = pile.material
-	pile.node.custom_aabb = EVERYWHERE
 	pile.node.cast_shadow = (
 		GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 		if shape == Shape.PANEL or shape == Shape.TRIM or shape == Shape.SCRAP
 		else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	)
 
-	pile.born_at.resize(most)
-	pile.dies_s.resize(most)
-
 	add_child(pile.node)
 
 	return pile
-
-
-func _shrink_bounds(pile: Pile) -> void:
-	var found: bool = false
-
-	for i in range(pile.used):
-		if pile.dies_s[i] <= _clock_s:
-			continue
-
-		if found:
-			pile.bounds = pile.bounds.expand(pile.born_at[i])
-		else:
-			pile.bounds = AABB(pile.born_at[i], Vector3.ZERO)
-			found = true
-
-	if found:
-		pile.node.custom_aabb = pile.bounds.grow(REACH_M)
 
 
 static func _build_meshes() -> void:

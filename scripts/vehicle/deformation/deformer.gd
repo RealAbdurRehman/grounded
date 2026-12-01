@@ -91,6 +91,8 @@ const BUDGET_USEC: int = 2000
 const MAX_JOBS: int = 8
 
 const FORGIVEN_DELTA_V_MPS: float = 3.0
+const DENT_FROM_MPS: float = 1.5
+const SMALL_DENT_FULL_MPS: float = 2.5
 
 const CAR_HIT_GAIN: float = 2.0
 
@@ -316,6 +318,7 @@ var _car: RigidBody3D
 var _all_bounds: AABB
 
 var _crush_share: float = 1.0
+var _small_dent_m: float = 0.025
 var _crumple_zone_m: float = 1.2
 
 var _wheels: Array[WheelSpot] = []
@@ -395,6 +398,7 @@ func _init(car: RigidBody3D, model: Node3D) -> void:
 
 func use_definition(definition: CarDefinition) -> void:
 	_crush_share = definition.crush_share
+	_small_dent_m = definition.small_dent_m
 	_crumple_zone_m = definition.crumple_zone_m
 
 
@@ -679,7 +683,13 @@ func _start_job(points: PackedVector3Array, push: Vector3, delta_v: float) -> vo
 	var width: float = clampf(side_high - side_low, MIN_WIDTH_M, MAX_WIDTH_M)
 	var reach: float = job.zone * MAX_STRAIN
 
-	job.crush = reach * tanh(_crush_m(delta_v, width, already) / reach)
+	var small_m: float = _small_dent_m * smoothstep(
+		0.0,
+		SMALL_DENT_FULL_MPS,
+		delta_v - DENT_FROM_MPS,
+	)
+
+	job.crush = reach * tanh((_crush_m(delta_v, width, already) + small_m) / reach)
 	if job.crush < 0.005:
 		return
 
@@ -965,7 +975,7 @@ func _probe(points: PackedVector3Array, push: Vector3) -> PackedVector3Array:
 
 
 func _crush_m(delta_v: float, width_m: float, already_m: float) -> float:
-	var felt: float = delta_v - FORGIVEN_DELTA_V_MPS
+	var felt: float = delta_v - DENT_FROM_MPS
 	if felt <= 0.0:
 		return 0.0
 

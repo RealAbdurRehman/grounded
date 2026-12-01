@@ -41,6 +41,8 @@ extends Resource
 @export var panels: Array[CarPanel] = []
 
 @export_range(0.1, 1.5, 0.05) var crush_share: float = 0.1
+
+@export_range(0.0, 0.2, 0.005) var small_dent_m: float = 0.025
 @export_range(0.3, 2.0, 0.05) var crumple_zone_m: float = 1.2
 
 @export_group("Size and weight")

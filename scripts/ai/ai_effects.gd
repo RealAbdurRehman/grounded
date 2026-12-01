@@ -50,12 +50,8 @@ func begin(first: AICar) -> void:
 
 
 func forget(car: AICar, others: Array[AIDriver]) -> void:
-	var rig: Rig = _rigs.get(car)
-	if rig != null:
-		_rigs.erase(car)
-		car.terrain_spray = null
-		rig.smoke.free()
-		rig.spray.free()
+	if _rigs.has(car):
+		_drop(car)
 
 	if _focus != car:
 		return
@@ -70,12 +66,8 @@ func forget(car: AICar, others: Array[AIDriver]) -> void:
 
 func release() -> void:
 	for car: AICar in _rigs.keys():
-		var rig: Rig = _rigs[car]
-		car.terrain_spray = null
-		rig.smoke.free()
-		rig.spray.free()
+		_drop(car)
 
-	_rigs.clear()
 	_focus = null
 
 
@@ -137,10 +129,7 @@ func step(delta: float, drivers: Array[AIDriver], eye: Vector3) -> void:
 
 		rig.cold_s += delta
 
-		rig.smoke.step(delta)
-		rig.marks.step(delta, rig.smoke.sources)
-		rig.spray.step(delta)
-		rig.rut.step(delta)
+		RoadCar.step_tires(delta, rig.smoke, rig.marks, rig.spray, rig.rut)
 
 		if away < near_sq:
 			nearest = car
@@ -167,6 +156,15 @@ func _look_from(car: AICar) -> void:
 	_focus = car
 	smoke.obstacles.follow(car)
 	dust.obstacles.follow(car)
+
+
+func _drop(car: AICar) -> void:
+	var rig: Rig = _rigs[car]
+	_rigs.erase(car)
+
+	car.terrain_spray = null
+	rig.smoke.free()
+	rig.spray.free()
 
 
 func _make(car: AICar) -> Rig:

@@ -31,27 +31,10 @@ const TUFT_SEGMENTS: int = 3
 const REACH_M: float = 30.0
 const BOUNDS_INTERVAL_S: float = 0.25
 
-const WARM_UP_S: float = 0.5
-const EVERYWHERE: AABB = AABB(Vector3.ONE * -10000.0, Vector3.ONE * 20000.0)
-
-
-class Pile extends RefCounted:
-	var node: MultiMeshInstance3D = MultiMeshInstance3D.new()
-	var pieces: MultiMesh = MultiMesh.new()
-	var material: ShaderMaterial = ShaderMaterial.new()
-
-	var born_at: PackedVector3Array = PackedVector3Array()
-	var dies_s: PackedFloat32Array = PackedFloat32Array()
-
-	var next: int = 0
-	var empty_s: float = WARM_UP_S
-
-	var bounds: AABB = AABB()
-
 
 static var _meshes: Array[ArrayMesh] = []
 
-var _piles: Array[Pile] = []
+var _piles: Array[EffectPile] = []
 
 var _clock_s: float = 0.0
 var _since_bounds_s: float = 0.0
@@ -101,7 +84,7 @@ func settle(delta: float) -> void:
 
 	for pile in _piles:
 		if shrink:
-			_shrink_bounds(pile)
+			pile.shrink(_clock_s, REACH_M)
 
 		pile.node.visible = _clock_s < pile.empty_s
 
@@ -115,7 +98,7 @@ func add(
 	color: Color,
 	back_s: float,
 ) -> void:
-	var pile: Pile = _piles[layer.shape]
+	var pile: EffectPile = _piles[layer.shape]
 	var born_s: float = _clock_s - back_s
 
 	var drag: float = maxf(layer.drag, MIN_DRAG)
@@ -157,14 +140,10 @@ func add(
 	pile.node.custom_aabb = pile.bounds.grow(REACH_M)
 
 
-func _make_pile(shape: int) -> Pile:
-	var pile := Pile.new()
+func _make_pile(shape: int) -> EffectPile:
+	var pile := EffectPile.new()
 
-	pile.pieces.transform_format = MultiMesh.TRANSFORM_3D
-	pile.pieces.use_custom_data = true
-	pile.pieces.use_colors = true
-	pile.pieces.mesh = _meshes[shape]
-	pile.pieces.instance_count = MOST_PIECES[shape]
+	pile.build(_meshes[shape], MOST_PIECES[shape])
 
 	var nothing := Transform3D(Basis(Vector3.ZERO, Vector3.ZERO, Vector3.ZERO), Vector3.ZERO)
 	for i in range(MOST_PIECES[shape]):
@@ -175,13 +154,7 @@ func _make_pile(shape: int) -> Pile:
 	for texture_name: String in TEXTURES:
 		pile.material.set_shader_parameter(texture_name, TEXTURES[texture_name])
 
-	pile.node.multimesh = pile.pieces
-	pile.node.material_override = pile.material
-	pile.node.custom_aabb = EVERYWHERE
 	pile.node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-
-	pile.born_at.resize(MOST_PIECES[shape])
-	pile.dies_s.resize(MOST_PIECES[shape])
 
 	add_child(pile.node)
 
@@ -219,23 +192,6 @@ static func _landing_s(
 		age = clampf(age, 0.0, LONGEST_FLIGHT_S)
 
 	return age
-
-
-func _shrink_bounds(pile: Pile) -> void:
-	var found: bool = false
-
-	for i in range(pile.dies_s.size()):
-		if pile.dies_s[i] <= _clock_s:
-			continue
-
-		if found:
-			pile.bounds = pile.bounds.expand(pile.born_at[i])
-		else:
-			pile.bounds = AABB(pile.born_at[i], Vector3.ZERO)
-			found = true
-
-	if found:
-		pile.node.custom_aabb = pile.bounds.grow(REACH_M)
 
 
 static func _build_meshes() -> void:

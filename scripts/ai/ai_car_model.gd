@@ -51,7 +51,7 @@ var rolling: float = 0.012
 var wheelbase_m: float = 2.6
 var max_steer_rad: float = 0.55
 var steer_rate_rad: float = 1.6
-var ackermann: float = 0.8
+var steering: ChassisConfig
 
 var ride_height: float = 0.27
 var size: Vector3 = Vector3(1.7, 1.4, 4.4)
@@ -112,7 +112,7 @@ static func make(scene: PackedScene, host: Node) -> AICarModel:
 
 	model.max_steer_rad = deg_to_rad(chassis.max_steer_angle_deg)
 	model.steer_rate_rad = deg_to_rad(chassis.steer_rate_deg_s)
-	model.ackermann = chassis.ackermann_factor
+	model.steering = chassis
 
 	model._read_corners(car, chassis, definition, drivetrain)
 	model._read_hull(car)
@@ -467,27 +467,11 @@ static func _triangles(mesh: ArrayMesh) -> int:
 
 static func _simplify(source: ArrayMesh, wanted: int) -> ArrayMesh:
 	var share: float = float(wanted) / maxi(_triangles(source), 1)
-
-	var importer := ImporterMesh.new()
-	for surface in range(source.get_surface_count()):
-		importer.add_surface(Mesh.PRIMITIVE_TRIANGLES, source.surface_get_arrays(surface))
-
-	importer.generate_lods(60.0, 25.0, [])
-
 	var mesh := ArrayMesh.new()
 
 	for surface in range(source.get_surface_count()):
 		var arrays: Array = source.surface_get_arrays(surface)
-		var count: int = floori(source.surface_get_array_index_len(surface) / 3.0)
-		var best: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
-		var least: float = maxf(count * share, KEEP_WHOLE)
-
-		for level in range(importer.get_surface_lod_count(surface)):
-			var order: PackedInt32Array = importer.get_surface_lod_indices(surface, level)
-			if order.size() >= least * 3.0 and order.size() < best.size():
-				best = order
-
-		arrays[Mesh.ARRAY_INDEX] = best
+		arrays[Mesh.ARRAY_INDEX] = _thinned(arrays, share)
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 		mesh.surface_set_material(mesh.get_surface_count() - 1, source.surface_get_material(surface))
 

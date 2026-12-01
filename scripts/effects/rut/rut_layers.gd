@@ -682,14 +682,4 @@ static func _make_noise() -> ImageTexture:
 			data[i * 3 + 1] = clampi(128 + int(float(south - north) * SLOPE_GAIN), 0, 255)
 			data[i * 3 + 2] = heights[i]
 
-	var image: Image = Image.create_from_data(
-		NOISE_SIZE,
-		NOISE_SIZE,
-		false,
-		Image.FORMAT_RGB8,
-		data,
-	)
-
-	image.generate_mipmaps()
-
-	return ImageTexture.create_from_image(image)
+	return EffectTextures.rgb(NOISE_SIZE, data)

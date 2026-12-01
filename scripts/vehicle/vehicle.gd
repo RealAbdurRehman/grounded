@@ -135,36 +135,26 @@ func _ready() -> void:
 	damage.part_hit.connect(deformer.dent)
 	damage.repaired.connect(deformer.repair)
 
-	wheel_damage = WheelDamage.new(self, wheels, deformer)
-	deformer.crashed.connect(wheel_damage.on_crash)
-	damage.repaired.connect(wheel_damage.repair)
+	var body := get_node_or_null(^"Body") as CarBody
+	var definition: CarDefinition = body.definition if body != null else null
+	var panel_list: Array[CarPanel] = []
+	if definition != null:
+		panel_list = definition.damage_panels()
 
-	crash_effects = CrashEffects.new(self)
-	add_child(crash_effects)
-	deformer.crashed.connect(crash_effects.on_crash)
+	fit_damage(definition, get_node_or_null(^"Body/Model") as Node3D, panel_list, self)
+
+	damage.repaired.connect(wheel_damage.repair)
 	damage.repaired.connect(crash_effects.repair)
 
-	var body := get_node_or_null(^"Body") as CarBody
-	if body != null and body.definition != null:
-		panel_damage = PanelDamage.new(
-			self,
-			get_node_or_null(^"Body/Model") as Node3D,
-			body.definition.damage_panels(),
-		)
-
-		deformer.crashed.connect(panel_damage.on_crash)
+	if panel_damage != null:
 		damage.piece_pushed.connect(panel_damage.on_piece_pushed)
 		damage.repaired.connect(panel_damage.repair)
 
 	mechanical_damage = MechanicalDamage.new(self)
 
-	impacts = ImpactResponse.new(self)
-
 	deformer.crashed.connect(mechanical_damage.on_crash)
 	wheel_damage.loaded.connect(mechanical_damage.on_wheel_load)
 	damage.repaired.connect(mechanical_damage.repair)
-
-	scraping = CarScraping.new(self)
 	damage.repaired.connect(scraping.repair)
 
 	tire_smoke = TireSmoke.new(self)
@@ -204,10 +194,7 @@ func _physics_process(delta: float) -> void:
 	_compute_anti_roll_bars()
 	_update_drivetrain_and_wheels(delta)
 
-	tire_smoke.step(delta)
-	tire_marks.step(delta, tire_smoke.sources)
-	terrain_spray.step(delta)
-	tire_rut.step(delta)
+	step_tires(delta, tire_smoke, tire_marks, terrain_spray, tire_rut)
 
 	aero.apply()
 
@@ -566,16 +553,12 @@ func _travel_angle_rad(point: Vector3) -> float:
 
 
 func _ackermann_angle_rad(centre_rad: float, wheel: Wheel) -> float:
-	var lever: float = _steer_lever_m.get(wheel, _steer_reference_lever_m)
-	var x_offset: float = _steer_x_offset.get(wheel, 0.0)
-
-	var t: float = tan(centre_rad)
-	var reference: float = _steer_reference_lever_m
-
-	var straight_rad: float = atan(lever * t / reference)
-	var ideal_rad: float = atan2(lever * t, maxf(reference + x_offset * t, 0.01))
-
-	return lerpf(straight_rad, ideal_rad, config.ackermann_factor)
+	return config.wheel_angle_rad(
+		centre_rad,
+		_steer_lever_m.get(wheel, _steer_reference_lever_m),
+		_steer_reference_lever_m,
+		_steer_x_offset.get(wheel, 0.0),
+	)
 
 
 func _compute_anti_roll_bars() -> void:

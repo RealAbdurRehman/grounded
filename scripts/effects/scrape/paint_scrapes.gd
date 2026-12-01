@@ -875,22 +875,4 @@ static func _make_noise() -> ImageTexture:
 	noise.seed = 53
 	var breaks: PackedByteArray = noise.get_seamless_image(NOISE_SIZE, NOISE_SIZE).get_data()
 
-	var data := PackedByteArray()
-	data.resize(NOISE_SIZE * NOISE_SIZE * 3)
-
-	for i in range(NOISE_SIZE * NOISE_SIZE):
-		data[i * 3] = broad[i]
-		data[i * 3 + 1] = fine[i]
-		data[i * 3 + 2] = breaks[i]
-
-	var image: Image = Image.create_from_data(
-		NOISE_SIZE,
-		NOISE_SIZE,
-		false,
-		Image.FORMAT_RGB8,
-		data,
-	)
-
-	image.generate_mipmaps()
-
-	return ImageTexture.create_from_image(image)
+	return EffectTextures.packed(NOISE_SIZE, broad, fine, breaks)

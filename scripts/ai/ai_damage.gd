@@ -60,8 +60,11 @@ func add_model(model: AICarModel) -> void:
 
 		kind.meshes.append(mesh)
 		kind.names.append(
-			"GLASS_%d" % surface if source.has_meta(&"glass")
-			else "%s_%d" % [source.resource_name.validate_node_name(), surface]
+			(
+				"GLASS_%d" % surface
+				if source.has_meta(&"glass")
+				else "%s_%d" % [source.resource_name.validate_node_name(), surface]
+			)
 		)
 
 	var body := RigidBody3D.new()
@@ -134,12 +137,7 @@ func repair(car: AICar) -> void:
 	wreck.holder.queue_free()
 
 	car.dents = null
-	car.deformer = null
-	car.wheel_damage = null
-	car.panel_damage = null
-	car.crash_effects = null
-	car.scraping = null
-	car.impacts = null
+	car.drop_damage()
 	car.hull_node.shape = car.model.hull
 
 
@@ -277,17 +275,17 @@ func _prepare(player: Vehicle) -> void:
 
 
 func _on_hit(
-		part_name: String,
-		points: PackedVector3Array,
-		direction: Vector3,
-		delta_v: float,
-		from_car: bool,
-		car: AICar,
+	part_name: String,
+	points: PackedVector3Array,
+	direction: Vector3,
+	delta_v: float,
+	from_car: bool,
+	car: AICar,
 ) -> void:
 	car.wear = minf(car.wear + maxf(delta_v - WEAR_FREE_MPS, 0.0) / WEAR_FULL_MPS, 1.0)
 
 	var gain: float = CarDeformer.CAR_HIT_GAIN if from_car else 1.0
-	if delta_v * gain <= CarDeformer.FORGIVEN_DELTA_V_MPS:
+	if delta_v * gain <= CarDeformer.DENT_FROM_MPS:
 		return
 
 	if not _wrecks.has(car):
@@ -326,26 +324,17 @@ func _wreck(car: AICar) -> void:
 		car.wheels[i].add_child(view)
 		car.wheels[i].visual_mesh = view
 
-	car.wheel_damage = WheelDamage.new(car, car.wheels, deformer)
-	car.wheel_damage.use_definition(kind.model.spec)
-	deformer.crashed.connect(car.wheel_damage.on_crash)
-
-	car.crash_effects = CrashEffects.new(car, effects.shards)
-	car.crash_effects.use_paint(_colors[car])
-	wreck.holder.add_child(car.crash_effects)
-	deformer.crashed.connect(car.crash_effects.on_crash)
-
-	car.panel_damage = PanelDamage.new(car, panels, kind.model.panels)
+	car.fit_damage(
+		kind.model.spec,
+		panels,
+		kind.model.panels,
+		wreck.holder,
+		effects.shards,
+		effects.sparks,
+		_colors[car],
+	)
 	car.panel_damage.taken.connect(_take_off.bind(car))
-	deformer.crashed.connect(car.panel_damage.on_crash)
-
-	car.scraping = CarScraping.new(car, effects.sparks)
-	car.impacts = ImpactResponse.new(car)
-
-	var before: Vector3 = car.velocity_before()
-	car.wheel_damage.remember(before)
-	car.panel_damage.remember(before)
-	car.crash_effects.remember(before)
+	car.remember_motion(car.velocity_before())
 
 	_wrecks[car] = wreck
 

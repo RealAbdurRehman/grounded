@@ -80,22 +80,4 @@ static func _texture() -> ImageTexture:
 	noise.frequency = 0.045
 	var cracks: PackedByteArray = noise.get_seamless_image(TEXTURE_SIZE, TEXTURE_SIZE).get_data()
 
-	var data := PackedByteArray()
-	data.resize(TEXTURE_SIZE * TEXTURE_SIZE * 3)
-
-	for i in range(TEXTURE_SIZE * TEXTURE_SIZE):
-		data[i * 3] = patches[i]
-		data[i * 3 + 1] = cracks[i]
-		data[i * 3 + 2] = grain[i]
-
-	var image: Image = Image.create_from_data(
-		TEXTURE_SIZE,
-		TEXTURE_SIZE,
-		false,
-		Image.FORMAT_RGB8,
-		data,
-	)
-
-	image.generate_mipmaps()
-
-	return ImageTexture.create_from_image(image)
+	return EffectTextures.packed(TEXTURE_SIZE, patches, cracks, grain)

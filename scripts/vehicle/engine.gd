@@ -24,16 +24,7 @@ func _ready() -> void:
 
 
 func calculate_raw_torque(rpm: float) -> float:
-	var diff_rpm: float = rpm - config.cam_peak_rpm
-	var exponent: float = -pow(config.falloff * diff_rpm, 2.0) / max(
-		pow(config.bandwidth, 2.0),
-		1.0,
-	)
-
-	var peak: float = lerpf(config.displacement, config.boost, boost_factor)
-	var torque: float = config.displacement + (peak - config.displacement) * exp(exponent)
-
-	return max(0.0, torque)
+	return config.torque_nm(rpm, lerpf(config.displacement, config.boost, boost_factor))
 
 
 func calculate_power_kw(rpm: float) -> float:

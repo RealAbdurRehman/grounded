@@ -20,6 +20,8 @@ uniform float roughness_scale = 1.0;
 uniform float variation = 1.0;
 
 uniform sampler2DArray heights : filter_linear, repeat_disable;
+uniform sampler2DArray bases : filter_linear, repeat_disable;
+uniform bool draped = false;
 uniform sampler2DArray rut_cut : filter_nearest;
 uniform vec4 rut_rects[32];
 uniform float rut_levels[32];
@@ -65,15 +67,20 @@ const float PITCH_M = 0.07;
 const float LUMP_TILE_M = 0.35;
 const float DEEP_M = 0.1;
 
-const ivec2 RUT_CELLS = ivec2(128, 1024);
-const int RUT_SLICE = 128;
+const ivec2 RUT_CELLS = ivec2(1280, 1280);
+const int RUT_SLICE = 32;
 const float RUT_LEVEL_M = 0.006;
+
+const float BASE_SAMPLES = 9.0;
+const float BASE_STEP = 1.0 / (BASE_SAMPLES - 1.0);
+const float BASE_LIFT_M = 0.012;
 
 const int SHADOW_STEPS = 5;
 const float SHADOW_STEP_M = 0.035;
 
 varying vec3 world;
 varying vec2 tile_uv;
+varying vec3 ground_normal;
 
 varying flat float slot;
 varying flat float surface_y;
@@ -98,6 +105,12 @@ float value_noise(vec2 p) {
 
 vec3 field(vec2 uv) {
 	return vec3((clamp(uv, 0.0, 1.0) * (SAMPLES - 1.0) + 0.5) / SAMPLES, slot);
+}
+
+vec2 base_at(vec2 uv) {
+	vec2 inside = (clamp(uv, 0.0, 1.0) * (BASE_SAMPLES - 1.0) + 0.5) / BASE_SAMPLES;
+
+	return textureLod(bases, vec3(inside, slot), 0.0).rg;
 }
 
 bool covered(vec3 at) {
@@ -141,14 +154,50 @@ void vertex() {
 
 	height *= 1.0 - smoothstep(DETAIL_FROM_M, DETAIL_TO_M, away);
 
-	world = vec3(at.x, origin.y + height - (skirt ? SKIRT_M : 0.0), at.y);
+	float base = 0.0;
+	ground_normal = vec3(0.0, 1.0, 0.0);
+
+	if (draped) {
+		base = base_at(tile_uv).r;
+
+		vec2 low = max(tile_uv - BASE_STEP, vec2(0.0));
+		vec2 high = min(tile_uv + BASE_STEP, vec2(1.0));
+		vec2 span = max(high - low, vec2(0.0001)) * TILE_M;
+
+		float rise_x = base_at(vec2(high.x, tile_uv.y)).r - base_at(vec2(low.x, tile_uv.y)).r;
+		float rise_z = base_at(vec2(tile_uv.x, high.y)).r - base_at(vec2(tile_uv.x, low.y)).r;
+
+		ground_normal = normalize(vec3(-rise_x / span.x, 1.0, -rise_z / span.y));
+		skirt = false;
+	}
+
+	world = vec3(at.x, origin.y + base + height - (skirt ? SKIRT_M : 0.0), at.y);
 
 	VERTEX = (VIEW_MATRIX * vec4(world, 1.0)).xyz;
 	NORMAL = (VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz;
+
+	vec4 shown = PROJECTION_MATRIX * vec4(VERTEX, 1.0);
+
+	if (draped) {
+		vec3 above = (VIEW_MATRIX * vec4(at.x, origin.y + base + BASE_LIFT_M, at.y, 1.0)).xyz;
+		vec3 up_view = (VIEW_MATRIX * vec4(ground_normal, 0.0)).xyz;
+
+		float facing = dot(VERTEX, up_view);
+		if (facing < -0.0001) VERTEX *= clamp(dot(above, up_view) / facing, 0.01, 1.0);
+
+		vec4 on_top = PROJECTION_MATRIX * vec4(VERTEX, 1.0);
+		shown.z = on_top.z / on_top.w * shown.w;
+	}
+
+	POSITION = shown;
 }
 
 void fragment() {
-	if (covered(world)) discard;
+	if (draped) {
+		if (base_at(tile_uv).g < 0.5) discard;
+	} else if (covered(world)) {
+		discard;
+	}
 
 	vec2 uv = clamp(tile_uv, 0.0, 1.0);
 
@@ -315,6 +364,8 @@ void fragment() {
 
 		color *= mix(vec3(1.0), AS_SET(shadow_tint), shadow * (1.0 - pool));
 	}
+
+	if (draped && !use_normal) normal = normalize(normal + ground_normal - up);
 
 	normal = normalize(vec3(normal.x, max(normal.y, 0.2), normal.z));
 

@@ -32,9 +32,9 @@ const float SECOND_SCALE = 0.83;
 const vec2 SECOND_SHIFT = vec2(0.31, 0.77);
 
 const float RUT_TILE_M = 1.6;
-const ivec2 RUT_CELLS = ivec2(128, 1024);
+const ivec2 RUT_CELLS = ivec2(1280, 1280);
 
-const int RUT_SLICE = 128;
+const int RUT_SLICE = 32;
 
 const float RUT_LEVEL_M = 0.006;
 const float RUT_UNDER_M = 0.3;

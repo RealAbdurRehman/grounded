@@ -587,11 +587,13 @@ func _compute_anti_roll_bars() -> void:
 
 
 func _set_axle_arb(left: Wheel, right: Wheel, stiffness: float) -> void:
-	if left.is_grounded and right.is_grounded:
-		var diff: float = left.spring_displacement - right.spring_displacement
-		var force: float = diff * stiffness
-		left.arb_force_n = force
-		right.arb_force_n = -force
+	if left.detached or right.detached:
+		return
+
+	var diff: float = left.spring_displacement - right.spring_displacement
+	var force: float = diff * stiffness
+	left.arb_force_n = force
+	right.arb_force_n = -force
 
 
 func _update_drivetrain_and_wheels(delta: float) -> void:

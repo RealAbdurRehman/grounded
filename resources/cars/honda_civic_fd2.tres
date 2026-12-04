@@ -70,6 +70,18 @@ part_name = "DoorRearRight"
 words = Array[String](["DOORREAR_RIGHT_"])
 pieces = 4
 
+[sub_resource type="Resource" id="Resource_cmirl"]
+script = ExtResource("4_bar5c")
+part_name = "MirrorLeft"
+words = Array[String](["MIRROR_LEFT_"])
+pieces = 4
+
+[sub_resource type="Resource" id="Resource_cmirr"]
+script = ExtResource("4_bar5c")
+part_name = "MirrorRight"
+words = Array[String](["MIRROR_RIGHT_"])
+pieces = 4
+
 [sub_resource type="Resource" id="Resource_ct08k"]
 script = ExtResource("11_38b2l")
 panel_name = "Hood"
@@ -377,7 +389,7 @@ tire_word = "TIRE_"
 spinning_words = Array[String](["RIM_", "ROTOR_"])
 fixed_words = Array[String](["CALIPER_"])
 tire_detail = 1
-collision_parts = Array[ExtResource("4_bar5c")]([SubResource("Resource_bro84"), SubResource("Resource_oa61g"), SubResource("Resource_04twr"), SubResource("Resource_dj51a"), SubResource("Resource_y6oem"), SubResource("Resource_kdayx"), SubResource("Resource_il0hq"), SubResource("Resource_wut0v"), SubResource("Resource_qlvf5")])
+collision_parts = Array[ExtResource("4_bar5c")]([SubResource("Resource_bro84"), SubResource("Resource_oa61g"), SubResource("Resource_04twr"), SubResource("Resource_dj51a"), SubResource("Resource_y6oem"), SubResource("Resource_kdayx"), SubResource("Resource_il0hq"), SubResource("Resource_wut0v"), SubResource("Resource_qlvf5"), SubResource("Resource_cmirl"), SubResource("Resource_cmirr")])
 body_pieces = 96
 not_body_words = Array[String](["TIRE_", "RIM_", "ROTOR_", "CALIPER_", "INTERIOR_", "UNDER_"])
 collision_clearance_m = 0.12

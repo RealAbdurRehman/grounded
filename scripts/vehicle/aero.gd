@@ -8,6 +8,8 @@ const WIND_COLOR := Color(0.35, 0.85, 1.00)
 const GROUND_EFFECT_MIN: float = 0.4
 const GROUND_EFFECT_MAX: float = 1.6
 
+const WIND_SHARE: float = 0.55
+
 var airspeed_mps: float = 0.0
 
 var flow_angle_deg: float = 0.0
@@ -62,7 +64,7 @@ func apply() -> void:
 	var center_of_mass: Vector3 = _vehicle.center_of_mass
 	var half_density: float = 0.5 * Atmosphere.config.air_density
 
-	wind_mps = Atmosphere.wind_at(_vehicle.to_global(center_of_mass))
+	wind_mps = Atmosphere.wind_at(_vehicle.to_global(center_of_mass)) * WIND_SHARE
 	headwind_mps = -wind_mps.dot(forward)
 	crosswind_mps = -wind_mps.dot(right)
 

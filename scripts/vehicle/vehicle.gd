@@ -28,6 +28,11 @@ const SLIDE_MIN_SPEED_MPS: float = 4.0
 
 const COUNTERSTEER_RATE: float = 3.0
 
+const HOLD_GAIN_S: float = 2.0
+const HOLD_LIMIT_RAD: float = 0.0087
+const HOLD_FADE_START_RAD_S: float = 0.035
+const HOLD_FADE_END_RAD_S: float = 0.07
+
 
 class WheelPair extends RefCounted:
 	var left: Wheel
@@ -466,6 +471,8 @@ func _update_steering(delta: float) -> void:
 	steer_cap_rad = _countersteer_cap_rad(steer_cap_rad, lock_rad)
 
 	var target_rad: float = steer_input * steer_cap_rad
+	if absf(steer_input) <= 0.02:
+		target_rad = _hold_line_rad()
 
 	var cap_fraction: float = clampf(steer_cap_rad / lock_rad, 0.15, 1.0)
 	var rate_rad_s: float = deg_to_rad(config.steer_rate_deg_s) * cap_fraction
@@ -492,6 +499,13 @@ func _update_steering(delta: float) -> void:
 	for w in wheels:
 		if w.can_steer:
 			w.steer_angle_rad = _ackermann_angle_rad(road_steer_rad, w)
+
+
+func _hold_line_rad() -> float:
+	var yaw_rate: float = angular_velocity.dot(global_basis.orthonormalized().y)
+	var share: float = 1.0 - smoothstep(HOLD_FADE_START_RAD_S, HOLD_FADE_END_RAD_S, absf(yaw_rate))
+
+	return clampf(-yaw_rate * HOLD_GAIN_S, -HOLD_LIMIT_RAD, HOLD_LIMIT_RAD) * share
 
 
 func _tire_steering_torque_nm(delta: float) -> float:

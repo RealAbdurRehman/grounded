@@ -30,7 +30,7 @@ void fragment() {
 	float alike = dot(original, key) / max(length(original) * length(key), 0.0001);
 	float painted = smoothstep(0.93, 0.985, alike) * smoothstep(0.2, 0.45, level);
 
-	ALBEDO = mix(original, paint * min(level, 1.35), painted) * AS_SET(base_tint) * scuff;
+	ALBEDO = mix(original * AS_SET(base_tint), paint * min(level, 1.35), painted) * scuff;
 	METALLIC = metal;
 	ROUGHNESS = rough;
 

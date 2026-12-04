@@ -37,6 +37,28 @@ static func tame_gloss(material: BaseMaterial3D) -> void:
 	material.roughness = maxf(material.roughness, SMOOTHEST)
 
 
+static func use_extras(material: BaseMaterial3D) -> void:
+	var extras: Dictionary = material.get_meta(&"extras", { })
+
+	if extras.has("clearcoat"):
+		material.clearcoat_enabled = true
+		material.clearcoat = extras["clearcoat"][0]
+		material.clearcoat_roughness = maxf(extras["clearcoat"][1], SMOOTHEST)
+
+	if extras.has("specular"):
+		material.metallic_specular = clampf(0.5 * float(extras["specular"]), 0.0, 1.0)
+
+	if extras.has("uv_scale"):
+		material.uv1_scale = Vector3(extras["uv_scale"][0], extras["uv_scale"][1], 1.0)
+		material.uv1_offset = Vector3(extras["uv_offset"][0], extras["uv_offset"][1], 0.0)
+
+	if extras.get("flat_normal", false):
+		material.normal_enabled = false
+
+	if extras.get("flat_rough", false):
+		material.roughness_texture = null
+
+
 func _ready() -> void:
 	_build()
 
@@ -113,6 +135,7 @@ func _tame_materials(model: Node3D) -> void:
 		for i in range(part.mesh.get_surface_count()):
 			var material := part.get_active_material(i) as BaseMaterial3D
 			if material != null:
+				use_extras(material)
 				tame_gloss(material)
 
 
@@ -260,6 +283,7 @@ func _mount_tires(model: Node3D, wheels: Array[Node3D]) -> Dictionary:
 			"spinning": [],
 			"sizes": _sizes(wheel),
 			"inner": 0.0,
+			"outer": 0.0,
 		}
 
 		carrier.mesh = _tire_mesh(entry)
@@ -308,14 +332,8 @@ func _tire_mesh(entry: Dictionary) -> ArrayMesh:
 	var radius: float = sizes.x
 	var width: float = sizes.y
 
-	var rim: float = minf(sizes.z, radius - 0.03)
-
 	var middle: Vector3 = source.get_aabb().get_center()
 	var turn: Basis = wheel.global_basis.inverse() * source.global_basis
-
-	var arrays: Array = source.mesh.surface_get_arrays(0)
-	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
 
 	var tire_rotation: Basis = turn.orthonormalized()
 
@@ -323,65 +341,91 @@ func _tire_mesh(entry: Dictionary) -> ArrayMesh:
 	var inner: float = INF
 	var half: float = 0.0
 
-	for i in range(vertices.size()):
-		vertices[i] = turn * (vertices[i] - middle)
-		normals[i] = tire_rotation * normals[i]
+	var surfaces: Array[Array] = []
 
-		var distance: float = Vector2(vertices[i].y, vertices[i].z).length()
+	for surface in range(source.mesh.get_surface_count()):
+		var arrays: Array = source.mesh.surface_get_arrays(surface)
+		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
 
-		outer = maxf(outer, distance)
-		inner = minf(inner, distance)
-		half = maxf(half, absf(vertices[i].x))
+		for i in range(vertices.size()):
+			vertices[i] = turn * (vertices[i] - middle)
+			normals[i] = tire_rotation * normals[i]
+
+			var distance: float = Vector2(vertices[i].y, vertices[i].z).length()
+
+			outer = maxf(outer, distance)
+			inner = minf(inner, distance)
+			half = maxf(half, absf(vertices[i].x))
+
+		arrays[Mesh.ARRAY_VERTEX] = vertices
+		arrays[Mesh.ARRAY_NORMAL] = normals
+		surfaces.append(arrays)
 
 	entry["inner"] = inner
+	entry["outer"] = outer
 
+	var rim: float = inner * radius / maxf(outer, 0.001)
 	var width_scale: float = width * 0.5 / maxf(half, 0.001)
 
-	for i in range(vertices.size()):
-		var v: Vector3 = vertices[i]
-		var distance: float = Vector2(v.y, v.z).length()
-
-		var along: float = (distance - inner) / maxf(outer - inner, 0.001)
-		var stretch: float = (rim + along * (radius - rim)) / maxf(distance, 0.001)
-
-		vertices[i] = Vector3(v.x * width_scale, v.y * stretch, v.z * stretch)
-
-	arrays[Mesh.ARRAY_VERTEX] = vertices
-	arrays[Mesh.ARRAY_NORMAL] = normals
-
-	if arrays[Mesh.ARRAY_TANGENT] != null:
-		var tangents: PackedFloat32Array = arrays[Mesh.ARRAY_TANGENT]
-
-		for i in range(0, tangents.size(), 4):
-			var t: Vector3 = tire_rotation * Vector3(tangents[i], tangents[i + 1], tangents[i + 2])
-			tangents[i] = t.x
-			tangents[i + 1] = t.y
-			tangents[i + 2] = t.z
-
-		arrays[Mesh.ARRAY_TANGENT] = tangents
-
-	arrays[Mesh.ARRAY_TEX_UV2] = null
-	arrays[Mesh.ARRAY_COLOR] = null
-
-	for step in range(definition.tire_detail):
-		arrays = _cut_in_four(arrays)
-
 	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 
-	var material := ShaderMaterial.new()
-	material.shader = SQUASH_SHADER
+	for surface in range(surfaces.size()):
+		var arrays: Array = surfaces[surface]
+		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 
-	var original := source.mesh.surface_get_material(0) as BaseMaterial3D
-	if original != null:
-		material.set_shader_parameter(&"albedo_tex", original.albedo_texture)
-		material.set_shader_parameter(&"albedo_color", original.albedo_color)
+		for i in range(vertices.size()):
+			var v: Vector3 = vertices[i]
+			var distance: float = Vector2(v.y, v.z).length()
 
-		if original.normal_enabled:
-			material.set_shader_parameter(&"normal_tex", original.normal_texture)
-			material.set_shader_parameter(&"normal_depth", original.normal_scale)
+			var along: float = (distance - inner) / maxf(outer - inner, 0.001)
+			var stretch: float = (rim + along * (radius - rim)) / maxf(distance, 0.001)
 
-	mesh.surface_set_material(0, material)
+			vertices[i] = Vector3(v.x * width_scale, v.y * stretch, v.z * stretch)
+
+		arrays[Mesh.ARRAY_VERTEX] = vertices
+
+		if arrays[Mesh.ARRAY_TEX_UV] == null:
+			var blank := PackedVector2Array()
+			blank.resize(vertices.size())
+			arrays[Mesh.ARRAY_TEX_UV] = blank
+
+		if arrays[Mesh.ARRAY_TANGENT] != null:
+			var tangents: PackedFloat32Array = arrays[Mesh.ARRAY_TANGENT]
+
+			for i in range(0, tangents.size(), 4):
+				var t: Vector3 = tire_rotation * Vector3(
+					tangents[i],
+					tangents[i + 1],
+					tangents[i + 2],
+				)
+				tangents[i] = t.x
+				tangents[i + 1] = t.y
+				tangents[i + 2] = t.z
+
+			arrays[Mesh.ARRAY_TANGENT] = tangents
+
+		arrays[Mesh.ARRAY_TEX_UV2] = null
+		arrays[Mesh.ARRAY_COLOR] = null
+
+		for step in range(definition.tire_detail):
+			arrays = _cut_in_four(arrays)
+
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+
+		var material := ShaderMaterial.new()
+		material.shader = SQUASH_SHADER
+
+		var original := source.mesh.surface_get_material(surface) as BaseMaterial3D
+		if original != null:
+			material.set_shader_parameter(&"albedo_tex", original.albedo_texture)
+			material.set_shader_parameter(&"albedo_color", original.albedo_color)
+
+			if original.normal_enabled:
+				material.set_shader_parameter(&"normal_tex", original.normal_texture)
+				material.set_shader_parameter(&"normal_depth", original.normal_scale)
+
+		mesh.surface_set_material(surface, material)
 
 	return mesh
 
@@ -480,9 +524,7 @@ func _mount_on_tires(
 		parent.add_child(copy)
 
 		var basis_in_car: Basis = car_turn * part.global_basis
-		var offset_in_car: Vector3 = car_turn * (
-			part.global_position - hub if fixed else part.global_position - _center_of(part)
-		)
+		var offset_in_car: Vector3 = car_turn * (part.global_position - hub)
 
 		if fixed:
 			copy.basis = basis_in_car
@@ -500,8 +542,7 @@ func _mount_on_tires(
 
 func _place_spinning(spinning: Dictionary, entry: Dictionary) -> void:
 	var sizes: Vector3 = entry["sizes"]
-	var rim: float = minf(sizes.z, sizes.x - 0.03)
-	var size: float = rim / maxf(float(entry["inner"]), 0.001)
+	var size: float = sizes.x / maxf(float(entry["outer"]), 0.001)
 
 	var base: Basis = spinning["basis"]
 

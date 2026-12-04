@@ -141,10 +141,6 @@ func repair(car: AICar) -> void:
 	car.hull_node.shape = car.model.hull
 
 
-func wreck_count() -> int:
-	return _wrecks.size()
-
-
 func is_prepared() -> bool:
 	for kind in _kinds:
 		if not kind.ready:

@@ -542,8 +542,7 @@ func _countersteer_cap_rad(cap_rad: float, lock_rad: float) -> float:
 
 
 func _travel_angle_rad(point: Vector3) -> float:
-	var com: Vector3 = to_global(center_of_mass)
-	var velocity: Vector3 = linear_velocity + angular_velocity.cross(point - com)
+	var velocity: Vector3 = velocity_at(self, point)
 	var moving: Vector3 = global_basis.orthonormalized().inverse() * velocity
 
 	if -moving.z < SLIDE_MIN_SPEED_MPS:

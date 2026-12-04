@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="Tire" format=3]
+
+[ext_resource type="Script" path="res://scripts/vehicle/wheel/tire/tire.gd" id="1_eyora"]
+
+[resource]
+script = ExtResource("1_eyora")
+long_B = 12.0
+long_C = 1.45
+long_D = 1.0
+long_E = -0.8
+lat_B = 9.0
+lat_C = 1.3
+lat_D = 0.92
+lat_E = -0.8
+reference_load_n = 2450.0
+pneumatic_trail_m = 0.02706769685591421
+core_heat_capacity_j_k = 11020.068544293223
+tread_heat_capacity_j_k = 2361.4432594914047
+core_to_air_w_k = 11.807216297457025
+tread_to_air_w_k = 16.530102816439832
+cold_pressure_kpa = 210.0
+design_pressure_kpa = 210.0

@@ -1,21 +1,23 @@
-[gd_resource type="Resource" script_class="SuspensionConfig" format=3 uid="uid://btri3um0r4aw7"]
+[gd_resource type="Resource" script_class="SuspensionConfig" format=3]
 
-[ext_resource type="Script" path="res://scripts/vehicle/configs/suspension.gd" id="1_a7ifd"]
+[ext_resource type="Script" path="res://scripts/vehicle/configs/suspension.gd" id="1_egdwv"]
 
 [resource]
-script = ExtResource("1_a7ifd")
-wheel_radius = 0.415
-wheel_width = 0.285
-rim_radius = 0.223
-wheel_inertia = 3.5
-unsprung_mass = 90.0
-tire_stiffness = 280000.0
-spring_stiffness = 44200.0
-suspension_rest_length = 0.4
-bump_stop_stiffness = 150000.0
-alignment_compression = 0.123
+script = ExtResource("1_egdwv")
+wheel_radius = 0.41480738
+wheel_width = 0.29692066
+rim_radius = 0.22283351
+wheel_inertia = 2.5
+unsprung_mass = 80.0
+tire_stiffness = 235000.0
+spring_stiffness = 40900.0
+suspension_rest_length = 0.45
+motion_ratio = 0.9
+bump_stop_stiffness = 135000.0
+alignment_compression = 0.14200000000000002
 static_camber_deg = 0.0
 camber_gain_deg_per_m = 0.0
+bump_steer_deg_per_m = 1.5
 caster_deg = 0.0
-damper_bump = 2540.0
-damper_rebound = 4530.0
+damper_bump = 2520.0
+damper_rebound = 4490.0

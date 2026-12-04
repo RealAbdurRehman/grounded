@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="DrivetrainConfig" format=3]
+
+[ext_resource type="Resource" path="res://resources/cars/subaru/impreza/differential_center.tres" id="1_ydgu0"]
+[ext_resource type="Resource" path="res://resources/cars/subaru/impreza/differential_front.tres" id="2_44vmv"]
+[ext_resource type="Resource" path="res://resources/cars/subaru/impreza/differential_rear.tres" id="3_e4jvi"]
+[ext_resource type="Script" path="res://scripts/vehicle/configs/drivetrain.gd" id="4_h55j5"]
+
+[resource]
+script = ExtResource("4_h55j5")
+gear_ratios = Array[float]([-3.545, 0.0, 3.083, 2.062, 1.545, 1.151, 0.825])
+final_drive_ratio = 4.444
+auto_upshift_rpm = 5880.0
+auto_downshift_rpm = 1520.0
+auto_light_upshift_rpm = 3150.0
+auto_kickdown_rpm = 3750.0
+front_differential = ExtResource("2_44vmv")
+rear_differential = ExtResource("3_e4jvi")
+center_differential = ExtResource("1_ydgu0")
+center_front_torque_share = 0.45

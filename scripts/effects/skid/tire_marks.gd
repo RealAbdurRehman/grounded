@@ -119,10 +119,7 @@ func _follow(trail: Trail, wheel: Wheel, contact_c: float, delta: float) -> void
 	var forward: Vector3 = rolling.normalized()
 	var side: Vector3 = forward.cross(normal)
 
-	var com: Vector3 = _vehicle.to_global(_vehicle.center_of_mass)
-	var moving: Vector3 = (_vehicle.linear_velocity + _vehicle.angular_velocity.cross(
-			wheel.contact_point - com
-		))
+	var moving: Vector3 = RoadCar.velocity_at(_vehicle, wheel.contact_point)
 	moving -= normal * moving.dot(normal)
 
 	var speed: float = moving.length()

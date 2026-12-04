@@ -1,8 +1,8 @@
-[gd_resource type="Resource" script_class="BrakeConfig" format=3 uid="uid://dshgy1sy84408"]
+[gd_resource type="Resource" script_class="BrakeConfig" format=3]
 
-[ext_resource type="Script" path="res://scripts/vehicle/configs/brakes.gd" id="1_4my62"]
+[ext_resource type="Script" path="res://scripts/vehicle/configs/brakes.gd" id="1_s5okq"]
 
 [resource]
-script = ExtResource("1_4my62")
-max_torque_nm = 2300.0
-handbrake_torque_nm = 2600.0
+script = ExtResource("1_s5okq")
+max_torque_nm = 1200.0
+handbrake_torque_nm = 1800.0

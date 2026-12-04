@@ -5,8 +5,6 @@ const SQUASH_SHADER: Shader = preload("res://shaders/tire/tire_squash.gdshader")
 
 const SHEAR_SMOOTHING_S: float = 0.03
 
-const SIZE_WARNING_M: float = 0.015
-
 const CULL_MARGIN_M: float = 0.06
 
 const MIN_UPDATE_INTERVAL_S: float = 0.016

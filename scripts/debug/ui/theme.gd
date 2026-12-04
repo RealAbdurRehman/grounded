@@ -11,6 +11,7 @@ const BAD := Color(1.0, 0.35, 0.35)
 
 const GRID := Color(0.45, 0.52, 0.65, 0.40)
 const PEAK := Color(0.35, 0.80, 0.45, 0.35)
+const PLOT_BG := Color(0.04, 0.05, 0.07, 0.9)
 
 const FIRST_WHEEL_COLORS: Array[Color] = [
 	Color(1.0, 0.90, 0.20),

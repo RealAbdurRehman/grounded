@@ -2,8 +2,15 @@ class_name Garage
 extends RefCounted
 
 const CARS: Array[String] = [
-	"res://scenes/vehicles/subaru/impreza.tscn",
+	"res://scenes/vehicles/honda/civic_fd2.tscn",
 	"res://scenes/vehicles/jeep/wrangler.tscn",
+	"res://scenes/vehicles/lexus/lc500.tscn",
+	"res://scenes/vehicles/mitsubishi/lancer_evo6.tscn",
+	"res://scenes/vehicles/nissan/march.tscn",
+	"res://scenes/vehicles/porsche/930_turbo.tscn",
+	"res://scenes/vehicles/subaru/impreza.tscn",
+	"res://scenes/vehicles/subaru/impreza_wagon.tscn",
+	"res://scenes/vehicles/volkswagen/golf.tscn",
 ]
 
 const DROP_M: float = 0.05

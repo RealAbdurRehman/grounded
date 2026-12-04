@@ -1,6 +1,7 @@
 shader_type spatial;
 
 #include "res://shaders/common/display.gdshaderinc"
+#include "res://shaders/common/layers.gdshaderinc"
 
 uniform sampler2D markings_tex : filter_linear_mipmap_anisotropic, repeat_enable;
 
@@ -28,30 +29,9 @@ uniform float grass_tile_m = 24.0;
 varying vec3 world_at;
 varying vec3 world_up;
 
-const mat2 TURN = mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8));
-const float SECOND_SCALE = 0.83;
-const vec2 SECOND_SHIFT = vec2(0.31, 0.77);
-
 const float PLAIN_GREY = 0.25;
 
 const float VERGE_EDGE = 0.0995;
-
-float hash(vec2 p) {
-	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
-}
-
-float value_noise(vec2 p) {
-	vec2 i = floor(p);
-	vec2 f = fract(p);
-	f = f * f * (3.0 - 2.0 * f);
-
-	float a = hash(i);
-	float b = hash(i + vec2(1.0, 0.0));
-	float c = hash(i + vec2(0.0, 1.0));
-	float d = hash(i + vec2(1.0, 1.0));
-
-	return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
-}
 
 void vertex() {
 	world_at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
@@ -60,18 +40,14 @@ void vertex() {
 
 void fragment() {
 	vec2 uv_a = world_at.xz / tile_m;
-	vec2 uv_b = TURN * uv_a * SECOND_SCALE + SECOND_SHIFT;
+	vec2 uv_b = second_layer(uv_a);
 
-	float mix_amount = smoothstep(0.3, 0.7, value_noise(world_at.xz / 13.0));
+	float mix_amount = layer_mix(world_at.xz);
+	float keep = layer_keep(mix_amount);
 
-	vec3 color_a = texture(albedo_tex, uv_a).rgb;
-	vec3 color_b = texture(albedo_tex, uv_b).rgb;
-	vec3 average = textureLod(albedo_tex, uv_a, 10.0).rgb;
+	vec3 color = layered_color(albedo_tex, uv_a, uv_b, mix_amount);
 
-	float keep = 1.0 / sqrt((1.0 - mix_amount) * (1.0 - mix_amount) + mix_amount * mix_amount);
-	vec3 color = average + (mix(color_a, color_b, mix_amount) - average) * keep;
-
-	float slow_change = value_noise(world_at.xz / 37.0) - 0.5;
+	float slow_change = slow_shade(world_at.xz);
 	color *= 1.0 + slow_change * 0.3;
 	color = clamp(color, 0.0, 1.0) * AS_SET(tint.rgb);
 
@@ -81,15 +57,11 @@ void fragment() {
 
 	vec3 surface = mix(color * mix(edge_shade, 1.0, painted), marking * paint_brightness, painted);
 
-	vec3 orm = mix(texture(orm_tex, uv_a).rgb, texture(orm_tex, uv_b).rgb, mix_amount);
+	vec3 orm = layered(orm_tex, uv_a, uv_b, mix_amount);
 	float rough = mix(orm.g, paint_roughness, painted);
 	float occlusion = orm.r;
 
-	vec2 n_a = texture(normal_tex, uv_a).xy * 2.0 - 1.0;
-	vec2 n_b = texture(normal_tex, uv_b).xy * 2.0 - 1.0;
-
-	n_b = vec2(dot(n_b, TURN[0]), dot(n_b, TURN[1]));
-	vec2 slope = mix(n_a, n_b, mix_amount) * normal_strength;
+	vec2 slope = layered_slope(normal_tex, uv_a, uv_b, mix_amount) * normal_strength;
 
 	vec2 across_x = dFdx(world_at.xz);
 	vec2 across_y = dFdy(world_at.xz);
@@ -111,7 +83,7 @@ void fragment() {
 				across_x / verge_tile_m, across_y / verge_tile_m).rgb;
 
 		vec2 at_a = world_at.xz / grass_tile_m;
-		vec2 at_b = TURN * at_a * SECOND_SCALE + SECOND_SHIFT;
+		vec2 at_b = second_layer(at_a);
 		vec2 ax = across_x / grass_tile_m;
 		vec2 ay = across_y / grass_tile_m;
 		vec2 bx = TURN * ax * SECOND_SCALE;

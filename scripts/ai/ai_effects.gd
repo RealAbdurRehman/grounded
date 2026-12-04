@@ -71,16 +71,6 @@ func release() -> void:
 	_focus = null
 
 
-func rig_count() -> int:
-	var live: int = 0
-
-	for car in _rigs:
-		if _rigs[car].cold_s <= LINGER_S:
-			live += 1
-
-	return live
-
-
 func _process(_delta: float) -> void:
 	if smoke == null or _focus == null:
 		return

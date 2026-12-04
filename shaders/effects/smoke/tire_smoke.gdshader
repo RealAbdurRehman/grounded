@@ -25,6 +25,8 @@ uniform vec4 box_x[MAX_BOXES];
 uniform vec4 box_y[MAX_BOXES];
 uniform vec4 box_z[MAX_BOXES];
 
+#include "res://shaders/common/boxes.gdshaderinc"
+
 const float DRAG_S = 0.4;
 
 const float RISE_MPS = 0.45;
@@ -141,12 +143,7 @@ void vertex() {
 
 		int up = (axis + 2) % 3;
 
-		vec3 from = corner_world - box_center[box].xyz;
-		vec3 at = vec3(
-			dot(from, box_x[box].xyz),
-			dot(from, box_y[box].xyz),
-			dot(from, box_z[box].xyz)
-		);
+		vec3 at = in_box(corner_world, box);
 
 		vec3 size = vec3(box_x[box].w, box_y[box].w, box_z[box].w);
 

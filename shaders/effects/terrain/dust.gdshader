@@ -79,11 +79,7 @@ varying flat vec2 box_edge;
 varying vec3 in_body;
 varying vec3 in_cabin;
 
-vec3 in_box(vec3 at, int box) {
-	vec3 from = at - box_center[box].xyz;
-
-	return vec3(dot(from, box_x[box].xyz), dot(from, box_y[box].xyz), dot(from, box_z[box].xyz));
-}
+#include "res://shaders/common/boxes.gdshaderinc"
 
 void vertex() {
 	vec3 start = MODEL_MATRIX[3].xyz;

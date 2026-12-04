@@ -3,27 +3,25 @@ extends RefCounted
 
 
 static func right_text(text: String, color: Color = UITheme.TEXT) -> void:
-	var width: float = ImGui.CalcTextSize(text).x
-	var avail: float = ImGui.GetContentRegionAvail().x
-
-	ImGui.SetCursorPosX(ImGui.GetCursorPosX() + maxf(avail - width, 0.0))
+	_align(text, 1.0)
 	ImGui.TextColored(color, text)
 
 
 static func plot_title(text: String) -> void:
-	var width: float = ImGui.CalcTextSize(text).x
-	var avail: float = ImGui.GetContentRegionAvail().x
-
-	ImGui.SetCursorPosX(ImGui.GetCursorPosX() + maxf((avail - width) * 0.5, 0.0))
+	_align(text, 0.5)
 	ImGui.TextDisabled(text)
 
 
 static func center_text(text: String, color: Color = UITheme.TEXT) -> void:
+	_align(text, 0.5)
+	ImGui.TextColored(color, text)
+
+
+static func _align(text: String, share: float) -> void:
 	var width: float = ImGui.CalcTextSize(text).x
 	var avail: float = ImGui.GetContentRegionAvail().x
 
-	ImGui.SetCursorPosX(ImGui.GetCursorPosX() + maxf((avail - width) * 0.5, 0.0))
-	ImGui.TextColored(color, text)
+	ImGui.SetCursorPosX(ImGui.GetCursorPosX() + maxf((avail - width) * share, 0.0))
 
 
 static func gap(amount: float = 0.5) -> void:

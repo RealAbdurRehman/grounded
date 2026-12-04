@@ -1,7 +1,6 @@
 class_name AIWheel
 extends Wheel
 
-var hub_index: int = 0
 var hit_body: int = 0
 
 
@@ -9,17 +8,15 @@ func _ready() -> void:
 	pass
 
 
-func setup(hub: AICarModel.Hub, index: int, front: bool) -> void:
-	hub_index = index
-
+func setup(hub: AICarModel.Hub) -> void:
 	suspension_config = hub.suspension
 	tire_model = hub.tire
 	can_steer = hub.steers
 	is_driven = hub.drive_share > 0.0
-	has_handbrake = not front
+	has_handbrake = not hub.front
 
-	is_front = front
-	axle_index = 0 if front else 1
+	is_front = hub.front
+	axle_index = 0 if hub.front else 1
 	mass_fraction = 0.25
 
 	position = hub.mount

@@ -673,8 +673,7 @@ func _grind(index: int, wheel: Wheel, power_w: float, delta: float) -> void:
 	var at: Vector3 = wheel.contact_point
 	var normal: Vector3 = wheel.contact_normal
 
-	var middle: Vector3 = _vehicle.to_global(_vehicle.center_of_mass)
-	var moving: Vector3 = _vehicle.linear_velocity + _vehicle.angular_velocity.cross(at - middle)
+	var moving: Vector3 = RoadCar.velocity_at(_vehicle, at)
 	moving -= normal * moving.dot(normal)
 
 	if moving.length() < 0.5:

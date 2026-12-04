@@ -21,8 +21,6 @@ const SAMPLE_SPACING_M: float = 0.10
 
 const MAX_RISE_PER_M: float = 1.7320508
 
-var hub_position: Vector3 = Vector3.ZERO
-
 var contact_point: Vector3 = Vector3.ZERO
 var contact_normal: Vector3 = Vector3.UP
 
@@ -152,7 +150,7 @@ func find(
 
 	_look_at(0, mount, heading, travel, 1)
 
-	return _combine(wheel, count, travel)
+	return _combine(count, travel)
 
 
 func _plan_places(length: float) -> int:
@@ -210,7 +208,7 @@ func _look_at(k: int, mount: Vector3, heading: Vector3, travel: float, neighbor:
 	return true
 
 
-func _combine(wheel: Node3D, count: int, travel: float) -> bool:
+func _combine(count: int, travel: float) -> bool:
 	var first: int = 0
 	while _place_state[first] == 0:
 		first += 1
@@ -237,8 +235,6 @@ func _combine(wheel: Node3D, count: int, travel: float) -> bool:
 			touch = minf(touch, _place_touch[k])
 
 	displacement = displacement_sum / weight_sum
-
-	hub_position = wheel.global_position + _down * (travel - displacement)
 
 	first_touch_along = touch
 

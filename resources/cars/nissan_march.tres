@@ -1,0 +1,437 @@
+[gd_resource type="Resource" script_class="CarDefinition" format=3 uid="uid://tjl2w5e1tjin"]
+
+[ext_resource type="Resource" path="res://resources/cars/nissan/march/aero.tres" id="1_trqsf"]
+[ext_resource type="Resource" path="res://resources/cars/nissan/march/differential_center.tres" id="2_3gk46"]
+[ext_resource type="Resource" path="res://resources/cars/nissan/march/chassis.tres" id="3_w6dto"]
+[ext_resource type="Script" uid="uid://d2p3s2ijh1a2o" path="res://scripts/vehicle/car/collision_part.gd" id="4_1b1yw"]
+[ext_resource type="Resource" uid="uid://dq10xxmywepi1" path="res://resources/cars/nissan/march/collision.tres" id="4_3gk46"]
+[ext_resource type="Resource" path="res://resources/cars/nissan/march/drivetrain.tres" id="5_lhql1"]
+[ext_resource type="Resource" path="res://resources/cars/nissan/march/engine.tres" id="6_grpkm"]
+[ext_resource type="Resource" path="res://resources/cars/nissan/march/differential_front.tres" id="7_5lw75"]
+[ext_resource type="Resource" path="res://resources/cars/nissan/march/suspension_front.tres" id="8_mm6x7"]
+[ext_resource type="Resource" path="res://resources/cars/nissan/march/tire.tres" id="9_erya7"]
+[ext_resource type="PackedScene" uid="uid://btyjt0k1gkbpc" path="res://assets/models/vehicles/nissan/march/nissan_march.glb" id="10_vfb01"]
+[ext_resource type="Script" uid="uid://c00igpg14f54r" path="res://scripts/vehicle/car/panel.gd" id="11_io4uq"]
+[ext_resource type="Resource" path="res://resources/cars/nissan/march/differential_rear.tres" id="12_wjwiv"]
+[ext_resource type="Resource" path="res://resources/cars/nissan/march/suspension_rear.tres" id="13_yway3"]
+[ext_resource type="Resource" path="res://resources/cars/nissan/march/tire_rear.tres" id="14_63dt0"]
+[ext_resource type="Script" uid="uid://bqluerbjlelee" path="res://scripts/vehicle/car/definition.gd" id="15_x0i5k"]
+
+[sub_resource type="Resource" id="Resource_mxhvt"]
+script = ExtResource("4_1b1yw")
+words = Array[String](["HOOD_"])
+pieces = 8
+
+[sub_resource type="Resource" id="Resource_ncx3v"]
+script = ExtResource("4_1b1yw")
+part_name = "Boot"
+words = Array[String](["BOOT_"])
+pieces = 8
+
+[sub_resource type="Resource" id="Resource_ad8fd"]
+script = ExtResource("4_1b1yw")
+part_name = "FrontBumper"
+words = Array[String](["FRONTBUMPER_"])
+pieces = 12
+
+[sub_resource type="Resource" id="Resource_yocpm"]
+script = ExtResource("4_1b1yw")
+part_name = "RearBumper"
+words = Array[String](["REARBUMPER_"])
+pieces = 12
+
+[sub_resource type="Resource" id="Resource_qkhwq"]
+script = ExtResource("4_1b1yw")
+part_name = "DoorLeft"
+words = Array[String](["DOOR_LEFT_"])
+pieces = 4
+
+[sub_resource type="Resource" id="Resource_ksai2"]
+script = ExtResource("4_1b1yw")
+part_name = "DoorRight"
+words = Array[String](["DOOR_RIGHT_"])
+pieces = 4
+
+[sub_resource type="Resource" id="Resource_7uh7m"]
+script = ExtResource("4_1b1yw")
+part_name = "DoorRearLeft"
+words = Array[String](["DOORREAR_LEFT_"])
+pieces = 4
+
+[sub_resource type="Resource" id="Resource_f0e2h"]
+script = ExtResource("4_1b1yw")
+part_name = "DoorRearRight"
+words = Array[String](["DOORREAR_RIGHT_"])
+pieces = 4
+
+[sub_resource type="Resource" id="Resource_tpyfl"]
+script = ExtResource("4_1b1yw")
+part_name = "MirrorLeft"
+words = Array[String](["MIRROR_LEFT_"])
+pieces = 4
+
+[sub_resource type="Resource" id="Resource_goy87"]
+script = ExtResource("4_1b1yw")
+part_name = "MirrorRight"
+words = Array[String](["MIRROR_RIGHT_"])
+pieces = 4
+
+[sub_resource type="Resource" id="Resource_kngkm"]
+script = ExtResource("11_io4uq")
+panel_name = "Hood"
+words = Array[String](["HOOD"])
+hinge_grip_mps = 36.0
+latch_grip_mps = 14.0
+mass_kg = 14.0
+jam_deg = 12.0
+reach_m = Vector3(1, 0.8, 1.6)
+load_direction = Vector3(0, 0, 1)
+load_floor = 0.1
+
+[sub_resource type="Resource" id="Resource_3p0uj"]
+script = ExtResource("11_io4uq")
+panel_name = "Boot"
+words = Array[String](["BOOT", "GLASS_REAR"])
+hinge_edge = Vector3(0, 0, -1)
+hinge_grip_mps = 38.0
+latch_grip_mps = 17.0
+jam_deg = 10.0
+reach_m = Vector3(0.9, 0.8, 1.2)
+load_direction = Vector3(0, 0, -1)
+load_floor = 0.1
+
+[sub_resource type="Resource" id="Resource_fwa1d"]
+script = ExtResource("11_io4uq")
+panel_name = "Spoiler"
+kind = 1
+words = Array[String](["SPOILER"])
+clip_count = 2
+latch_grip_mps = 12.0
+mass_kg = 5.0
+open_direction = Vector3(0, 1, 0.3)
+open_limit_deg = 30.0
+swing_front_deg = 50.0
+reach_m = Vector3(0.8, 0.6, 0.8)
+load_direction = Vector3(0, 0, -1)
+load_floor = 0.3
+
+[sub_resource type="Resource" id="Resource_jgkao"]
+script = ExtResource("11_io4uq")
+panel_name = "Front Bumper"
+kind = 1
+words = Array[String](["FRONTBUMPER"])
+latch_grip_mps = 16.0
+mass_kg = 11.0
+open_direction = Vector3(0, -0.4, -1)
+open_limit_deg = 25.0
+swing_front_deg = 10.0
+reach_m = Vector3(1.1, 0.9, 1)
+load_direction = Vector3(0, 0, 1)
+load_floor = 0.3
+
+[sub_resource type="Resource" id="Resource_dwd34"]
+script = ExtResource("11_io4uq")
+panel_name = "Rear Bumper"
+kind = 1
+words = Array[String](["REARBUMPER"])
+latch_grip_mps = 16.0
+mass_kg = 11.0
+open_direction = Vector3(0, -0.4, 1)
+open_limit_deg = 25.0
+swing_front_deg = 10.0
+reach_m = Vector3(1.1, 0.9, 1)
+load_direction = Vector3(0, 0, -1)
+load_floor = 0.3
+
+[sub_resource type="Resource" id="Resource_aic36"]
+script = ExtResource("11_io4uq")
+panel_name = "Door Left"
+words = Array[String](["DOOR_LEFT_", "DOORGLASS_LEFT_"])
+except_words = Array[String](["MIRROR"])
+hinge_edge = Vector3(0, 0, -1)
+hinge_axis = Vector3(0, 1, 0)
+hinge_grip_mps = 34.0
+latch_grip_mps = 11.0
+mass_kg = 22.0
+open_direction = Vector3(-1, 0, 0)
+open_limit_deg = 70.0
+jam_deg = 6.0
+reach_m = Vector3(0.6, 0.8, 1.2)
+load_direction = Vector3(1, 0, 0)
+load_floor = 0.1
+
+[sub_resource type="Resource" id="Resource_uqbh0"]
+script = ExtResource("11_io4uq")
+panel_name = "Door Right"
+words = Array[String](["DOOR_RIGHT_", "DOORGLASS_RIGHT_"])
+except_words = Array[String](["MIRROR"])
+hinge_edge = Vector3(0, 0, -1)
+hinge_axis = Vector3(0, 1, 0)
+hinge_grip_mps = 34.0
+latch_grip_mps = 11.0
+mass_kg = 22.0
+open_direction = Vector3(1, 0, 0)
+open_limit_deg = 70.0
+jam_deg = 6.0
+reach_m = Vector3(0.6, 0.8, 1.2)
+load_direction = Vector3(-1, 0, 0)
+load_floor = 0.1
+
+[sub_resource type="Resource" id="Resource_0wfqk"]
+script = ExtResource("11_io4uq")
+panel_name = "Mirror Left"
+words = Array[String](["MIRROR_LEFT", "MIRROR_GLASS_LEFT"])
+carried_by = "Door Left"
+hinge_edge = Vector3(1, 0, 0)
+hinge_axis = Vector3(0, 1, 0)
+hinge_grip_mps = 6.0
+latch_grip_mps = 2.0
+mass_kg = 1.5
+open_direction = Vector3(0, 0, 1)
+open_limit_deg = 85.0
+swing_damping = 5.0
+reach_m = Vector3(0.5, 0.7, 1.1)
+load_direction = Vector3(1, 0, 0)
+load_floor = 0.6
+touch_piece = "MirrorLeft"
+touch_limit_ns = 1.5
+
+[sub_resource type="Resource" id="Resource_1knt3"]
+script = ExtResource("11_io4uq")
+panel_name = "Mirror Right"
+words = Array[String](["MIRROR_RIGHT", "MIRROR_GLASS_RIGHT"])
+carried_by = "Door Right"
+hinge_edge = Vector3(-1, 0, 0)
+hinge_axis = Vector3(0, 1, 0)
+hinge_grip_mps = 6.0
+latch_grip_mps = 2.0
+mass_kg = 1.5
+open_direction = Vector3(0, 0, 1)
+open_limit_deg = 85.0
+swing_damping = 5.0
+reach_m = Vector3(0.5, 0.7, 1.1)
+load_direction = Vector3(-1, 0, 0)
+load_floor = 0.6
+touch_piece = "MirrorRight"
+touch_limit_ns = 1.5
+
+[sub_resource type="Resource" id="Resource_xwtx1"]
+script = ExtResource("11_io4uq")
+panel_name = "Rear Glass"
+kind = 2
+words = Array[String](["GLASS_REAR"])
+except_words = Array[String](["MIRROR"])
+reach_m = Vector3(0.9, 0.8, 0.8)
+load_direction = Vector3(0, 0, -1)
+load_floor = 0.3
+
+[sub_resource type="Resource" id="Resource_5mfjp"]
+script = ExtResource("11_io4uq")
+panel_name = "Quarter Glass Left"
+kind = 2
+words = Array[String](["GLASS_LEFT_QUARTER"])
+except_words = Array[String](["MIRROR"])
+reach_m = Vector3(0.5, 0.8, 0.9)
+load_direction = Vector3(1, 0, 0)
+load_floor = 0.2
+break_mps = 10.0
+
+[sub_resource type="Resource" id="Resource_4gsjj"]
+script = ExtResource("11_io4uq")
+panel_name = "Quarter Glass Right"
+kind = 2
+words = Array[String](["GLASS_RIGHT_QUARTER"])
+except_words = Array[String](["MIRROR"])
+reach_m = Vector3(0.5, 0.8, 0.9)
+load_direction = Vector3(-1, 0, 0)
+load_floor = 0.2
+break_mps = 10.0
+
+[sub_resource type="Resource" id="Resource_gd8k2"]
+script = ExtResource("11_io4uq")
+panel_name = "Door Glass Left"
+kind = 2
+words = Array[String](["DOORGLASS_LEFT_"])
+except_words = Array[String](["MIRROR"])
+reach_m = Vector3(0.5, 0.8, 0.9)
+load_direction = Vector3(1, 0, 0)
+load_floor = 0.2
+
+[sub_resource type="Resource" id="Resource_ra7fh"]
+script = ExtResource("11_io4uq")
+panel_name = "Door Glass Right"
+kind = 2
+words = Array[String](["DOORGLASS_RIGHT_"])
+except_words = Array[String](["MIRROR"])
+reach_m = Vector3(0.5, 0.8, 0.9)
+load_direction = Vector3(-1, 0, 0)
+load_floor = 0.2
+
+[sub_resource type="Resource" id="Resource_7gk8c"]
+script = ExtResource("11_io4uq")
+panel_name = "Windshield"
+kind = 3
+words = Array[String](["GLASS_FRONT"])
+except_words = Array[String](["MIRROR"])
+reach_m = Vector3(1.1, 1, 1.7)
+load_direction = Vector3(0, 0, 1)
+load_floor = 0.4
+break_mps = 7.0
+
+[sub_resource type="Resource" id="Resource_vj2aq"]
+script = ExtResource("11_io4uq")
+panel_name = "Headlight Left"
+kind = 4
+words = Array[String](["HEADLIGHT_LENS_LEFT"])
+reach_m = Vector3(0.35, 0.4, 0.55)
+load_direction = Vector3(0, 0, 1)
+load_floor = 0.3
+break_mps = 5.5
+
+[sub_resource type="Resource" id="Resource_3y1wl"]
+script = ExtResource("11_io4uq")
+panel_name = "Taillight Left"
+kind = 4
+words = Array[String](["TAILLIGHT_LENS_LEFT"])
+reach_m = Vector3(0.35, 0.4, 0.55)
+load_direction = Vector3(0, 0, -1)
+load_floor = 0.3
+break_mps = 5.5
+lens_tint = Color(0.6, 0.02, 0.02, 1)
+
+[sub_resource type="Resource" id="Resource_hh2iy"]
+script = ExtResource("11_io4uq")
+panel_name = "Headlight Right"
+kind = 4
+words = Array[String](["HEADLIGHT_LENS_RIGHT"])
+reach_m = Vector3(0.35, 0.4, 0.55)
+load_direction = Vector3(0, 0, 1)
+load_floor = 0.3
+break_mps = 5.5
+
+[sub_resource type="Resource" id="Resource_palwh"]
+script = ExtResource("11_io4uq")
+panel_name = "Taillight Right"
+kind = 4
+words = Array[String](["TAILLIGHT_LENS_RIGHT"])
+reach_m = Vector3(0.35, 0.4, 0.55)
+load_direction = Vector3(0, 0, -1)
+load_floor = 0.3
+break_mps = 5.5
+lens_tint = Color(0.6, 0.02, 0.02, 1)
+
+[sub_resource type="Resource" id="Resource_ty1sd"]
+script = ExtResource("11_io4uq")
+panel_name = "Rear Door Left"
+words = Array[String](["DOORREAR_LEFT_", "DOORREARGLASS_LEFT_"])
+except_words = Array[String](["MIRROR"])
+hinge_edge = Vector3(0, 0, -1)
+hinge_axis = Vector3(0, 1, 0)
+hinge_grip_mps = 34.0
+latch_grip_mps = 11.0
+mass_kg = 22.0
+open_direction = Vector3(-1, 0, 0)
+open_limit_deg = 70.0
+jam_deg = 6.0
+reach_m = Vector3(0.6, 0.8, 1.2)
+load_direction = Vector3(1, 0, 0)
+load_floor = 0.1
+
+[sub_resource type="Resource" id="Resource_ntmrx"]
+script = ExtResource("11_io4uq")
+panel_name = "Rear Door Right"
+words = Array[String](["DOORREAR_RIGHT_", "DOORREARGLASS_RIGHT_"])
+except_words = Array[String](["MIRROR"])
+hinge_edge = Vector3(0, 0, -1)
+hinge_axis = Vector3(0, 1, 0)
+hinge_grip_mps = 34.0
+latch_grip_mps = 11.0
+mass_kg = 22.0
+open_direction = Vector3(1, 0, 0)
+open_limit_deg = 70.0
+jam_deg = 6.0
+reach_m = Vector3(0.6, 0.8, 1.2)
+load_direction = Vector3(-1, 0, 0)
+load_floor = 0.1
+
+[sub_resource type="Resource" id="Resource_0l4w2"]
+script = ExtResource("11_io4uq")
+panel_name = "Rear Door Glass Left"
+kind = 2
+words = Array[String](["DOORREARGLASS_LEFT_"])
+except_words = Array[String](["MIRROR"])
+reach_m = Vector3(0.5, 0.8, 0.9)
+load_direction = Vector3(1, 0, 0)
+load_floor = 0.2
+
+[sub_resource type="Resource" id="Resource_den8u"]
+script = ExtResource("11_io4uq")
+panel_name = "Rear Door Glass Right"
+kind = 2
+words = Array[String](["DOORREARGLASS_RIGHT_"])
+except_words = Array[String](["MIRROR"])
+reach_m = Vector3(0.5, 0.8, 0.9)
+load_direction = Vector3(-1, 0, 0)
+load_floor = 0.2
+
+[resource]
+script = ExtResource("15_x0i5k")
+car_name = "Nissan March 12SR (2004)"
+model = ExtResource("10_vfb01")
+interior_words = Array[String](["INTERIOR_"])
+tire_word = "TIRE_"
+spinning_words = Array[String](["RIM_", "ROTOR_"])
+fixed_words = Array[String](["CALIPER_"])
+tire_detail = 0
+collision_parts = Array[ExtResource("4_1b1yw")]([SubResource("Resource_mxhvt"), SubResource("Resource_ncx3v"), SubResource("Resource_ad8fd"), SubResource("Resource_yocpm"), SubResource("Resource_qkhwq"), SubResource("Resource_ksai2"), SubResource("Resource_7uh7m"), SubResource("Resource_f0e2h"), SubResource("Resource_tpyfl"), SubResource("Resource_goy87")])
+body_pieces = 96
+not_body_words = Array[String](["TIRE_", "RIM_", "ROTOR_", "CALIPER_", "INTERIOR_", "UNDER_"])
+collision_clearance_m = 0.14
+approach_angle_deg = 16.0
+departure_angle_deg = 24.0
+collision = ExtResource("4_3gk46")
+panels = Array[ExtResource("11_io4uq")]([SubResource("Resource_kngkm"), SubResource("Resource_3p0uj"), SubResource("Resource_fwa1d"), SubResource("Resource_jgkao"), SubResource("Resource_dwd34"), SubResource("Resource_aic36"), SubResource("Resource_uqbh0"), SubResource("Resource_0wfqk"), SubResource("Resource_1knt3"), SubResource("Resource_xwtx1"), SubResource("Resource_5mfjp"), SubResource("Resource_4gsjj"), SubResource("Resource_gd8k2"), SubResource("Resource_ra7fh"), SubResource("Resource_7gk8c"), SubResource("Resource_vj2aq"), SubResource("Resource_3y1wl"), SubResource("Resource_hh2iy"), SubResource("Resource_palwh"), SubResource("Resource_ty1sd"), SubResource("Resource_ntmrx"), SubResource("Resource_0l4w2"), SubResource("Resource_den8u")])
+crush_share = 0.15
+mass_kg = 1000.0
+wheelbase_m = 2.4410313963890076
+front_track_m = 1.4521047
+rear_track_m = 1.4520928
+front_weight_share = 0.63
+center_of_mass_height_m = 0.55
+tire_radius_m = 0.27969953
+tire_width_m = 0.21755981
+rim_radius_m = 0.19652236
+front_ride_hz = 1.6
+rear_ride_hz = 1.8
+bump_damping_ratio = 0.28
+rebound_damping_ratio = 0.5
+torque_floor_nm = 70.4
+torque_peak_nm = 128.0
+torque_peak_rpm = 4400.0
+torque_bandwidth_rpm = 4320.0
+idle_rpm = 750.0
+rev_limiter_rpm = 7000.0
+max_rpm = 7200.0
+gear_ratios = Array[float]([-3.417, 0.0, 3.333, 1.955, 1.286, 0.926, 0.733])
+final_drive = 4.214
+efficiency = 0.9
+automatic_upshift_rpm = 6664.0
+front_driven = true
+rear_driven = false
+drag_coefficient = 0.34
+frontal_area_m2 = 2.0
+rolling_resistance = 0.013
+radiator_ahead_m = 0.5344321078062058
+suspension_strength = 0.9
+camera_offset = Vector3(0, 1.179, 3.7189)
+chassis = ExtResource("3_w6dto")
+aero = ExtResource("1_trqsf")
+engine = ExtResource("6_grpkm")
+drivetrain = ExtResource("5_lhql1")
+front_differential = ExtResource("7_5lw75")
+rear_differential = ExtResource("12_wjwiv")
+center_differential = ExtResource("2_3gk46")
+front_suspension = ExtResource("8_mm6x7")
+rear_suspension = ExtResource("13_yway3")
+front_tire = ExtResource("9_erya7")
+rear_tire = ExtResource("14_63dt0")

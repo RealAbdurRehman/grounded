@@ -155,10 +155,7 @@ func _read_contact(wheel: Wheel) -> bool:
 	_contact.normal = normal
 	_contact.forward = rolling.normalized()
 
-	var com: Vector3 = _vehicle.to_global(_vehicle.center_of_mass)
-	var moving: Vector3 = (_vehicle.linear_velocity + _vehicle.angular_velocity.cross(
-			wheel.contact_point - com
-		))
+	var moving: Vector3 = RoadCar.velocity_at(_vehicle, wheel.contact_point)
 	_contact.moving = moving - normal * moving.dot(normal)
 	_contact.speed_mps = _contact.moving.length()
 

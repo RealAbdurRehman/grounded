@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ChassisConfig" format=3]
+
+[ext_resource type="Resource" path="res://resources/cars/lexus/lc500/brakes_front.tres" id="1_56btl"]
+[ext_resource type="Resource" path="res://resources/cars/lexus/lc500/brakes_rear.tres" id="2_1hicn"]
+[ext_resource type="Script" path="res://scripts/vehicle/configs/chassis.gd" id="3_yqvth"]
+
+[resource]
+script = ExtResource("3_yqvth")
+vehicle_mass = 1935.0
+throttle_ramp_speed = 5.0
+max_steer_angle_deg = 34.0
+ackermann_factor = 0.6
+steer_rate_deg_s = 80.0
+steering_ratio = 13.1
+steering_inertia = 2.3512914384591777
+steering_damping = 752.5551011926261
+steering_friction_nm = 7.525551011926261
+driver_strength_nm = 1003.4068015901681
+front_arb_stiffness = 24000.0
+rear_arb_stiffness = 9500.0
+front_brakes = ExtResource("1_56btl")
+rear_brakes = ExtResource("2_1hicn")

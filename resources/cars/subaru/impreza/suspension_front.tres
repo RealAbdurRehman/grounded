@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SuspensionConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/vehicle/configs/suspension.gd" id="1_cbesn"]
+
+[resource]
+script = ExtResource("1_cbesn")
+wheel_radius = 0.30817488
+wheel_width = 0.20186067
+rim_radius = 0.21187216
+wheel_inertia = 1.2000000000000002
+unsprung_mass = 32.0
+tire_stiffness = 200000.0
+spring_stiffness = 49500.0
+suspension_rest_length = 0.25
+motion_ratio = 0.95
+bump_stop_stiffness = 95000.0
+alignment_compression = 0.084
+caster_deg = 4.0
+damper_bump = 2620.0
+damper_rebound = 4810.0

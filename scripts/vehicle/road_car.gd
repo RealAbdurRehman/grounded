@@ -19,6 +19,12 @@ var terrain_spray: TerrainSpray
 var tire_rut: TireRut
 
 
+static func velocity_at(body: RigidBody3D, point: Vector3) -> Vector3:
+	var com: Vector3 = body.to_global(body.center_of_mass)
+
+	return body.linear_velocity + body.angular_velocity.cross(point - com)
+
+
 func front_axle() -> Array[Wheel]:
 	var result: Array[Wheel] = []
 	result.assign(axles[0])

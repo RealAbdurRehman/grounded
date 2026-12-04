@@ -119,10 +119,7 @@ func _read_contact(wheel: Wheel, rate: float) -> void:
 	var local_x: float = _vehicle.to_local(wheel.global_position).x
 	_contact.outboard = _vehicle.global_basis.x.normalized() * signf(local_x)
 
-	var com: Vector3 = _vehicle.to_global(_vehicle.center_of_mass)
-	_contact.moving = (_vehicle.linear_velocity + _vehicle.angular_velocity.cross(
-			wheel.contact_point - com
-		))
+	_contact.moving = RoadCar.velocity_at(_vehicle, wheel.contact_point)
 
 	var surface_mps: float = wheel.angular_velocity_rad_s * wheel.suspension_config.wheel_radius
 	_contact.slip_mps = surface_mps - _contact.moving.dot(_contact.forward)

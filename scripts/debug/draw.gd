@@ -37,16 +37,6 @@ func _ready() -> void:
 	add_child(_mesh_instance)
 
 
-static func draw_line(
-	from: Vector3,
-	to: Vector3,
-	color: Color = Color.WHITE,
-	anchor: Node3D = null,
-) -> void:
-	if instance != null:
-		instance._push(from, to, color, anchor)
-
-
 static func draw_vector(
 	origin: Vector3,
 	vector: Vector3,
@@ -88,12 +78,12 @@ func _process(_delta: float) -> void:
 		var a: Vector3 = line["a"]
 		var b: Vector3 = line["b"]
 
-		var anchor: Node3D = line["anchor"]
-		if anchor != null:
-			if not is_instance_valid(anchor) or not anchor.is_inside_tree():
+		var held: Variant = line["anchor"]
+		if held != null:
+			if not is_instance_valid(held) or not (held as Node3D).is_inside_tree():
 				continue
 
-			var xf: Transform3D = anchor.get_global_transform_interpolated()
+			var xf: Transform3D = (held as Node3D).get_global_transform_interpolated()
 			a = xf * a
 			b = xf * b
 

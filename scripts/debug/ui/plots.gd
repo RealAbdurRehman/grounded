@@ -286,7 +286,7 @@ static func gear_chart(
 	var plot_max: Vector2 = origin + Vector2(width - unit * 0.8, height - unit * 1.6)
 	var plot_size: Vector2 = plot_max - plot_min
 
-	ImGui.ImDrawList_AddRectFilled(draw_list, plot_min, plot_max, Color(0.04, 0.05, 0.07, 0.9))
+	ImGui.ImDrawList_AddRectFilled(draw_list, plot_min, plot_max, UITheme.PLOT_BG)
 
 	var x_value: float = 0.0
 	while x_value <= x_max + 0.01:
@@ -455,7 +455,7 @@ static func gg_plot(trail: Array, current: Vector2, extent: float, height: float
 	var radius: float = minf(size.x, size.y) * 0.5 - unit * 1.0
 	var scale: float = radius / extent
 
-	ImGui.ImDrawList_AddRectFilled(draw_list, origin, origin + size, Color(0.04, 0.05, 0.07, 0.9))
+	ImGui.ImDrawList_AddRectFilled(draw_list, origin, origin + size, UITheme.PLOT_BG)
 
 	var ring_step: float = 0.5 if extent <= 2.0 else 1.0
 	var ring: float = ring_step
@@ -668,30 +668,15 @@ static func car_diagram(
 	ImGui.ImDrawList_AddCircle(draw_list, cg, unit * 0.42 + 1.0, Color(0.0, 0.0, 0.0, 0.85))
 
 
-static func multi_line_plot(
+static func _draw_series(
+	draw_list,
+	origin: Vector2,
+	size: Vector2,
 	series: Array,
 	colors: Array,
 	y_min: float,
-	y_max: float,
-	height: float,
+	span: float,
 ) -> void:
-	var size := Vector2(ImGui.GetContentRegionAvail().x, height)
-	var origin: Vector2 = ImGui.GetCursorScreenPos()
-	ImGui.Dummy(size)
-
-	var draw_list = ImGui.GetWindowDrawList()
-	ImGui.ImDrawList_AddRectFilled(draw_list, origin, origin + size, Color(0.04, 0.05, 0.07, 0.9))
-
-	for step in range(1, 4):
-		var y: float = origin.y + size.y * float(step) / 4.0
-		ImGui.ImDrawList_AddLine(
-			draw_list,
-			Vector2(origin.x, y),
-			Vector2(origin.x + size.x, y),
-			UITheme.GRID,
-		)
-
-	var span: float = maxf(y_max - y_min, 0.0001)
 	for k in range(series.size()):
 		var values: Array = series[k]
 		if values.size() < 2:
@@ -713,6 +698,32 @@ static func multi_line_plot(
 			)
 
 
+static func multi_line_plot(
+	series: Array,
+	colors: Array,
+	y_min: float,
+	y_max: float,
+	height: float,
+) -> void:
+	var size := Vector2(ImGui.GetContentRegionAvail().x, height)
+	var origin: Vector2 = ImGui.GetCursorScreenPos()
+	ImGui.Dummy(size)
+
+	var draw_list = ImGui.GetWindowDrawList()
+	ImGui.ImDrawList_AddRectFilled(draw_list, origin, origin + size, UITheme.PLOT_BG)
+
+	for step in range(1, 4):
+		var y: float = origin.y + size.y * float(step) / 4.0
+		ImGui.ImDrawList_AddLine(
+			draw_list,
+			Vector2(origin.x, y),
+			Vector2(origin.x + size.x, y),
+			UITheme.GRID,
+		)
+
+	_draw_series(draw_list, origin, size, series, colors, y_min, maxf(y_max - y_min, 0.0001))
+
+
 static func speed_plot(
 	series: Array,
 	colors: Array,
@@ -728,7 +739,7 @@ static func speed_plot(
 	ImGui.Dummy(size)
 
 	var draw_list = ImGui.GetWindowDrawList()
-	ImGui.ImDrawList_AddRectFilled(draw_list, origin, origin + size, Color(0.04, 0.05, 0.07, 0.9))
+	ImGui.ImDrawList_AddRectFilled(draw_list, origin, origin + size, UITheme.PLOT_BG)
 
 	var span: float = maxf(y_max - y_min, 0.0001)
 
@@ -750,25 +761,7 @@ static func speed_plot(
 			Color(UITheme.GRID.r, UITheme.GRID.g, UITheme.GRID.b, 0.18),
 		)
 
-	for k in range(series.size()):
-		var values: Array = series[k]
-		if values.size() < 2:
-			continue
-
-		for i in range(values.size() - 1):
-			var x0: float = origin.x + float(i) / float(values.size() - 1) * size.x
-			var x1: float = origin.x + float(i + 1) / float(values.size() - 1) * size.x
-
-			var y0: float = clampf((values[i] - y_min) / span, 0.0, 1.0)
-			var y1: float = clampf((values[i + 1] - y_min) / span, 0.0, 1.0)
-
-			ImGui.ImDrawList_AddLineEx(
-				draw_list,
-				Vector2(x0, origin.y + size.y - y0 * size.y),
-				Vector2(x1, origin.y + size.y - y1 * size.y),
-				colors[k],
-				1.5,
-			)
+	_draw_series(draw_list, origin, size, series, colors, y_min, span)
 
 	var cursor_x: float = origin.x + clampf(cursor, 0.0, 1.0) * size.x
 	ImGui.ImDrawList_AddLineEx(

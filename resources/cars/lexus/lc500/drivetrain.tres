@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="DrivetrainConfig" format=3]
+
+[ext_resource type="Resource" path="res://resources/cars/lexus/lc500/differential_center.tres" id="1_vnnon"]
+[ext_resource type="Resource" path="res://resources/cars/lexus/lc500/differential_front.tres" id="2_jvo73"]
+[ext_resource type="Resource" path="res://resources/cars/lexus/lc500/differential_rear.tres" id="3_8n3tt"]
+[ext_resource type="Script" path="res://scripts/vehicle/configs/drivetrain.gd" id="4_jjlbb"]
+
+[resource]
+script = ExtResource("4_jjlbb")
+gear_ratios = Array[float]([-3.0, 0.0, 4.923, 3.153, 2.349, 1.879, 1.462, 1.193, 1.0, 0.792, 0.64, 0.598])
+final_drive_ratio = 2.938
+shift_delay_seconds = 0.1
+auto_upshift_rpm = 6958.0
+auto_downshift_rpm = 1235.0
+auto_light_upshift_rpm = 3066.0
+auto_kickdown_rpm = 3650.0
+front_differential = ExtResource("2_jvo73")
+rear_differential = ExtResource("3_8n3tt")
+center_differential = ExtResource("1_vnnon")

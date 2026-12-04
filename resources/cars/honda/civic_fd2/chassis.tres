@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="ChassisConfig" format=3]
+
+[ext_resource type="Resource" path="res://resources/cars/honda/civic_fd2/brakes_front.tres" id="1_sqpar"]
+[ext_resource type="Resource" path="res://resources/cars/honda/civic_fd2/brakes_rear.tres" id="2_pp0tb"]
+[ext_resource type="Script" path="res://scripts/vehicle/configs/chassis.gd" id="3_adw1h"]
+
+[resource]
+script = ExtResource("3_adw1h")
+vehicle_mass = 1270.0
+max_steer_angle_deg = 33.0
+ackermann_factor = 0.7
+steering_ratio = 14.5
+steering_inertia = 1.9048809486609468
+steering_damping = 560.4336841052334
+steering_friction_nm = 5.604336841052334
+driver_strength_nm = 747.2449121403113
+low_speed_return_nm_per_rad = 1170.0
+front_arb_stiffness = 15500.0
+rear_arb_stiffness = 6500.0
+front_brakes = ExtResource("1_sqpar")
+rear_brakes = ExtResource("2_pp0tb")

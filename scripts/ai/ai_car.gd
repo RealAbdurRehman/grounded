@@ -95,17 +95,20 @@ func _build_wheels() -> void:
 	var front: Array[Wheel] = []
 	var rear: Array[Wheel] = []
 
-	for i in range(model.corners.size()):
-		var hub: AICarModel.Hub = model.corners[i]
+	for hub: AICarModel.Hub in model.corners:
 		var wheel := AIWheel.new()
-		wheel.setup(hub, i, hub.front)
+		wheel.setup(hub)
+
 		add_child(wheel)
 
 		wheels.append(wheel)
 		(front if hub.front else rear).append(wheel)
 
 	for axle: Array[Wheel] in [front, rear]:
-		axle.sort_custom(func(a: Wheel, b: Wheel) -> bool: return a.position.x < b.position.x)
+		axle.sort_custom(
+			func(a: Wheel, b: Wheel) -> bool:
+				return a.position.x < b.position.x,
+		)
 		axles.append(axle)
 
 
@@ -206,7 +209,11 @@ func drive(delta: float, space: PhysicsDirectSpaceState3D) -> void:
 		var suspension: SuspensionConfig = wheel.suspension_config
 
 		if wheel.inflation.air_left < 1.0:
-			wheel.inflation.update(wheel.tire_model, wheel.tire_model.inflation_temp_c, corner.static_load)
+			wheel.inflation.update(
+				wheel.tire_model,
+				wheel.tire_model.inflation_temp_c,
+				corner.static_load,
+			)
 
 		var radius: float = suspension.wheel_radius
 		radius -= wheel.inflation.flat * suspension.sidewall_m() * FLAT_DROP
@@ -342,8 +349,8 @@ func drive(delta: float, space: PhysicsDirectSpaceState3D) -> void:
 		side_n = clampf(side_n, -most, most)
 
 		push_n -= (
-			model.rolling * surface.rolling_resistance_scale * load_n
-			* clampf(along / 0.5, -1.0, 1.0)
+			model.rolling * surface.rolling_resistance_scale
+			* load_n * clampf(along / 0.5, -1.0, 1.0)
 		)
 
 		var both: Vector2 = tire.project_to_friction_ellipse(
@@ -367,8 +374,8 @@ func drive(delta: float, space: PhysicsDirectSpaceState3D) -> void:
 		sliding_w = maxf(sliding_w, heat)
 
 	apply_central_force(
-		-velocity * velocity.length() * 0.5 * Atmosphere.config.air_density
-		* model.drag * model.frontal_m2
+		-velocity * velocity.length() * 0.5
+		* Atmosphere.config.air_density * model.drag * model.frontal_m2
 	)
 
 
@@ -424,16 +431,14 @@ func wheel_frame(i: int, rolling: bool) -> Transform3D:
 		wheel.suspension_config.suspension_rest_length - wheel.spring_displacement
 	)
 
-	var turned: Basis = (
-		wheel.alignment() if wheel.is_bent() else Basis(Vector3.UP, wheel.steer_angle_rad)
-	)
+	var turned: Basis = wheel.alignment()
 	var rolled: float = -wheel.spin_angle() if rolling else 0.0
 	if model.corners[i].mount.x > 0.0:
 		turned = turned * Basis(Vector3.UP, PI) * Basis(Vector3.RIGHT, -rolled)
 	else:
 		turned = turned * Basis(Vector3.RIGHT, rolled)
 
-	return Transform3D(turned, hub)
+	return Transform3D(turned.scaled_local(model.corners[i].fit), hub)
 
 
 func _wheel_angle(corner: AICarModel.Hub) -> float:
@@ -467,7 +472,9 @@ func _drivetrain_torque(delta: float) -> float:
 
 	var turning: float = maxf(rpm, lerpf(model.engine.idle_rpm, LAUNCH_RPM, throttle))
 
-	return _engine_nm(turning) * throttle * ratio * model.efficiency * (1.0 - WEAR_POWER_LOSS * wear)
+	return _engine_nm(turning) * throttle * ratio * model.efficiency * (
+		1.0 - WEAR_POWER_LOSS * wear
+	)
 
 
 func _engine_nm(rpm: float) -> float:

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="SuspensionConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/vehicle/configs/suspension.gd" id="1_lr1df"]
+
+[resource]
+script = ExtResource("1_lr1df")
+wheel_radius = 0.30817485
+wheel_width = 0.20186067
+rim_radius = 0.21187216
+wheel_inertia = 1.2000000000000002
+unsprung_mass = 32.0
+tire_stiffness = 150000.0
+spring_stiffness = 39100.0
+suspension_rest_length = 0.25
+motion_ratio = 0.9
+bump_stop_stiffness = 70000.0
+alignment_compression = 0.079
+static_toe_deg = 0.1
+bump_steer_deg_per_m = 1.5
+caster_deg = 0.0
+damper_bump = 1960.0
+damper_rebound = 3600.0

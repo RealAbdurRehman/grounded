@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="SuspensionConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/vehicle/configs/suspension.gd" id="1_3u8tx"]
+
+[resource]
+script = ExtResource("1_3u8tx")
+wheel_radius = 0.2797005
+wheel_width = 0.21755993
+rim_radius = 0.19652236
+wheel_inertia = 0.9
+unsprung_mass = 25.0
+tire_stiffness = 120000.0
+spring_stiffness = 25300.0
+suspension_rest_length = 0.26
+motion_ratio = 0.9
+bump_stop_stiffness = 50000.0
+alignment_compression = 0.089
+camber_gain_deg_per_m = -5.0
+static_toe_deg = 0.1
+bump_steer_deg_per_m = 1.5
+caster_deg = 0.0
+damper_bump = 1250.0
+damper_rebound = 2230.0

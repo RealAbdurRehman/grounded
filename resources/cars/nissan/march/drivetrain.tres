@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="DrivetrainConfig" format=3]
+
+[ext_resource type="Resource" path="res://resources/cars/nissan/march/differential_center.tres" id="1_wrnpv"]
+[ext_resource type="Resource" path="res://resources/cars/nissan/march/differential_front.tres" id="2_0unv2"]
+[ext_resource type="Resource" path="res://resources/cars/nissan/march/differential_rear.tres" id="3_pe4xd"]
+[ext_resource type="Script" path="res://scripts/vehicle/configs/drivetrain.gd" id="4_e72ti"]
+
+[resource]
+script = ExtResource("4_e72ti")
+drivetrain_efficiency = 0.9
+gear_ratios = Array[float]([-3.417, 0.0, 3.333, 1.955, 1.286, 0.926, 0.733])
+final_drive_ratio = 4.214
+auto_upshift_rpm = 6664.0
+auto_downshift_rpm = 1425.0
+auto_light_upshift_rpm = 2940.0
+auto_kickdown_rpm = 3500.0
+front_differential = ExtResource("2_0unv2")
+rear_differential = ExtResource("3_pe4xd")
+center_differential = ExtResource("1_wrnpv")

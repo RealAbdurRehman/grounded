@@ -33,7 +33,7 @@ func setup(model: AICarModel, capacity: int, paint_names: Array[String]) -> void
 	for proxy in model.proxies:
 		_dress(proxy.mesh, paint_names, made)
 
-	_near = _add(model.body_mesh, capacity, true, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_near = _add(model.damage_mesh, capacity, true, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 	_far = _add(model.far_mesh, capacity, true, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 	_shade = _add(
 		model.far_mesh,
@@ -91,6 +91,7 @@ static func _dress(mesh: ArrayMesh, paint_names: Array[String], made: Dictionary
 				made[source] = _paint(source)
 			elif (
 				source.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED
+				and source.albedo_texture == null
 				and not source.resource_name.to_lower().contains("light")
 			):
 				made[source] = _dark_glass(source)

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="DifferentialConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/vehicle/configs/differential.gd" id="1_3od3d"]
+
+[resource]
+script = ExtResource("1_3od3d")
+type = 2
+preload_nm = 30.0
+power_lock = 0.25
+coast_lock = 0.1

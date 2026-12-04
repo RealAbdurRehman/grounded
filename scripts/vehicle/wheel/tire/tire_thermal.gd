@@ -48,12 +48,6 @@ var grip_factor: float = 1.0
 ## Rolling resistance multiplier based on temperature.
 var rolling_factor: float = 1.0
 
-## Heat from rolling friction.
-var rolling_heat_w: float = 0.0
-
-## Heat from tire sliding.
-var sliding_heat_w: float = 0.0
-
 ## How strongly the road pulls the tread toward its temperature.
 var road_w_k: float = 0.0
 
@@ -98,9 +92,6 @@ func step(
 	rolling_w = _safe_heat(rolling_w)
 	sliding_w = _safe_heat(sliding_w)
 	var speed: float = clampf(speed_mps, 0.0, MAX_AIR_SPEED_MPS) if is_finite(speed_mps) else 0.0
-
-	rolling_heat_w = rolling_w
-	sliding_heat_w = sliding_w
 
 	var tread_heat_w: float = (
 		rolling_w * tire.hysteresis_tread_share + sliding_w * tire.sliding_heat_share

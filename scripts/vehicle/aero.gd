@@ -10,8 +10,6 @@ const GROUND_EFFECT_MAX: float = 1.6
 
 var airspeed_mps: float = 0.0
 
-var dynamic_pressure_pa: float = 0.0
-
 var flow_angle_deg: float = 0.0
 
 var drag_n: float = 0.0
@@ -53,14 +51,6 @@ func total_downforce_n() -> float:
 	return downforce_front_n + downforce_rear_n
 
 
-func front_balance() -> float:
-	var total: float = total_downforce_n()
-	if absf(total) < 1.0:
-		return _vehicle.aero_config.front_share
-
-	return clampf(downforce_front_n / total, 0.0, 1.0)
-
-
 func apply() -> void:
 	var config: AeroConfig = _vehicle.aero_config
 	var basis: Basis = _vehicle.global_transform.basis.orthonormalized()
@@ -84,7 +74,6 @@ func apply() -> void:
 	var over: float = air.dot(up)
 
 	airspeed_mps = speed
-	dynamic_pressure_pa = half_density * speed * speed
 	flow_angle_deg = rad_to_deg(atan2(absf(across), absf(along)))
 
 	var slant: float = 0.0

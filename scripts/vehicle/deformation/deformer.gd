@@ -105,9 +105,6 @@ const SETTLE_S: float = 0.5
 
 const UPLOAD_BUDGET_USEC: int = 3000
 
-const MAX_APPLIED: int = 16
-const MAX_HULL_JOBS: int = 64
-
 const START_AFTER_TICKS: int = 30
 
 const SHARED_FIELDS: Array[StringName] = [
@@ -237,7 +234,6 @@ class WheelSpot extends RefCounted:
 	var moved: Vector3 = Vector3.ZERO
 	var radius: float
 	var width: float
-	var fixed: bool = false
 
 
 class WheelBlock extends RefCounted:
@@ -310,7 +306,6 @@ class Job extends RefCounted:
 
 
 var pieces: Array[Piece] = []
-var prepared: int = 0
 
 var on_hold: bool = false
 
@@ -460,7 +455,6 @@ func copy_pieces(from: CarDeformer) -> void:
 
 		piece.stage = done.stage
 		piece.ready = true
-		prepared += 1
 
 	_queue.clear()
 	_next_prepare = pieces.size()
@@ -638,12 +632,9 @@ func _start_job(points: PackedVector3Array, push: Vector3, delta_v: float) -> vo
 	var job := Job.new()
 	job.push = push
 
-	job.side = push.cross(Vector3.UP)
-	if job.side.length_squared() < 0.01:
-		job.side = Vector3.RIGHT
-
-	job.side = job.side.normalized()
-	job.up = push.cross(job.side).normalized()
+	var axes: Basis = push_axes(push)
+	job.side = axes.x
+	job.up = axes.y
 
 	var side_low: float = INF
 	var side_high: float = -INF
@@ -712,16 +703,6 @@ func add_wheel(wheel: Wheel) -> void:
 	_wheels.append(spot)
 
 
-func add_tire_block(center: Vector3, radius: float, width: float) -> void:
-	var spot := WheelSpot.new()
-	spot.built = center
-	spot.radius = radius
-	spot.width = width
-	spot.fixed = true
-
-	_wheels.append(spot)
-
-
 func wheel_moved(wheel: Wheel) -> Vector3:
 	for spot in _wheels:
 		if spot.wheel == wheel:
@@ -740,18 +721,17 @@ func _block_wheels(job: Job) -> void:
 	for spot in _wheels:
 		var center: Vector3 = spot.built + spot.moved
 
-		if not spot.fixed:
-			if not is_instance_valid(spot.wheel) or spot.wheel.detached:
-				continue
+		if not is_instance_valid(spot.wheel) or spot.wheel.detached:
+			continue
 
-			center.y = _car.to_local(spot.wheel.hub_world_position()).y
+		center.y = _car.to_local(spot.wheel.hub_world_position()).y
 
 		var depth: float = center.dot(job.push) - job.plane
 		if depth - spot.radius >= job.zone:
 			continue
 
 		var move: float = 0.0
-		if depth < job.zone and not spot.fixed:
+		if depth < job.zone:
 			move = job.crush * minf(1.0 - depth / job.zone, 1.0) * _edge_weight(job, center)
 
 		for axis in [0, 2]:
@@ -923,17 +903,24 @@ func _edge_weight(job: Job, point: Vector3) -> float:
 	return 1.0 - smoothstep(0.0, job.edge, sqrt(across * across + over * over))
 
 
-func _probe(points: PackedVector3Array, push: Vector3) -> PackedVector3Array:
-	var space: PhysicsDirectSpaceState3D = _car.get_world_3d().direct_space_state
-	if space == null:
-		return points
-
+static func push_axes(push: Vector3) -> Basis:
 	var side: Vector3 = push.cross(Vector3.UP)
 	if side.length_squared() < 0.01:
 		side = Vector3.RIGHT
 
 	side = side.normalized()
-	var up: Vector3 = push.cross(side).normalized()
+
+	return Basis(side, push.cross(side).normalized(), push)
+
+
+func _probe(points: PackedVector3Array, push: Vector3) -> PackedVector3Array:
+	var space: PhysicsDirectSpaceState3D = _car.get_world_3d().direct_space_state
+	if space == null:
+		return points
+
+	var axes: Basis = push_axes(push)
+	var side: Vector3 = axes.x
+	var up: Vector3 = axes.y
 
 	var plane: float = INF
 	var middle: Vector3 = Vector3.ZERO
@@ -1723,19 +1710,6 @@ func _prepare_in_thread(piece: Piece) -> void:
 		_prepare_stage(piece)
 
 
-func _ensure_ready(piece: Piece) -> void:
-	if piece.ready or piece.skip:
-		return
-
-	if piece.task >= 0:
-		WorkerThreadPool.wait_for_task_completion(piece.task)
-
-		piece.task = -1
-		piece.busy = false
-	elif not piece.busy:
-		_prepare(piece)
-
-
 func _run_jobs() -> void:
 	if not _threaded:
 		if not on_hold:
@@ -1992,7 +1966,6 @@ func _finish(piece: Piece) -> void:
 			from = t
 
 	piece.ready = true
-	prepared += 1
 
 
 func _rest_faces(piece: Piece) -> PackedVector3Array:

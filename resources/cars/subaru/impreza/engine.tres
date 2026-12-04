@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="EngineConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/vehicle/configs/engine.gd" id="1_a3ff8"]
+
+[resource]
+script = ExtResource("1_a3ff8")
+displacement = 145.2
+boost = 363.0
+cam_peak_rpm = 3200.0
+bandwidth = 5458.0
+max_rpm = 7700.0
+idle_rpm = 800.0
+rev_limiter_rpm = 7500.0
+flywheel_inertia = 0.16
+engine_braking_factor = 51.0

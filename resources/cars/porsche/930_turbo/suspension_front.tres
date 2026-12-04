@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="SuspensionConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/vehicle/configs/suspension.gd" id="1_h30k7"]
+
+[resource]
+script = ExtResource("1_h30k7")
+wheel_radius = 0.31440252
+wheel_width = 0.23550701
+rim_radius = 0.22853652
+wheel_inertia = 1.2000000000000002
+unsprung_mass = 29.0
+tire_stiffness = 135000.0
+spring_stiffness = 18500.0
+suspension_rest_length = 0.24
+motion_ratio = 0.95
+bump_stop_stiffness = 55000.0
+alignment_compression = 0.128
+static_camber_deg = -0.5
+static_toe_deg = 0.05
+caster_deg = 6.0
+damper_bump = 980.0
+damper_rebound = 1760.0

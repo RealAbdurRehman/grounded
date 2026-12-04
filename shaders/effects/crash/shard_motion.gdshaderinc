@@ -10,6 +10,10 @@ uniform vec4 box_x[CAR_BOXES];
 uniform vec4 box_y[CAR_BOXES];
 uniform vec4 box_z[CAR_BOXES];
 
+#include "res://shaders/common/noise.gdshaderinc"
+#include "res://shaders/common/rotation.gdshaderinc"
+#include "res://shaders/common/boxes.gdshaderinc"
+
 const float GRAVITY = 9.81;
 
 const float BOUNCE_KEEP = 0.62;
@@ -32,23 +36,6 @@ struct Flight {
 	float size;
 	float settled;
 };
-
-vec3 hash3(float n) {
-	return fract(sin(vec3(n, n + 17.17, n + 41.41)) * vec3(437.5453, 225.1459, 196.4237));
-}
-
-mat3 turn(vec3 axis, float angle) {
-	float s = sin(angle);
-	float c = cos(angle);
-
-	vec3 t = axis * (1.0 - c);
-
-	return mat3(
-		vec3(t.x * axis.x + c, t.x * axis.y + s * axis.z, t.x * axis.z - s * axis.y),
-		vec3(t.y * axis.x - s * axis.z, t.y * axis.y + c, t.y * axis.z + s * axis.x),
-		vec3(t.z * axis.x + s * axis.y, t.z * axis.y - s * axis.x, t.z * axis.z + c)
-	);
-}
 
 vec3 flown(vec3 velocity, float drag, float time) {
 	vec3 settled = vec3(0.0, -GRAVITY / drag, 0.0);
@@ -78,12 +65,7 @@ float landing_s(float height, vec3 velocity, float drag) {
 
 bool inside_car(vec3 at) {
 	for (int i = 0; i < CAR_BOXES; i++) {
-		vec3 from = at - box_center[i].xyz;
-		vec3 local = vec3(
-			dot(from, box_x[i].xyz),
-			dot(from, box_y[i].xyz),
-			dot(from, box_z[i].xyz)
-		);
+		vec3 local = in_box(at, i);
 
 		if (all(lessThan(abs(local), vec3(box_x[i].w, box_y[i].w, box_z[i].w) - 0.06))) return true;
 	}

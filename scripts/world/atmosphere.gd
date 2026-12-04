@@ -21,8 +21,6 @@ var time_s: float = 0.0
 
 var gusts: Array[Dictionary] = []
 
-var gusts_started: int = 0
-
 var _rng := RandomNumberGenerator.new()
 var _built_seed: int = -1
 
@@ -71,10 +69,6 @@ func watch(node: Node3D) -> void:
 
 	if not _watched.has(node):
 		_watched.append(node)
-
-
-func unwatch(node: Node3D) -> void:
-	_watched.erase(node)
 
 
 func current_heading_deg() -> float:
@@ -158,13 +152,8 @@ func trigger_gust(peak_mps: float = -1.0, heading_deg: float = NAN) -> void:
 	}
 
 	gusts.append(gust)
-	gusts_started += 1
 	while gusts.size() > GUST_SLOTS:
 		gusts.pop_front()
-
-
-func clear_gusts() -> void:
-	gusts.clear()
 
 
 func wave_data() -> Dictionary:

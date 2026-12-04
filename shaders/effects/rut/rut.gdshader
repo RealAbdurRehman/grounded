@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode cull_disabled, skip_vertex_transform;
 
 #include "res://shaders/common/display.gdshaderinc"
+#include "res://shaders/common/layers.gdshaderinc"
 
 uniform sampler2D albedo_tex : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D normal_tex : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -50,10 +51,6 @@ uniform float water_depth_m = 0.0;
 uniform float tear = 0.0;
 uniform float slide_only = 0.0;
 
-const mat2 TURN = mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8));
-const float SECOND_SCALE = 0.83;
-const vec2 SECOND_SHIFT = vec2(0.31, 0.77);
-
 const float TILE_M = 1.6;
 const float SAMPLES = 49.0;
 const float SPACING = 1.0 / (SAMPLES - 1.0);
@@ -85,23 +82,6 @@ varying vec3 ground_normal;
 varying flat float slot;
 varying flat float surface_y;
 varying flat ivec2 cell;
-
-float hash(vec2 p) {
-	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
-}
-
-float value_noise(vec2 p) {
-	vec2 i = floor(p);
-	vec2 f = fract(p);
-	f = f * f * (3.0 - 2.0 * f);
-
-	float a = hash(i);
-	float b = hash(i + vec2(1.0, 0.0));
-	float c = hash(i + vec2(0.0, 1.0));
-	float d = hash(i + vec2(1.0, 1.0));
-
-	return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
-}
 
 vec3 field(vec2 uv) {
 	return vec3((clamp(uv, 0.0, 1.0) * (SAMPLES - 1.0) + 0.5) / SAMPLES, slot);
@@ -208,27 +188,18 @@ void fragment() {
 	float churn = here.a;
 
 	vec2 uv_a = world.xz / tile_m;
-	vec2 uv_b = TURN * uv_a * SECOND_SCALE + SECOND_SHIFT;
+	vec2 uv_b = second_layer(uv_a);
 
-	float mix_amount = smoothstep(0.3, 0.7, value_noise(world.xz / 13.0)) * variation;
+	float mix_amount = layer_mix(world.xz) * variation;
 
-	vec3 color_a = texture(albedo_tex, uv_a).rgb;
-	vec3 color_b = texture(albedo_tex, uv_b).rgb;
-	vec3 average = textureLod(albedo_tex, uv_a, 10.0).rgb;
-
-	float keep = 1.0 / sqrt((1.0 - mix_amount) * (1.0 - mix_amount) + mix_amount * mix_amount);
-	vec3 color = average + (mix(color_a, color_b, mix_amount) - average) * keep;
-
-	float slow_change = value_noise(world.xz / 37.0) - 0.5;
-	color *= 1.0 + slow_change * 0.3 * variation;
+	vec3 color = layered_color(albedo_tex, uv_a, uv_b, mix_amount);
+	color *= 1.0 + slow_shade(world.xz) * 0.3 * variation;
 	color = clamp(color, 0.0, 1.0) * AS_SET(tint.rgb);
 
 	float rough = 1.0;
 	float occlusion = 1.0;
 	if (use_orm) {
-		vec3 orm_a = texture(orm_tex, uv_a).rgb;
-		vec3 orm_b = texture(orm_tex, uv_b).rgb;
-		vec3 orm = mix(orm_a, orm_b, mix_amount);
+		vec3 orm = layered(orm_tex, uv_a, uv_b, mix_amount);
 
 		occlusion = orm.r;
 		rough = orm.g;
@@ -240,14 +211,7 @@ void fragment() {
 
 	vec3 normal = up;
 	if (use_normal) {
-		vec2 n_a = texture(normal_tex, uv_a).xy * 2.0 - 1.0;
-		vec2 n_b = texture(normal_tex, uv_b).xy * 2.0 - 1.0;
-
-		n_b = vec2(dot(n_b, TURN[0]), dot(n_b, TURN[1]));
-		vec2 slope = mix(n_a, n_b, mix_amount);
-		vec3 n = vec3(slope, sqrt(max(1.0 - dot(slope, slope), 0.0)));
-
-		normal = normalize(vec3(n.x * normal_strength, n.z, -n.y * normal_strength));
+		normal = slope_normal(layered_slope(normal_tex, uv_a, uv_b, mix_amount), normal_strength);
 	}
 
 	vec3 lump = texture(noise_tex, world.xz / LUMP_TILE_M).rgb;

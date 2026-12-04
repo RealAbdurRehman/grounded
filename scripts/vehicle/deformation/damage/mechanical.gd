@@ -246,12 +246,9 @@ func on_crash(points: PackedVector3Array, push: Vector3, delta_v: float) -> void
 
 	delta_v = minf(delta_v, _slowed_by().length() * SLOWED_RATIO + SLOWED_SLACK_MPS)
 
-	var side: Vector3 = push.cross(Vector3.UP)
-	if side.length_squared() < 0.01:
-		side = Vector3.RIGHT
-
-	side = side.normalized()
-	var up: Vector3 = push.cross(side).normalized()
+	var axes: Basis = CarDeformer.push_axes(push)
+	var side: Vector3 = axes.x
+	var up: Vector3 = axes.y
 
 	var plane: float = INF
 	var low := Vector2(INF, INF)

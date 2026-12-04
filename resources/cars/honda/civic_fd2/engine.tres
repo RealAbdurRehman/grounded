@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="EngineConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/vehicle/configs/engine.gd" id="1_wj8xc"]
+
+[resource]
+script = ExtResource("1_wj8xc")
+displacement = 118.3
+boost = 215.0
+cam_peak_rpm = 6100.0
+bandwidth = 3984.0
+max_rpm = 8600.0
+idle_rpm = 850.0
+rev_limiter_rpm = 8400.0
+flywheel_inertia = 0.13
+engine_braking_factor = 30.0

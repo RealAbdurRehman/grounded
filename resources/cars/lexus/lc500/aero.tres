@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="AeroConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/vehicle/configs/aero.gd" id="1_tvpeb"]
+
+[resource]
+script = ExtResource("1_tvpeb")
+frontal_area = 2.1
+drag_coefficient = 0.33
+side_force_coefficient = 2.0
+side_force_height_m = 0.23364
+downforce_coefficient = -0.1
+ground_effect_per_m = 0.0

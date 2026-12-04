@@ -384,10 +384,7 @@ func tear_off(state: WheelState) -> void:
 	if carrier == null or world == null:
 		return
 
-	var com: Vector3 = _car.to_global(_car.center_of_mass)
-	var hub: Vector3 = wheel.hub_world_position()
-
-	var velocity: Vector3 = _car.linear_velocity + _car.angular_velocity.cross(hub - com)
+	var velocity: Vector3 = RoadCar.velocity_at(_car, wheel.hub_world_position())
 	velocity += _slowed_by() * KEEP_SPEED_SHARE
 
 	var outward: Vector3 = _car.global_basis.orthonormalized() * Vector3(state.side, 0.0, 0.0)

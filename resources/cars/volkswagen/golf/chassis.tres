@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="ChassisConfig" format=3]
+
+[ext_resource type="Resource" path="res://resources/cars/volkswagen/golf/brakes_front.tres" id="1_urrix"]
+[ext_resource type="Resource" path="res://resources/cars/volkswagen/golf/brakes_rear.tres" id="2_efo0y"]
+[ext_resource type="Script" path="res://scripts/vehicle/configs/chassis.gd" id="3_mvme1"]
+
+[resource]
+script = ExtResource("3_mvme1")
+vehicle_mass = 1350.0
+max_steer_angle_deg = 34.0
+ackermann_factor = 0.75
+steering_ratio = 13.6
+steering_inertia = 1.9639610121239315
+steering_damping = 584.9183730781989
+steering_friction_nm = 5.84918373078199
+driver_strength_nm = 779.8911641042653
+low_speed_return_nm_per_rad = 1180.0
+front_arb_stiffness = 14000.0
+rear_arb_stiffness = 5500.0
+front_brakes = ExtResource("1_urrix")
+rear_brakes = ExtResource("2_efo0y")

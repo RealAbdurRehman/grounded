@@ -85,7 +85,6 @@ var threat: RigidBody3D = null
 var mood: Mood = Mood.NORMAL
 
 var wanted_accel: float = 0.0
-var allowed_mps: float = 10.0
 
 var held_s: float = 0.0
 var blocked_s: float = 0.0
@@ -247,8 +246,6 @@ func think(delta: float, gap_m: float, lead_mps: float, stop_m: float) -> void:
 		allowed = maxf(allowed, minf(pass_mps, bends))
 	elif passing_to != 0.0:
 		allowed = minf(allowed, maxf(pass_mps, PASS_SPEED_MPS))
-
-	allowed_mps = allowed
 
 	var share: float = speed / maxf(allowed, 0.5)
 	var free: float = maxf(

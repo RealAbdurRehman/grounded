@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ChassisConfig" format=3]
+
+[ext_resource type="Resource" path="res://resources/cars/subaru/impreza_wagon/brakes_front.tres" id="1_340hi"]
+[ext_resource type="Resource" path="res://resources/cars/subaru/impreza_wagon/brakes_rear.tres" id="2_ve7aa"]
+[ext_resource type="Script" path="res://scripts/vehicle/configs/chassis.gd" id="3_atdvb"]
+
+[resource]
+script = ExtResource("3_atdvb")
+vehicle_mass = 1430.0
+max_steer_angle_deg = 34.0
+ackermann_factor = 0.75
+steering_inertia = 2.0213149892370277
+steering_damping = 608.9713367873109
+steering_friction_nm = 6.089713367873109
+driver_strength_nm = 811.9617823830812
+front_arb_stiffness = 13500.0
+rear_arb_stiffness = 5500.0
+front_brakes = ExtResource("1_340hi")
+rear_brakes = ExtResource("2_ve7aa")

@@ -342,8 +342,7 @@ func find_obstacles(chassis: RigidBody3D, delta: float) -> void:
 	var up: Vector3 = global_transform.basis.orthonormalized().y
 	var center: Vector3 = _tire_center()
 
-	var com: Vector3 = chassis.to_global(chassis.center_of_mass)
-	var velocity: Vector3 = chassis.linear_velocity + chassis.angular_velocity.cross(center - com)
+	var velocity: Vector3 = RoadCar.velocity_at(chassis, center)
 	var motion: Vector3 = (velocity - up * velocity.dot(up)) * delta * 1.5
 
 	var exclude: Array[RID] = [chassis.get_rid()]
@@ -404,11 +403,7 @@ func reattach() -> void:
 
 func _tick_path(chassis: RigidBody3D, delta: float) -> Vector3:
 	var up: Vector3 = global_transform.basis.orthonormalized().y
-	var center: Vector3 = chassis.to_global(chassis.center_of_mass)
-
-	var velocity: Vector3 = (chassis.linear_velocity + chassis.angular_velocity.cross(
-			global_position - center
-		))
+	var velocity: Vector3 = RoadCar.velocity_at(chassis, global_position)
 
 	return (velocity - up * velocity.dot(up)) * delta
 
@@ -497,9 +492,7 @@ func update_wheel(
 	camber_rad = _side * lean
 	toe_rad = _design_toe_rad()
 
-	var com_world: Vector3 = chassis.to_global(chassis.center_of_mass)
-	var r: Vector3 = contact_point - com_world
-	var contact_velocity: Vector3 = chassis.linear_velocity + chassis.angular_velocity.cross(r)
+	var contact_velocity: Vector3 = RoadCar.velocity_at(chassis, contact_point)
 
 	var v_lat: float = contact_velocity.dot(wheel_right)
 	var v_long: float = contact_velocity.dot(wheel_forward)
@@ -759,22 +752,12 @@ func _step_hub(chassis: RigidBody3D, delta: float) -> void:
 
 func _mount_down_mps(chassis: RigidBody3D) -> float:
 	var up: Vector3 = global_transform.basis.orthonormalized().y
-	var com: Vector3 = chassis.to_global(chassis.center_of_mass)
-	var mount_velocity: Vector3 = (chassis.linear_velocity + chassis.angular_velocity.cross(
-			global_position - com
-		))
 
-	return -mount_velocity.dot(up)
+	return -RoadCar.velocity_at(chassis, global_position).dot(up)
 
 
 func _rim_room(chassis: RigidBody3D, delta: float) -> float:
-	var up: Vector3 = global_transform.basis.orthonormalized().y
-	var com: Vector3 = chassis.to_global(chassis.center_of_mass)
-	var mount_velocity: Vector3 = (chassis.linear_velocity + chassis.angular_velocity.cross(
-			global_position - com
-		))
-
-	var coming_down: float = maxf(-mount_velocity.dot(up), 0.0)
+	var coming_down: float = maxf(_mount_down_mps(chassis), 0.0)
 
 	var limit: float = suspension_config.max_squash_m()
 	var needed: float = _ground.displacement + coming_down * delta - limit

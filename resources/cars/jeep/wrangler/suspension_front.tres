@@ -1,22 +1,23 @@
-[gd_resource type="Resource" script_class="SuspensionConfig" format=3 uid="uid://txmr735onug6"]
+[gd_resource type="Resource" script_class="SuspensionConfig" format=3]
 
-[ext_resource type="Script" path="res://scripts/vehicle/configs/suspension.gd" id="1_pnsai"]
+[ext_resource type="Script" path="res://scripts/vehicle/configs/suspension.gd" id="1_o8hn8"]
 
 [resource]
-script = ExtResource("1_pnsai")
-wheel_radius = 0.415
-wheel_width = 0.285
-rim_radius = 0.223
-wheel_inertia = 3.5
-unsprung_mass = 90.0
-tire_stiffness = 280000.0
-spring_stiffness = 39600.0
-suspension_rest_length = 0.4
+script = ExtResource("1_o8hn8")
+wheel_radius = 0.41480732
+wheel_width = 0.29692066
+rim_radius = 0.2228334
+wheel_inertia = 2.5
+unsprung_mass = 80.0
+tire_stiffness = 255000.0
+spring_stiffness = 37900.0
+suspension_rest_length = 0.45
+motion_ratio = 0.9
 bump_stop_stiffness = 150000.0
-alignment_compression = 0.149
-static_camber_deg = -0.2
+alignment_compression = 0.17300000000000001
+static_camber_deg = 0.0
 camber_gain_deg_per_m = 0.0
-static_toe_deg = 0.05
+static_toe_deg = 0.1
 caster_deg = 4.4
-damper_bump = 2520.0
-damper_rebound = 4500.0
+damper_bump = 2600.0
+damper_rebound = 4640.0

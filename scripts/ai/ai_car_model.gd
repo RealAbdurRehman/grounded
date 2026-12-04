@@ -4,8 +4,10 @@ extends RefCounted
 const CORNER_CUT_M: float = 0.28
 const FAR_TRIANGLES: int = 6000
 const DAMAGE_TRIANGLES: int = 60000
-const KEEP_WHOLE: int = 700
+const WHEEL_TRIANGLES: int = 6000
+const KEEP_WHOLE: int = 100
 const MOST_TAGS: int = 64
+const KEEP_AREA: float = 0.75
 
 
 class Hub extends RefCounted:
@@ -24,6 +26,7 @@ class Hub extends RefCounted:
 	var brake_nm: float = 1500.0
 	var arb: float = 0.0
 	var partner: int = -1
+	var fit: Vector3 = Vector3.ONE
 
 
 class Proxy extends RefCounted:
@@ -154,6 +157,19 @@ func _read_corners(
 			rear_z = corner.mount.z
 
 		corners.append(corner)
+
+	var ref: Hub = null
+	for corner in corners:
+		if corner.front and corner.mount.x < 0.0:
+			ref = corner
+
+	if ref != null:
+		for corner in corners:
+			corner.fit = Vector3(
+				corner.suspension.wheel_width / ref.suspension.wheel_width,
+				corner.radius / ref.radius,
+				corner.radius / ref.radius,
+			)
 
 	wheelbase_m = rear_z - front_z
 
@@ -295,9 +311,12 @@ func _read_meshes(car: Node3D, body: CarBody, definition: CarDefinition) -> void
 		if is_tire == _shown(part, car):
 			continue
 
+		if is_tire:
+			placed.origin += to_car * hub.global_position - middle
+
 		_gather(turning, part, from_hub * placed)
 
-	wheel_mesh = _join(turning)
+	wheel_mesh = _simplify(_join(turning), WHEEL_TRIANGLES)
 
 	var holding: Dictionary = { }
 	for node in hub.get_parent().find_children("*", "MeshInstance3D", true, false):
@@ -433,16 +452,32 @@ static func _thinned(arrays: Array, share: float) -> PackedInt32Array:
 	var best: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
 	var least: float = maxf(best.size() / 3.0 * share, KEEP_WHOLE)
 
+	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var whole: float = _area_of(vertices, best)
+
 	var importer := ImporterMesh.new()
 	importer.add_surface(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	importer.generate_lods(60.0, 25.0, [])
 
 	for level in range(importer.get_surface_lod_count(0)):
 		var order: PackedInt32Array = importer.get_surface_lod_indices(0, level)
-		if order.size() >= least * 3.0 and order.size() < best.size():
+		if (
+			order.size() >= least * 3.0 and order.size() < best.size()
+			and _area_of(vertices, order) >= whole * KEEP_AREA
+		):
 			best = order
 
 	return best
+
+
+static func _area_of(vertices: PackedVector3Array, order: PackedInt32Array) -> float:
+	var total: float = 0.0
+
+	for i in range(0, order.size(), 3):
+		var from: Vector3 = vertices[order[i]]
+		total += (vertices[order[i + 1]] - from).cross(vertices[order[i + 2]] - from).length()
+
+	return total * 0.5
 
 
 static func _join(parts: Dictionary) -> ArrayMesh:

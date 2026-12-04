@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="DrivetrainConfig" format=3]
+
+[ext_resource type="Resource" path="res://resources/cars/porsche/930_turbo/differential_center.tres" id="1_oxbwq"]
+[ext_resource type="Resource" path="res://resources/cars/porsche/930_turbo/differential_front.tres" id="2_5haon"]
+[ext_resource type="Resource" path="res://resources/cars/porsche/930_turbo/differential_rear.tres" id="3_bnjqg"]
+[ext_resource type="Script" path="res://scripts/vehicle/configs/drivetrain.gd" id="4_8aojs"]
+
+[resource]
+script = ExtResource("4_8aojs")
+drivetrain_efficiency = 0.9
+gear_ratios = Array[float]([-2.437, 0.0, 2.25, 1.304, 0.893, 0.656])
+final_drive_ratio = 4.222
+auto_upshift_rpm = 5390.0
+auto_downshift_rpm = 1710.0
+auto_light_upshift_rpm = 2856.0
+auto_kickdown_rpm = 3400.0
+front_differential = ExtResource("2_5haon")
+rear_differential = ExtResource("3_bnjqg")
+center_differential = ExtResource("1_oxbwq")

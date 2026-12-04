@@ -352,10 +352,6 @@ func compute_fy(slip_angle_rad: float, fz: float) -> float:
 	return _pacejka(slip_angle_rad, lat_B, lat_C, D_scaled, lat_E)
 
 
-func compute_combined(slip_ratio: float, slip_angle_rad: float, fz: float) -> Vector2:
-	return compute_forces(slip_ratio, slip_angle_rad, 0.0, 99.0, fz, 1.0)
-
-
 func compute_forces(
 	slip_ratio: float,
 	slip_angle_rad: float,

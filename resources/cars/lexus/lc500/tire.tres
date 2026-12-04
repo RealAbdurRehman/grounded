@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="Tire" format=3]
+
+[ext_resource type="Script" path="res://scripts/vehicle/wheel/tire/tire.gd" id="1_b0l8f"]
+
+[resource]
+script = ExtResource("1_b0l8f")
+long_C = 1.5
+long_D = 1.5
+long_E = -0.9
+lat_B = 12.5
+lat_D = 1.3
+lat_E = -0.9
+reference_load_n = 4750.0
+pneumatic_trail_m = 0.033687930914663496
+core_heat_capacity_j_k = 21226.86446432777
+tread_heat_capacity_j_k = 4548.613813784522
+core_to_air_w_k = 22.743069068922612
+tread_to_air_w_k = 31.840296696491656
+cold_pressure_kpa = 240.0
+design_pressure_kpa = 240.0

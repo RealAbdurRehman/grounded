@@ -4,8 +4,6 @@ extends Resource
 @export_group("Identity")
 @export var car_name: String = "Car"
 
-@export_multiline var credits: String = ""
-
 @export_group("Model")
 @export var model: PackedScene
 @export var show_interior: bool = true

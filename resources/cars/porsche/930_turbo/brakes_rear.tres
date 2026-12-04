@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="BrakeConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/vehicle/configs/brakes.gd" id="1_f5krd"]
+
+[resource]
+script = ExtResource("1_f5krd")
+max_torque_nm = 630.0
+handbrake_torque_nm = 950.0

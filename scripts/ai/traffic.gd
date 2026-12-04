@@ -37,7 +37,12 @@ const ROUND_AFTER_SHARE: float = 0.3
 @export_range(0, 64) var car_count: int = 12
 
 @export var car_scenes: Array[PackedScene] = [
-	preload("res://scenes/vehicles/subaru/impreza.tscn"),
+	preload("res://scenes/vehicles/honda/civic_fd2.tscn"),
+	preload("res://scenes/vehicles/jeep/wrangler.tscn"),
+	preload("res://scenes/vehicles/mitsubishi/lancer_evo6.tscn"),
+	preload("res://scenes/vehicles/nissan/march.tscn"),
+	preload("res://scenes/vehicles/subaru/impreza_wagon.tscn"),
+	preload("res://scenes/vehicles/volkswagen/golf.tscn"),
 ]
 
 @export_range(30.0, 500.0, 5.0) var full_physics_m: float = 90.0
@@ -56,7 +61,9 @@ const ROUND_AFTER_SHARE: float = 0.3
 
 @export_group("Paint")
 @export var paint_materials: Array[String] = [
-	"material",
+	"Bodycolor",
+	"Carpaint",
+	"car_paint",
 	"vehicle_generic_smallspecmap_PRIMARY.004",
 ]
 

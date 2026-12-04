@@ -36,7 +36,3 @@ extends Resource
 
 ## 0 means different every time.
 @export var random_seed: int = 0
-
-
-func road_temperature_c() -> float:
-	return air_temperature_c + road_above_air_c

@@ -16,12 +16,6 @@ var stiffness_factor: float = 1.0
 var grip_factor: float = 1.0
 var rolling_factor: float = 1.0
 
-## How fast the tire is wearing out right now.
-var wear_rate_mm_s: float = 0.0
-
-## Total sliding energy the tire has absorbed.
-var energy_j: float = 0.0
-
 var _is_started: bool = false
 
 
@@ -29,18 +23,12 @@ func start(tire: Tire) -> void:
 	_is_started = true
 
 	tread_mm = maxf(tire.new_tread_mm, 0.1)
-	energy_j = 0.0
 
 	update_factors(tire)
 
 
-func is_started() -> bool:
-	return _is_started
-
-
 func step(tire: Tire, area_scale: float, sliding_w: float, delta: float) -> void:
 	if not tire.wear_enabled:
-		wear_rate_mm_s = 0.0
 		reset_factors()
 
 		return
@@ -58,9 +46,6 @@ func step(tire: Tire, area_scale: float, sliding_w: float, delta: float) -> void
 
 	lost_mm = minf(lost_mm, tread_mm)
 	tread_mm -= lost_mm
-
-	wear_rate_mm_s = lost_mm / delta
-	energy_j += power_w * delta
 
 	update_factors(tire)
 

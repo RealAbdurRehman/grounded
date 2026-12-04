@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ChassisConfig" format=3]
+
+[ext_resource type="Resource" path="res://resources/cars/porsche/930_turbo/brakes_front.tres" id="1_ehd6t"]
+[ext_resource type="Resource" path="res://resources/cars/porsche/930_turbo/brakes_rear.tres" id="2_kj5mx"]
+[ext_resource type="Script" path="res://scripts/vehicle/configs/chassis.gd" id="3_cro2o"]
+
+[resource]
+script = ExtResource("3_cro2o")
+vehicle_mass = 1140.0
+ackermann_factor = 0.65
+steering_inertia = 1.804755622554715
+steering_damping = 519.6309630911793
+steering_friction_nm = 5.196309630911792
+driver_strength_nm = 692.8412841215724
+low_speed_return_nm_per_rad = 1120.0
+front_brakes = ExtResource("1_ehd6t")
+rear_brakes = ExtResource("2_kj5mx")

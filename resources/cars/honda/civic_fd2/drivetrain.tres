@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="DrivetrainConfig" format=3]
+
+[ext_resource type="Resource" path="res://resources/cars/honda/civic_fd2/differential_center.tres" id="1_l4iui"]
+[ext_resource type="Resource" path="res://resources/cars/honda/civic_fd2/differential_front.tres" id="2_rh7n6"]
+[ext_resource type="Resource" path="res://resources/cars/honda/civic_fd2/differential_rear.tres" id="3_ldvdy"]
+[ext_resource type="Script" path="res://scripts/vehicle/configs/drivetrain.gd" id="4_hsdod"]
+
+[resource]
+script = ExtResource("4_hsdod")
+drivetrain_efficiency = 0.9
+gear_ratios = Array[float]([-3.0, 0.0, 3.267, 2.13, 1.517, 1.147, 0.921, 0.738])
+final_drive_ratio = 4.764
+auto_upshift_rpm = 7840.0
+auto_downshift_rpm = 1615.0
+auto_light_upshift_rpm = 3528.0
+auto_kickdown_rpm = 4200.0
+front_differential = ExtResource("2_rh7n6")
+rear_differential = ExtResource("3_ldvdy")
+center_differential = ExtResource("1_l4iui")

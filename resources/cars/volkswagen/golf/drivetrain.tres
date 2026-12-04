@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="DrivetrainConfig" format=3]
+
+[ext_resource type="Resource" path="res://resources/cars/volkswagen/golf/differential_center.tres" id="1_haxqw"]
+[ext_resource type="Resource" path="res://resources/cars/volkswagen/golf/differential_front.tres" id="2_vfh64"]
+[ext_resource type="Resource" path="res://resources/cars/volkswagen/golf/differential_rear.tres" id="3_vnu3l"]
+[ext_resource type="Script" path="res://scripts/vehicle/configs/drivetrain.gd" id="4_kxq5i"]
+
+[resource]
+script = ExtResource("4_kxq5i")
+drivetrain_efficiency = 0.9
+gear_ratios = Array[float]([-3.99, 0.0, 3.462, 2.045, 1.29, 0.902, 0.914, 0.756])
+final_drive_ratio = 3.65
+shift_delay_seconds = 0.06
+auto_upshift_rpm = 5390.0
+auto_downshift_rpm = 1425.0
+auto_light_upshift_rpm = 2730.0
+auto_kickdown_rpm = 3250.0
+front_differential = ExtResource("2_vfh64")
+rear_differential = ExtResource("3_vnu3l")
+center_differential = ExtResource("1_haxqw")

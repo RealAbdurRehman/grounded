@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="EngineConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/vehicle/configs/engine.gd" id="1_ourdh"]
+
+[resource]
+script = ExtResource("1_ourdh")
+displacement = 116.8
+boost = 292.0
+bandwidth = 4502.0
+max_rpm = 7200.0
+rev_limiter_rpm = 7000.0
+flywheel_inertia = 0.18
+engine_braking_factor = 41.0

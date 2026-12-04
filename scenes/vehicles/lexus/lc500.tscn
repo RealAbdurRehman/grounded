@@ -1,0 +1,56 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/vehicles/vehicle.tscn" id="1_base"]
+[ext_resource type="Resource" path="res://resources/cars/lexus/lc500/chassis.tres" id="2_chassis"]
+[ext_resource type="Resource" path="res://resources/cars/lexus/lc500/aero.tres" id="3_aero"]
+[ext_resource type="Resource" path="res://resources/cars/lexus_lc500.tres" id="4_def"]
+[ext_resource type="Resource" path="res://resources/cars/lexus/lc500/engine.tres" id="5_engine"]
+[ext_resource type="Resource" path="res://resources/cars/lexus/lc500/drivetrain.tres" id="6_train"]
+[ext_resource type="Resource" path="res://resources/cars/lexus/lc500/suspension_front.tres" id="7_front"]
+[ext_resource type="Resource" path="res://resources/cars/lexus/lc500/suspension_rear.tres" id="8_rear"]
+[ext_resource type="Resource" path="res://resources/cars/lexus/lc500/tire.tres" id="9_tire"]
+[ext_resource type="Resource" path="res://resources/cars/lexus/lc500/tire_rear.tres" id="10_tire_rear"]
+
+[node name="Vehicle" unique_id=429220544 instance=ExtResource("1_base")]
+inertia = Vector3(3252, 3651, 834)
+config = ExtResource("2_chassis")
+aero_config = ExtResource("3_aero")
+
+[node name="Body" parent="." index="0" unique_id=453940726]
+definition = ExtResource("4_def")
+
+[node name="Engine" parent="." index="1" unique_id=1472005107]
+config = ExtResource("5_engine")
+
+[node name="Drivetrain" parent="." index="2" unique_id=1236505186]
+config = ExtResource("6_train")
+transmission_type = 1
+
+[node name="WheelFL" parent="Wheels" parent_id_path=PackedInt32Array(2027221242) index="0" unique_id=796668443]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.79985, 0.25, -1.41584)
+suspension_config = ExtResource("7_front")
+tire_model = ExtResource("9_tire")
+is_driven = false
+rolling_resistance_coef = 0.012
+
+[node name="WheelFR" parent="Wheels" parent_id_path=PackedInt32Array(2027221242) index="1" unique_id=922442114]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.79985, 0.25, -1.41584)
+suspension_config = ExtResource("7_front")
+tire_model = ExtResource("9_tire")
+is_driven = false
+rolling_resistance_coef = 0.012
+
+[node name="WheelRL" parent="Wheels" parent_id_path=PackedInt32Array(2027221242) index="2" unique_id=398066511]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.83462, 0.24999, 1.41584)
+suspension_config = ExtResource("8_rear")
+tire_model = ExtResource("10_tire_rear")
+rolling_resistance_coef = 0.012
+
+[node name="WheelRR" parent="Wheels" parent_id_path=PackedInt32Array(2027221242) index="3" unique_id=669380842]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.83462, 0.24999, 1.41584)
+suspension_config = ExtResource("8_rear")
+tire_model = ExtResource("10_tire_rear")
+rolling_resistance_coef = 0.012
+
+[node name="CenterOfMass" parent="Markers" parent_id_path=PackedInt32Array(111010334) index="0" unique_id=779543473]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.27946, -0.05663)

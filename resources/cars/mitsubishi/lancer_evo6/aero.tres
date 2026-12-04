@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="AeroConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/vehicle/configs/aero.gd" id="1_m4m6v"]
+
+[resource]
+script = ExtResource("1_m4m6v")
+frontal_area = 1.95
+drag_coefficient = 0.35
+side_force_coefficient = 2.0
+side_force_height_m = 0.26064
+downforce_coefficient = -0.1

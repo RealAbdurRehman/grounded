@@ -156,7 +156,8 @@ func _follow(index: int, delta: float) -> void:
 	var wheel: Wheel = _vehicle.wheels[index]
 
 	if not wheel.is_grounded:
-		_falling_mps[index] = maxf(-_velocity_at(wheel.global_position).y, 0.0)
+		var falling: Vector3 = RoadCar.velocity_at(_vehicle, wheel.global_position)
+		_falling_mps[index] = maxf(-falling.y, 0.0)
 
 		return
 
@@ -205,12 +206,6 @@ func _pull(wheel: Wheel) -> float:
 	return smoothstep(PULL_FROM, PULL_FULL, traction) * turning * PULL_STIR
 
 
-func _velocity_at(point: Vector3) -> Vector3:
-	var com: Vector3 = _vehicle.to_global(_vehicle.center_of_mass)
-
-	return _vehicle.linear_velocity + _vehicle.angular_velocity.cross(point - com)
-
-
 func _read_contact(wheel: Wheel, style: SprayStyle) -> bool:
 	var normal: Vector3 = wheel.contact_normal
 	var rolling: Vector3 = wheel.spin_axis(_vehicle).cross(normal)
@@ -223,7 +218,7 @@ func _read_contact(wheel: Wheel, style: SprayStyle) -> bool:
 	_contact.normal = normal
 	_contact.forward = rolling.normalized()
 
-	var moving: Vector3 = _velocity_at(wheel.contact_point)
+	var moving: Vector3 = RoadCar.velocity_at(_vehicle, wheel.contact_point)
 	_contact.moving = moving - normal * moving.dot(normal)
 	_contact.speed_mps = _contact.moving.length()
 

@@ -44,6 +44,7 @@ const REACH_PAST_M: float = 0.2
 const UNDERSIDE_PUSH_Y: float = 0.75
 
 const UNDERSIDE_CRUSH: float = 0.35
+const CRUSH_GAIN: float = 2.0
 const REPEAT_HIT_SHARE: float = 0.5
 
 const STRIKE_WINDOW_S: float = 0.05
@@ -262,7 +263,7 @@ func on_crash(points: PackedVector3Array, push: Vector3, delta_v: float) -> void
 		plane = minf(plane, point.dot(push))
 
 	var width: float = clampf(high.x - low.x, CarDeformer.MIN_WIDTH_M, CarDeformer.MAX_WIDTH_M)
-	var crush: float = _crush_depth_m(delta_v / _vehicle.mechanical_toughness, width)
+	var crush: float = _crush_depth_m(delta_v / _vehicle.mechanical_toughness, width) * CRUSH_GAIN
 
 	if push.y > UNDERSIDE_PUSH_Y:
 		crush *= UNDERSIDE_CRUSH
@@ -534,9 +535,9 @@ func _place_parts() -> void:
 	if body != null and body.definition != null:
 		radiator_m = body.definition.radiator_ahead_m
 
-	_add_box(front + Vector3(0.0, 0.09, -radiator_m), Vector3(0.36, 0.16, 0.03), 0.25)
+	_add_box(front + Vector3(0.0, 0.09, -radiator_m), Vector3(0.36, 0.16, 0.03), 0.35)
 	_add_box(front + Vector3(0.0, 0.4, -0.12), Vector3(0.26, 0.05, 0.2), 0.25)
-	_add_box(front + Vector3(0.0, 0.09, -0.3), Vector3(0.34, 0.12, 0.19), 0.5)
+	_add_box(front + Vector3(0.0, 0.09, -0.3), Vector3(0.34, 0.12, 0.19), 0.8)
 	_add_box(front + Vector3(0.0, -0.09, -0.3), Vector3(0.18, 0.03, 0.18), 0.25)
 	_add_box(front + Vector3(0.22, 0.19, -0.52), Vector3(0.08, 0.08, 0.05), 0.25)
 	_add_box(front + Vector3(0.0, -0.03, 0.16), Vector3(0.52, 0.04, 0.04), 0.3)
@@ -572,7 +573,7 @@ func _crush(part: int, amount: float, push: Vector3) -> void:
 	var worn: float = damage[part]
 	var total: float = maxf(worn, amount) + REPEAT_HIT_SHARE * minf(worn, amount)
 
-	total = _limited(part, minf(total, 1.0))
+	total = minf(total, 1.0)
 	if total > worn:
 		_hurt(part, total - worn, push)
 

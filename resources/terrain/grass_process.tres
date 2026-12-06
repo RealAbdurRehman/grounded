@@ -1,0 +1,57 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://b8srgfspwquqn"]
+
+[ext_resource type="Shader" uid="uid://beog10h0h73ji" path="res://shaders/world/terrain_grass_process.gdshader" id="1_6guep"]
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_6guep"]
+noise_type = 2
+frequency = 0.0145
+cellular_return_type = 4
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_g5gx0"]
+noise = SubResource("FastNoiseLite_6guep")
+seamless = true
+
+[resource]
+shader = ExtResource("1_6guep")
+shader_parameter/main_noise = SubResource("NoiseTexture2D_g5gx0")
+shader_parameter/main_noise_scale = 0.01
+shader_parameter/position_offset = Vector3(0, 0, 0)
+shader_parameter/align_to_normal = true
+shader_parameter/normal_strength = 0.3
+shader_parameter/random_rotation = true
+shader_parameter/random_spacing = 0.5
+shader_parameter/min_scale = Vector3(1, 0.22, 1)
+shader_parameter/max_scale = Vector3(1, 0.46, 1)
+shader_parameter/noise_scale = 0.0041
+shader_parameter/wind_speed = 0.025
+shader_parameter/wind_strength = 1.0
+shader_parameter/wind_dithering = 4.0
+shader_parameter/wind_direction = Vector2(1, 1)
+shader_parameter/clod_scale_boost = 0.12
+shader_parameter/clod_min_threshold = 0.2
+shader_parameter/clod_max_threshold = 0.8
+shader_parameter/patch_min_threshold = 0.025
+shader_parameter/patch_max_threshold = 0.2
+shader_parameter/texture_filter = -1
+shader_parameter/condition_dither_range = 0.15
+shader_parameter/surface_slope_min = 0.75
+shader_parameter/distance_fade_ammount = 0.85
+shader_parameter/ground_level = 0.0
+shader_parameter/region_blend = 1.0
+shader_parameter/max_dist = 0.0
+shader_parameter/camera_position = Vector3(0, 0, 0)
+shader_parameter/instance_rows = 1
+shader_parameter/instance_spacing = 1.0
+shader_parameter/_background_mode = 0
+shader_parameter/_vertex_spacing = 1.0
+shader_parameter/_vertex_density = 1.0
+shader_parameter/_region_size = 1.0
+shader_parameter/_region_texel_size = 1.0
+shader_parameter/_region_map_size = 1
+shader_parameter/_region_map = PackedInt32Array()
+shader_parameter/_region_locations = PackedVector2Array()
+shader_parameter/paint_colors = PackedVector3Array(0.37062526, 0.34025794, 0.17957023, 0.25171596, 0.26614174, 0.079422906, 0.395451, 0.3307652, 0.24317096, 0.5255331, 0.47231728, 0.3694859, 0.30565277, 0.2449494, 0.17046984, 0.57717544, 0.48997784, 0.3588121, 0.30341047, 0.29076278, 0.26517302, 0.46489015, 0.42316237, 0.34946433, 0.8729925, 0.8901938, 0.9484315, 0.46231663, 0.55300254, 0.6529877, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+shader_parameter/paint_density = PackedFloat32Array(0.55, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+shader_parameter/paint_height = PackedFloat32Array(0.62, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+shader_parameter/min_dist = 0.0
+shader_parameter/ruts = false

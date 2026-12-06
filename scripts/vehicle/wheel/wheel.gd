@@ -434,7 +434,7 @@ func update_wheel(
 	)
 
 	if is_grounded:
-		surface = SurfaceType.of_body(_ground.collider_id)
+		surface = SurfaceType.at(_ground.collider_id, _ground.contact_point)
 		_ground.displacement += TerrainNoise.height(
 			surface,
 			_ground.contact_point,

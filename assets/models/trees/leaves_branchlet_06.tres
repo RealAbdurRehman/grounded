@@ -1,0 +1,17 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://cnl7c7no3ykiy"]
+
+[ext_resource type="Shader" uid="uid://b8bfhldu00a12" path="res://shaders/world/tree_leaves.gdshader" id="1_ohxfl"]
+[ext_resource type="Texture2D" uid="uid://of7kmtq3uc6d" path="res://assets/models/trees/textures/branchlet_06.png" id="2_ropm6"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_ohxfl")
+shader_parameter/albedo = Color(0.5, 0.58, 0.44, 1)
+shader_parameter/albedo_texture = ExtResource("2_ropm6")
+shader_parameter/alpha_scissor_threshold = 0.5
+shader_parameter/backlight = Color(0.18, 0.22, 0.12, 1)
+shader_parameter/ao_light_affect = 0.5
+shader_parameter/wind_direction = Vector3(1, 0, 0.3)
+shader_parameter/wind_strength = 0.1
+shader_parameter/wind_speed = 1.0
+shader_parameter/wind_phase_scale = 2.0

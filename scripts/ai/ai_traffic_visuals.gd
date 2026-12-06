@@ -3,8 +3,9 @@ extends Node3D
 
 const PAINT_SHADER: Shader = preload("res://shaders/ai/ai_paint.gdshader")
 
-const DETAIL_M: float = 30.0
+const DETAIL_M: float = 60.0
 const DENTS_SEEN_M: float = 160.0
+const SWITCH_MARGIN_M: float = 5.0
 
 const EVERYWHERE: AABB = AABB(Vector3.ONE * -10000.0, Vector3.ONE * 20000.0)
 
@@ -168,12 +169,13 @@ func show_car(car: AICar, color: Color, eye: Vector3) -> void:
 	var frame: Transform3D = car.global_transform
 	var away: float = eye.distance_squared_to(frame.origin)
 
-	var dented: bool = car.dents != null and away < DENTS_SEEN_M * DENTS_SEEN_M
+	var dented: bool = car.dents != null and _within(away, DENTS_SEEN_M, car.dents.visible)
 	if car.dents != null:
 		car.dents.visible = dented
 
 	if not dented:
-		if away < DETAIL_M * DETAIL_M:
+		car.detailed = _within(away, DETAIL_M, car.detailed)
+		if car.detailed:
 			_near.set_instance_transform(_near_count, frame)
 			_near.set_instance_color(_near_count, color)
 			_near_count += 1
@@ -197,6 +199,12 @@ func show_car(car: AICar, color: Color, eye: Vector3) -> void:
 			_hubs.set_instance_transform(slot, frame * car.wheel_frame(i, false))
 
 	_count += 1
+
+
+func _within(away_sq: float, limit: float, inside: bool) -> bool:
+	var reach: float = limit + (SWITCH_MARGIN_M if inside else -SWITCH_MARGIN_M)
+
+	return away_sq < reach * reach
 
 
 func end() -> void:

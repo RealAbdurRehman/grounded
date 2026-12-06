@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://cu6ur6wakwp6p"]
+
+[ext_resource type="ArrayMesh" uid="uid://bunknj6o2r4cw" path="res://assets/models/plants/fern_02/fern.res" id="1_s1ecg"]
+
+[node name="Fern" type="MeshInstance3D" unique_id=1779207562]
+mesh = ExtResource("1_s1ecg")

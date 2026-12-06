@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/models/trees/spruce_b_near.res" id="1_6p802"]
+[ext_resource type="ArrayMesh" path="res://assets/models/trees/spruce_b_far.res" id="2_ekycj"]
+
+[node name="SpruceB" type="Node3D" unique_id=1732105268]
+
+[node name="SpruceBLOD0" type="MeshInstance3D" parent="." unique_id=1527381625]
+mesh = ExtResource("1_6p802")
+
+[node name="SpruceBLOD1" type="MeshInstance3D" parent="." unique_id=896133531]
+mesh = ExtResource("2_ekycj")

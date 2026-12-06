@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://486h2t0df5r0"]
+
+[ext_resource type="Shader" uid="uid://0wi7kvhae4rt" path="res://shaders/world/faded_prop.gdshader" id="1_7au6m"]
+[ext_resource type="Texture2D" uid="uid://uytsfc3g3ob" path="res://assets/models/plants/fern_02/textures/fern_02_diff_1k.jpg" id="2_elv4i"]
+[ext_resource type="Texture2D" uid="uid://basdxk4rq0608" path="res://assets/models/plants/fern_02/textures/fern_02_nor_gl_1k.jpg" id="3_aoihk"]
+[ext_resource type="Texture2D" uid="uid://cmjbdxavilgs8" path="res://assets/models/plants/fern_02/textures/fern_02_arm_1k.jpg" id="4_pds0h"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_7au6m")
+shader_parameter/albedo_texture = ExtResource("2_elv4i")
+shader_parameter/normal_texture = ExtResource("3_aoihk")
+shader_parameter/roughness_texture = ExtResource("4_pds0h")
+shader_parameter/alpha_scissor_threshold = 0.5
+shader_parameter/fade_m = Vector2(36, 44)

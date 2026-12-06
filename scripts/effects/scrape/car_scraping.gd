@@ -209,7 +209,7 @@ func _read(state: PhysicsDirectBodyState3D, body: RigidBody3D, scale: float) -> 
 		var touch: Touch = touches.get(key)
 		if touch == null:
 			touch = Touch.new()
-			touch.surface = _surface_of(other.get_instance_id(), normal)
+			touch.surface = _surface_of(other.get_instance_id(), normal, at)
 			touches[key] = touch
 
 		var weight: float = impulse + 0.5
@@ -233,8 +233,8 @@ func _read(state: PhysicsDirectBodyState3D, body: RigidBody3D, scale: float) -> 
 	return touches
 
 
-func _surface_of(id: int, normal: Vector3) -> SurfaceType:
-	var surface: SurfaceType = SurfaceType.of_body(id)
+func _surface_of(id: int, normal: Vector3, point: Vector3) -> SurfaceType:
+	var surface: SurfaceType = SurfaceType.at(id, point)
 
 	if absf(normal.y) < WALL_NORMAL_Y and surface == SurfaceType.preset(&"asphalt"):
 		return SurfaceType.preset(&"concrete")

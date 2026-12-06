@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="Grounded"
-run/main_scene="uid://c6v36d3a18vdh"
+run/main_scene="uid://61afbemqmwgh"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
 
@@ -20,6 +20,7 @@ config/icon="res://icon.svg"
 DebugDraw="*uid://dxiv0d80avgqq"
 ImGuiRoot="*uid://dugmpnsxaagba"
 Atmosphere="*uid://ds6f0882p2i5g"
+RenderQuality="*res://scripts/world/render_quality.gd"
 
 [display]
 
@@ -29,7 +30,7 @@ window/stretch/aspect="expand"
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/GDQuest_GDScript_formatter/plugin.cfg", "res://addons/godot_super-wakatime/plugin.cfg", "res://addons/imgui-godot/plugin.cfg", "res://addons/road-generator/plugin.cfg")
+enabled=PackedStringArray("res://addons/GDQuest_GDScript_formatter/plugin.cfg", "res://addons/godot_super-wakatime/plugin.cfg", "res://addons/imgui-godot/plugin.cfg", "res://addons/road-generator/plugin.cfg", "res://addons/terrain_3d/plugin.cfg")
 
 [input]
 

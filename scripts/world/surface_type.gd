@@ -2,9 +2,11 @@ class_name SurfaceType
 extends Resource
 
 const GROUP_PREFIX: String = "surface_"
+const TERRAIN_CLASS: String = "Terrain3D"
 
 static var _presets: Dictionary = { }
 static var _by_body: Dictionary = { }
+static var _painted: Dictionary = { }
 
 @export var label: String = "Asphalt"
 
@@ -80,10 +82,58 @@ static func of_body(id: int) -> SurfaceType:
 
 	if _by_body.size() > 512:
 		_by_body.clear()
+		_painted.clear()
 
 	_by_body[id] = surface
 
+	if body != null and body.is_class(TERRAIN_CLASS):
+		_painted[id] = _paints_of(body)
+
 	return surface
+
+
+static func at(id: int, point: Vector3) -> SurfaceType:
+	var surface: SurfaceType = of_body(id)
+
+	var paints: Array = _painted.get(id, [])
+	if paints.is_empty():
+		return surface
+
+	var terrain: Node = instance_from_id(id) as Node
+	if terrain == null:
+		return surface
+
+	var nearest: Vector3 = point + Vector3(0.5, 0.0, 0.5) * terrain.vertex_spacing
+	var found: Vector3 = terrain.data.get_texture_id(nearest)
+	if is_nan(found.x):
+		return surface
+
+	var texture: int = int(found.y) if found.z > 0.5 else int(found.x)
+	if texture < 0 or texture >= paints.size() or paints[texture] == null:
+		return surface
+
+	return paints[texture]
+
+
+static func of_texture(terrain: Node, texture: int) -> SurfaceType:
+	var id: int = terrain.get_instance_id()
+	var surface: SurfaceType = of_body(id)
+
+	var paints: Array = _painted.get(id, [])
+	if texture < paints.size() and paints[texture] != null:
+		return paints[texture]
+
+	return surface
+
+
+static func _paints_of(terrain: Node) -> Array:
+	var paints: Array = []
+
+	for asset: Resource in terrain.assets.texture_list:
+		var key: StringName = StringName(String(asset.name).to_lower().get_slice(" ", 0)) if asset != null else &""
+		paints.append(_presets.get(key))
+
+	return paints
 
 
 static func _build_presets() -> void:

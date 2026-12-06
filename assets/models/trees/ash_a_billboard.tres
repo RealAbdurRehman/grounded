@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/models/trees/textures/ash_a_billboard.png" id="1_leovp"]
+[ext_resource type="Shader" path="res://shaders/world/tree_billboard.gdshader" id="1_p6upf"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_p6upf")
+shader_parameter/albedo_texture = ExtResource("1_leovp")
+shader_parameter/alpha_scissor_threshold = 0.5
+shader_parameter/specular = 0.2

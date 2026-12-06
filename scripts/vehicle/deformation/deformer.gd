@@ -170,6 +170,8 @@ class Piece extends RefCounted:
 	var busy: bool = false
 	var task: int = -1
 
+	var source: Mesh
+
 	var shown_pos: PackedVector3Array
 	var shown_normal: PackedVector3Array
 	var shown_tangent: PackedFloat32Array
@@ -1694,11 +1696,9 @@ func _prepare_pieces() -> void:
 		if piece.ready or piece.skip or piece.busy:
 			continue
 
-		_read(piece)
-		if piece.skip:
-			continue
+		_attach(piece)
 
-		piece.stage = 1
+		piece.stage = 0
 		piece.busy = true
 		piece.task = WorkerThreadPool.add_task(_prepare_in_thread.bind(piece), false, "car piece")
 
@@ -1890,6 +1890,9 @@ func _prepare(piece: Piece) -> void:
 func _prepare_stage(piece: Piece) -> bool:
 	match piece.stage:
 		0:
+			if piece.source == null:
+				_attach(piece)
+
 			_read(piece)
 			piece.stage = 1
 		1:
@@ -1908,9 +1911,15 @@ func _prepare_stage(piece: Piece) -> bool:
 	return piece.ready or piece.skip
 
 
+func _attach(piece: Piece) -> void:
+	piece.source = piece.node.mesh
+
+	if piece.node.has_meta(&"tags"):
+		piece.tags = piece.node.get_meta(&"tags")
+
+
 func _read(piece: Piece) -> void:
-	var source: Mesh = piece.node.mesh
-	var arrays: Array = source.surface_get_arrays(0)
+	var arrays: Array = piece.source.surface_get_arrays(0)
 
 	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX] if arrays[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
@@ -1931,9 +1940,6 @@ func _read(piece: Piece) -> void:
 
 	if arrays[Mesh.ARRAY_TEX_UV2] != null:
 		piece.uv2 = arrays[Mesh.ARRAY_TEX_UV2]
-
-	if piece.node.has_meta(&"tags"):
-		piece.tags = piece.node.get_meta(&"tags")
 
 
 func _finish(piece: Piece) -> void:

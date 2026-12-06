@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/models/trees/pine_a_near.res" id="1_0qtg4"]
+[ext_resource type="ArrayMesh" path="res://assets/models/trees/pine_a_far.res" id="2_lnnxj"]
+
+[node name="PineA" type="Node3D" unique_id=216725395]
+
+[node name="PineALOD0" type="MeshInstance3D" parent="." unique_id=1483584344]
+mesh = ExtResource("1_0qtg4")
+
+[node name="PineALOD1" type="MeshInstance3D" parent="." unique_id=1828091249]
+mesh = ExtResource("2_lnnxj")

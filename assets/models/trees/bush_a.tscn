@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/models/trees/bush_a_near.res" id="1_fto63"]
+[ext_resource type="ArrayMesh" path="res://assets/models/trees/bush_a_far.res" id="2_yjfdq"]
+
+[node name="BushA" type="Node3D" unique_id=1156273177]
+
+[node name="BushALOD0" type="MeshInstance3D" parent="." unique_id=1116590247]
+mesh = ExtResource("1_fto63")
+
+[node name="BushALOD1" type="MeshInstance3D" parent="." unique_id=1197973287]
+mesh = ExtResource("2_yjfdq")

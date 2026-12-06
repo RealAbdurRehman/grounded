@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/models/trees/ash_a_near.res" id="1_gqvoc"]
+[ext_resource type="ArrayMesh" path="res://assets/models/trees/ash_a_far.res" id="2_jfmvg"]
+
+[node name="AshA" type="Node3D" unique_id=40377472]
+
+[node name="AshALOD0" type="MeshInstance3D" parent="." unique_id=1857480437]
+mesh = ExtResource("1_gqvoc")
+
+[node name="AshALOD1" type="MeshInstance3D" parent="." unique_id=39549039]
+mesh = ExtResource("2_jfmvg")

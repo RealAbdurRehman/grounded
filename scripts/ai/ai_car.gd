@@ -54,6 +54,7 @@ var bumped: float = 0.0
 var wear: float = 0.0
 var hull_node: CollisionShape3D
 var dents: Node3D = null
+var detailed: bool = false
 
 var sliding_w: float = 0.0
 var on_soft_ground: bool = false

@@ -39,6 +39,10 @@ const MIN_SIDEWALL_M: float = 0.02
 ## How hard bump stop pushes back.
 @export var bump_stop_stiffness: float = 80000.0
 
+@export var max_compression_m: float = 0.0
+
+@export_range(0.0, 20.0, 0.5) var bump_stop_damping: float = 4.0
+
 
 @export_group("Alignment")
 ## How much the suspension is compressed at normal ride height.
@@ -102,12 +106,28 @@ func wheel_rate() -> float:
 	return spring_stiffness * motion_ratio * motion_ratio
 
 
+func travel_m() -> float:
+	if max_compression_m <= 0.0:
+		return suspension_rest_length
+
+	return minf(max_compression_m, suspension_rest_length)
+
+
 func bump_stop_force(displacement: float) -> float:
-	var start: float = suspension_rest_length * bump_stop_start
-	var span: float = maxf(suspension_rest_length - start, 0.001)
+	var travel: float = travel_m()
+	var start: float = travel * bump_stop_start
+	var span: float = maxf(travel - start, 0.001)
 	var over: float = maxf(displacement - start, 0.0)
 
 	return bump_stop_stiffness * motion_ratio * motion_ratio * over * over / span
+
+
+func bump_stop_depth(displacement: float) -> float:
+	var travel: float = travel_m()
+	var start: float = travel * bump_stop_start
+	var span: float = maxf(travel - start, 0.001)
+
+	return clampf((displacement - start) / span, 0.0, 1.0)
 
 
 func damper_force(speed: float) -> float:

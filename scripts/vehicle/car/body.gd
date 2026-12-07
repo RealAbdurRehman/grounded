@@ -17,6 +17,7 @@ const SQUASH_SHADER: Shader = preload("res://shaders/tire/tire_squash.gdshader")
 
 const SMOOTHEST: float = 0.089
 const MIRROR_LIKE: float = 0.04
+const SINK_FOLLOW_RATE: float = 10.0
 
 var _made: Array[Node] = []
 var _holders: Array[Dictionary] = []
@@ -24,6 +25,8 @@ var _holders: Array[Dictionary] = []
 var _tires: Array[Dictionary] = []
 
 var _generation: int = 0
+var _base_y: float = 0.0
+var _sunk_m: float = 0.0
 var _rebuild_queued: bool = false
 
 
@@ -169,7 +172,7 @@ func _set_body_material(vehicle: Node3D) -> void:
 	body.physics_material_override = material
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	for entry in _tires:
 		if (
 			is_instance_valid(entry["wheel"]) and not entry["wheel"].get("detached")
@@ -180,13 +183,27 @@ func _process(_delta: float) -> void:
 	if Engine.is_editor_hint():
 		return
 
+	var sunk: float = 0.0
+	var count: int = 0
+	for entry in _tires:
+		var wheel: Node3D = entry["wheel"]
+		if is_instance_valid(wheel) and not wheel.get("detached"):
+			sunk += wheel.get("sunk_m")
+			count += 1
+
+	if count > 0:
+		sunk /= count
+
+	_sunk_m = lerpf(_sunk_m, sunk, 1.0 - exp(-delta * SINK_FOLLOW_RATE))
+	position.y = _base_y - _sunk_m
+
 	for entry in _holders:
 		var wheel: Node3D = entry["wheel"]
 		var carrier: Node3D = entry["carrier"]
 		var holder: Node3D = entry["holder"]
 
 		if is_instance_valid(wheel) and is_instance_valid(carrier):
-			holder.position = carrier.position
+			holder.position = carrier.position + Vector3.UP * _sunk_m
 			holder.basis = wheel.call("_alignment_basis")
 
 
@@ -228,6 +245,7 @@ func _fit(model: Node3D, vehicle: Node3D, wheels: Array[Node3D]) -> void:
 
 	var axle_middle := Vector3(0.0, height, (front + rear) * 0.5)
 	position = Vector3(0.0, hub_y - axle_middle.y, spot.z - axle_middle.z)
+	_base_y = position.y
 
 
 func _hub_height(wheel: Node3D) -> float:

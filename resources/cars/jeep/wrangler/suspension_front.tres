@@ -1,6 +1,6 @@
-[gd_resource type="Resource" script_class="SuspensionConfig" format=3]
+[gd_resource type="Resource" script_class="SuspensionConfig" format=3 uid="uid://b52nlm5r3ic1d"]
 
-[ext_resource type="Script" path="res://scripts/vehicle/configs/suspension.gd" id="1_o8hn8"]
+[ext_resource type="Script" uid="uid://mnsyudn5vsag" path="res://scripts/vehicle/configs/suspension.gd" id="1_o8hn8"]
 
 [resource]
 script = ExtResource("1_o8hn8")
@@ -13,8 +13,10 @@ tire_stiffness = 255000.0
 spring_stiffness = 37900.0
 suspension_rest_length = 0.45
 motion_ratio = 0.9
-bump_stop_stiffness = 150000.0
-alignment_compression = 0.17300000000000001
+bump_stop_start = 0.826
+bump_stop_stiffness = 3944000.0
+max_compression_m = 0.403
+alignment_compression = 0.173
 static_camber_deg = 0.0
 camber_gain_deg_per_m = 0.0
 static_toe_deg = 0.1

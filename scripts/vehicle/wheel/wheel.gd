@@ -56,6 +56,7 @@ var damper_health: float = 1.0
 var sink_m: float = 0.0
 var sunk_m: float = 0.0
 
+
 var compression: float = 0.0
 var spring_displacement: float = 0.0
 
@@ -196,7 +197,7 @@ func _update_visual(delta: float) -> void:
 		return
 
 	var rest_len: float = suspension_config.suspension_rest_length
-	visual_mesh.position = Vector3(0.0, -(rest_len - spring_displacement), 0.0)
+	visual_mesh.position = Vector3(0.0, -(rest_len - spring_displacement) - sunk_m, 0.0)
 
 	_spin_angle = fposmod(_spin_angle + angular_velocity_rad_s * delta, TAU)
 	visual_mesh.basis = _alignment_basis() * Basis(Vector3.RIGHT, -_spin_angle) * _mesh_rest
@@ -446,7 +447,6 @@ func update_wheel(
 
 		var squeezed: float = spring_displacement / suspension_config.suspension_rest_length
 		sunk_m = sink_m * (1.0 - smoothstep(SINK_EASE_FROM, SINK_EASE_TO, squeezed))
-		_ground.displacement -= sunk_m
 
 	_step_hub(chassis, delta)
 
@@ -685,7 +685,7 @@ func _step_hub(chassis: RigidBody3D, delta: float) -> void:
 		spring_displacement = 0.0
 
 		if is_grounded:
-			spring_displacement = minf(_ground.displacement, config.suspension_rest_length)
+			spring_displacement = minf(_ground.displacement, config.travel_m())
 
 	var squash: float = 0.0
 	if is_grounded:
@@ -702,6 +702,7 @@ func _step_hub(chassis: RigidBody3D, delta: float) -> void:
 		damper_rate = config.damper_force(_hub_speed) / _hub_speed
 
 	damper_rate *= damper_health
+	damper_rate *= 1.0 + config.bump_stop_damping * config.bump_stop_depth(spring_displacement)
 
 	var mass: float = maxf(config.unsprung_mass, 1.0)
 	var speed: float = (
@@ -711,7 +712,7 @@ func _step_hub(chassis: RigidBody3D, delta: float) -> void:
 
 	var displacement: float = spring_displacement + delta * speed
 
-	var travel: float = config.suspension_rest_length
+	var travel: float = config.travel_m()
 	var closing: float = maxf(speed, _mount_down_mps(chassis))
 
 	if displacement > travel * config.bump_stop_start and closing > 0.0:
@@ -762,7 +763,7 @@ func _rim_room(chassis: RigidBody3D, delta: float) -> float:
 	var limit: float = suspension_config.max_squash_m()
 	var needed: float = _ground.displacement + coming_down * delta - limit
 
-	var travel: float = suspension_config.suspension_rest_length
+	var travel: float = suspension_config.travel_m()
 	var past: float = maxf(_ground.displacement - travel - limit, 0.0)
 	needed -= maxf(past - RIM_PUSH_OUT_MPS * delta, 0.0)
 

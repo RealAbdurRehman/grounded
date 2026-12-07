@@ -315,15 +315,18 @@ void fragment() {
 		}
 
 		float level = length(sun_direction.xz);
-		if (height < -0.004 && sun_direction.y > 0.05 && level > 0.01) {
+		float inside = smoothstep(-0.002, -0.014, height);
+		if (inside > 0.0 && sun_direction.y > 0.05 && level > 0.01) {
 			vec2 toward = sun_direction.xz / level;
 			float climb_rate = sun_direction.y / level;
 
 			for (int i = 1; i <= SHADOW_STEPS; i++) {
 				float d = SHADOW_STEP_M * float(i);
 				float there = textureLod(heights, field(uv + toward * (d / TILE_M)), 0.0).r;
-				shadow = max(shadow, clamp((there - height - d * climb_rate) / 0.01, 0.0, 1.0));
+				shadow = max(shadow, clamp((there - height - d * climb_rate) / 0.03, 0.0, 1.0));
 			}
+
+			shadow *= inside;
 		}
 
 		color *= mix(vec3(1.0), AS_SET(shadow_tint), shadow * (1.0 - pool));

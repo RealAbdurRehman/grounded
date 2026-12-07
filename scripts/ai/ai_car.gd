@@ -232,7 +232,7 @@ func drive(delta: float, space: PhysicsDirectSpaceState3D) -> void:
 			wheel.sunk_m = wheel.sink_m * (
 				1.0 - smoothstep(Wheel.SINK_EASE_FROM, Wheel.SINK_EASE_TO, squeezed)
 			)
-			var distance: float = (mount - (hit["position"] as Vector3)).dot(up) + wheel.sunk_m
+			var distance: float = (mount - (hit["position"] as Vector3)).dot(up)
 			pressed = rest - (distance - loaded)
 
 		var driven: float = 0.0 if wheel.detached else drive_nm * corner.drive_share / radius

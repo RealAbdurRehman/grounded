@@ -57,6 +57,7 @@ func draw() -> void:
 					wheel_damage.tear_off(state)
 
 	_mechanical()
+	_water()
 
 	Widgets.gap(0.5)
 	if ImGui.Button("Repair all"):
@@ -147,3 +148,22 @@ func _mechanical() -> void:
 
 		ImGui.SameLine()
 		ImGui.TextDisabled(circuit)
+
+
+func _water() -> void:
+	var water: Water = vehicle.water
+	if water == null:
+		return
+
+	ImGui.SeparatorText("Water")
+	Widgets.key_value("Depth at wheels", "%.2f m" % water.depth_m)
+	Widgets.key_value("Floating force", "%.1f kN" % (water.buoyancy_n / 1000.0))
+	Widgets.key_value("Water inside", "%.0f L" % (water.inside_m3 * 1000.0))
+
+	var intake: String = "dry"
+	if water.engine_drowned:
+		intake = "engine drowned"
+	elif water.intake_under:
+		intake = "under water"
+
+	Widgets.key_value("Intake", intake)

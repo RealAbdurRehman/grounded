@@ -82,6 +82,7 @@ var assists: Assists
 var steering: Steering = Steering.new()
 
 var aero: Aero
+var water: Water
 
 var mechanical_damage: MechanicalDamage
 
@@ -134,11 +135,14 @@ func _ready() -> void:
 	assists = Assists.new(self, assists_config, _wheelbase_m)
 
 	aero = Aero.new(self)
-	damage = CarDamage.new(self)
+	water = Water.new(self)
 
+	damage = CarDamage.new(self)
 	deformer = CarDeformer.new(self, get_node_or_null(^"Body/Model") as Node3D)
+
 	damage.part_hit.connect(deformer.dent)
 	damage.repaired.connect(deformer.repair)
+	damage.repaired.connect(water.repair)
 
 	var body := get_node_or_null(^"Body") as CarBody
 	var definition: CarDefinition = body.definition if body != null else null
@@ -202,6 +206,7 @@ func _physics_process(delta: float) -> void:
 	step_tires(delta, tire_smoke, tire_marks, terrain_spray, tire_rut)
 
 	aero.apply()
+	water.step(delta)
 
 	damage.step()
 	impacts.step(damage.impulse_scale)
@@ -640,7 +645,7 @@ func _update_drivetrain_and_wheels(delta: float) -> void:
 	engine_node.power_factor = mechanical_damage.power_factor()
 	engine_node.boost_factor = mechanical_damage.boost_factor()
 	engine_node.drag_nm = mechanical_damage.engine_drag_nm()
-	engine_node.is_seized = mechanical_damage.seized
+	engine_node.is_seized = mechanical_damage.seized or water.engine_drowned
 
 	var target_engine_rpm: float = drivetrain_node.calculate_target_engine_rpm(driveline_speed)
 	var engine_torque: float = engine_node.update_engine(

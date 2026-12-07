@@ -201,10 +201,14 @@ func _engine_icon(mechanical: MechanicalDamage) -> Array:
 	if mechanical.seized:
 		text = "Engine seized"
 
+	var drowned: bool = vehicle.water.engine_drowned
+	if drowned and not mechanical.seized:
+		text = "Engine drowned"
+
 	return _icon(
 		DashIcons.Icon.ENGINE,
 		health < 0.95 or boost < 0.95,
-		health < 0.5 or mechanical.seized,
+		health < 0.5 or mechanical.seized or drowned,
 		text,
 	)
 

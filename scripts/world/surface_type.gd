@@ -4,6 +4,9 @@ extends Resource
 const GROUP_PREFIX: String = "surface_"
 const TERRAIN_CLASS: String = "Terrain3D"
 
+const WET_GRIP: float = 0.75
+const WET_COOLING: float = 3.0
+
 static var _presets: Dictionary = { }
 static var _by_body: Dictionary = { }
 static var _painted: Dictionary = { }
@@ -52,9 +55,32 @@ static var _painted: Dictionary = { }
 var spray: SprayStyle
 var rut: RutStyle
 
+var is_wet: bool = false
+var _wet_copy: SurfaceType
+
 
 func temperature_c(air: AirConfig) -> float:
 	return minf(air.air_temperature_c + air.road_above_air_c * sun_heating_scale, max_temperature_c)
+
+
+func wet() -> SurfaceType:
+	if is_wet:
+		return self
+
+	if _wet_copy == null:
+		_wet_copy = duplicate() as SurfaceType
+		_wet_copy.is_wet = true
+		_wet_copy.label = "Wet " + label.to_lower()
+
+		_wet_copy.grip = grip * WET_GRIP
+		_wet_copy.smoke_scale = 0.0
+		_wet_copy.mark_scale = 0.0
+		_wet_copy.spark_scale = 0.0
+
+		_wet_copy.heat_transfer_scale = heat_transfer_scale * WET_COOLING
+		_wet_copy.sun_heating_scale = 0.0
+
+	return _wet_copy
 
 
 static func preset(key: StringName) -> SurfaceType:

@@ -56,7 +56,6 @@ var damper_health: float = 1.0
 var sink_m: float = 0.0
 var sunk_m: float = 0.0
 
-
 var compression: float = 0.0
 var spring_displacement: float = 0.0
 
@@ -139,6 +138,9 @@ var wear: TireWear = TireWear.new()
 
 var surface: SurfaceType = SurfaceType.preset(&"asphalt")
 
+var water_depth_m: float = 0.0
+var water_grip: float = 1.0
+
 var spin_inertia: float = 1.2
 var obstacle_impulse_n_s: Vector3 = Vector3.ZERO
 
@@ -206,7 +208,7 @@ func _update_visual(delta: float) -> void:
 func grip_scale() -> float:
 	return (
 		friction_coef * thermal.grip_factor * inflation.grip_factor
-		* wear.grip_factor * surface.grip
+		* wear.grip_factor * surface.grip * water_grip
 	)
 
 
@@ -436,6 +438,9 @@ func update_wheel(
 
 	if is_grounded:
 		surface = SurfaceType.at(_ground.collider_id, _ground.contact_point)
+		if water_depth_m > 0.0:
+			surface = surface.wet()
+
 		_ground.displacement += TerrainNoise.height(
 			surface,
 			_ground.contact_point,

@@ -54,6 +54,18 @@ const RESTART_S: float = 4.0
 
 const HYDROLOCK_RPM: float = 3000.0
 
+const ENTRY_MPS: float = 1.6
+const ENTRY_REST_TICKS: int = 54
+const SLAM_MPS: float = 1.8
+const SLAM_RADIUS_SHARE: float = 0.8
+const SLAM_DEPTH_PER_MPS: float = 0.05
+const SLAM_MOST_M: float = 0.34
+
+const WADE_PUSH_SHARE: float = 0.5
+const MOST_PUSH_M: float = 0.2
+const SUNK_FROM_M: float = 0.1
+const SUNK_TO_M: float = 0.8
+
 
 class Box extends RefCounted:
 	var center: Vector3
@@ -96,6 +108,13 @@ var _touched: bool = false
 var _lift_moment: Vector3 = Vector3.ZERO
 var _drag: Vector3 = Vector3.ZERO
 
+var _hull_middle: Vector3 = Vector3.ZERO
+var _hull_half: Vector2 = Vector2.ONE
+var _was_under: Dictionary[Wheel, float] = { }
+var _entered: Dictionary[Wheel, int] = { }
+var _slice_m: float = 0.0
+var _slice_under: PackedFloat32Array = []
+
 
 func _init(vehicle: Vehicle) -> void:
 	_vehicle = vehicle
@@ -130,6 +149,7 @@ func step(delta: float) -> void:
 	_step_flooding(frame, delta, gravity)
 	_step_engine(frame, delta, gravity)
 
+	_press_hull(frame)
 	_draw_vectors()
 
 
@@ -143,6 +163,8 @@ func repair() -> void:
 
 func _dry_off() -> void:
 	_touched = false
+	_slice_under.fill(0.0)
+	_was_under.clear()
 
 	depth_m = 0.0
 	buoyancy_n = 0.0
@@ -193,7 +215,12 @@ func _build() -> void:
 		front_z = minf(front_z, piece.position.z)
 		rear_z = maxf(rear_z, piece.end.z)
 
+	_hull_middle = Vector3(0.0, floor_y, (front_z + rear_z) * 0.5)
+	_hull_half = Vector2(half_width * 0.85, (rear_z - front_z) * 0.45)
+
 	var length: float = (rear_z - front_z) / float(SLICES)
+	_slice_m = length
+	_slice_under.resize(SLICES)
 
 	var heights: Array[float] = []
 	var tallest: float = 0.0
@@ -375,6 +402,8 @@ func _step_wheels(delta: float, gravity: float) -> void:
 
 		var under: float = clampf(level - (hub.y - radius), 0.0, 2.0 * radius)
 		if under <= 0.0:
+			_was_under[wheel] = 0.0
+
 			continue
 
 		var flow: Vector3 = WaterArea.flow_found
@@ -415,14 +444,114 @@ func _step_wheels(delta: float, gravity: float) -> void:
 		_vehicle.apply_force(force, point - _vehicle.global_position)
 		_drag += force
 
+		var rolling: Vector3 = wheel.hub_basis().z
+		var reached: float = 1.0 - smoothstep(SUNK_FROM_M, SUNK_TO_M, level - (hub.y + radius))
+		WaterFx.press(
+			wheel.get_instance_id(),
+			Vector2(hub.x, hub.z),
+			Vector2(velocity.x + flow.x, velocity.z + flow.z),
+			atan2(rolling.x, rolling.z),
+			Vector2(width * 0.75, radius * 0.8),
+			minf(under, MOST_PUSH_M) * reached,
+		)
+		_enter(wheel, Vector3(hub.x, level, hub.z), velocity, under)
+
 		var paddle_n: float = face * (absf(along) * along - absf(slip) * slip)
 		var spin_change: float = -paddle_n * radius * delta / maxf(wheel.spin_inertia, 0.5)
 		wheel.kick_spin(
 			clampf(spin_change, -absf(rim - along) / radius, absf(rim - along) / radius)
 		)
 
-		if wheel.is_grounded:
-			_wet_tire(wheel, level - wheel.contact_point.y)
+		_wet_tire(wheel, level - (wheel.contact_point.y if wheel.is_grounded else hub.y - radius))
+
+
+func _press_hull(frame: Transform3D) -> void:
+	var top: float = -INF
+	var deepest: float = 0.0
+	var wet_slices: int = 0
+	var wet_sum: float = 0.0
+	var wet_z: float = 0.0
+
+	for i in range(SLICES):
+		var dip: float = 0.0
+		for lane in range(LANES):
+			var box: Box = _boxes[i * LANES + lane]
+			dip = maxf(dip, box.wet * box.height_y)
+			top = maxf(top, box.bottom_y + box.height_y)
+
+		var z: float = _hull_middle.z + (i - (SLICES - 1) * 0.5) * _slice_m
+		_slam(frame, i, z, dip)
+
+		if dip < 0.01:
+			continue
+
+		deepest = maxf(deepest, dip)
+		wet_slices += 1
+		wet_sum += dip
+		wet_z += z * dip
+
+	var spot: Vector3 = _hull_middle
+	var half: Vector2 = _hull_half
+	if wet_slices > 0:
+		spot.z = wet_z / wet_sum
+		half.y = clampf(_hull_half.y * wet_slices / float(SLICES), _slice_m, _hull_half.y)
+
+	var middle: Vector3 = frame * spot
+	var level: float = WaterArea.level_at(middle)
+	if level == -INF:
+		return
+
+	var depth: float = minf(maxf(deepest, depth_m * WADE_PUSH_SHARE), MOST_PUSH_M)
+	depth *= 1.0 - smoothstep(SUNK_FROM_M, SUNK_TO_M, level - top)
+	if depth < 0.01:
+		return
+
+	var moving: Vector3 = RoadCar.velocity_at(_vehicle, middle)
+	WaterFx.press(
+		_vehicle.get_instance_id(),
+		Vector2(middle.x, middle.z),
+		Vector2(moving.x, moving.z),
+		atan2(frame.basis.z.x, frame.basis.z.z),
+		half,
+		depth,
+	)
+
+
+func _slam(frame: Transform3D, slice: int, z: float, dip: float) -> void:
+	var before: float = _slice_under[slice]
+	_slice_under[slice] = dip
+	if before >= 0.01 or dip < 0.01:
+		return
+
+	var point: Vector3 = frame * Vector3(0.0, _hull_middle.y, z)
+	var falling: float = -RoadCar.velocity_at(_vehicle, point).y
+	if falling <= SLAM_MPS:
+		return
+
+	WaterFx.hit(
+		Vector2(point.x, point.z),
+		_hull_half.x * SLAM_RADIUS_SHARE,
+		minf(0.06 + falling * SLAM_DEPTH_PER_MPS, SLAM_MOST_M),
+	)
+
+
+func _enter(wheel: Wheel, at: Vector3, velocity: Vector3, under: float) -> void:
+	var before: float = _was_under.get(wheel, 0.0)
+	_was_under[wheel] = under
+
+	var falling: float = -velocity.y
+	var strength: float = falling + Vector2(velocity.x, velocity.z).length() * 0.22
+	var dived: bool = before <= 0.01 and under > 0.01 and strength > ENTRY_MPS
+	var slapped: bool = falling > ENTRY_MPS * 1.4 and under < wheel.suspension_config.wheel_radius
+
+	var tick: int = Engine.get_physics_frames()
+	if tick - _entered.get(wheel, -ENTRY_REST_TICKS) < ENTRY_REST_TICKS or not (dived or slapped):
+		return
+
+	_entered[wheel] = tick
+
+	var radius: float = wheel.suspension_config.wheel_radius
+	WaterFx.hit(Vector2(at.x, at.z), radius * 0.9, minf(0.04 + 0.03 * strength, 0.24))
 
 
 func _wet_tire(wheel: Wheel, film_m: float) -> void:

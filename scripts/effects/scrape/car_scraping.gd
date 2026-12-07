@@ -284,6 +284,10 @@ func _scrape(key: Variant, touch: Touch, delta: float) -> void:
 	else:
 		spot.force_n = lerpf(spot.force_n, force_now, 1.0 - exp(-delta / FORCE_SMOOTH_S))
 
+	var rubbing_at: Vector3 = _point_of(touch)
+	if WaterArea.level_at(rubbing_at) > rubbing_at.y:
+		return
+
 	var slide_mps: float = touch.slide.length()
 	var share: float = touch.surface.spark_scale * touch.spark_share
 

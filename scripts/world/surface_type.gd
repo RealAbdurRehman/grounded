@@ -72,6 +72,7 @@ func wet() -> SurfaceType:
 		_wet_copy.is_wet = true
 		_wet_copy.label = "Wet " + label.to_lower()
 
+		_wet_copy.rut = rut
 		_wet_copy.grip = grip * WET_GRIP
 		_wet_copy.smoke_scale = 0.0
 		_wet_copy.mark_scale = 0.0

@@ -10,7 +10,7 @@ const GRASS_BLADES_PATH: String = DATA_DIR + "/grass_blades.res"
 const GRASS_TUFTS_PATH: String = DATA_DIR + "/grass_tufts.res"
 const TEXTURE_DIR: String = "res://assets/textures/terrain/"
 const TERRAIN_SHADER: String = "res://shaders/world/terrain3d.gdshader"
-const WATER_SHADER: String = "res://shaders/world/river_water.gdshader"
+const WATER_SCRIPT: String = "res://scripts/world/water_area.gd"
 const GRASS_SHADER: String = "res://shaders/world/terrain_grass.gdshader"
 const GRASS_PROCESS_SHADER: String = "res://shaders/world/terrain_grass_process.gdshader"
 const PROP_SHADER: String = "res://shaders/world/faded_prop.gdshader"
@@ -85,7 +85,10 @@ const RIVER: Array[Vector2] = [
 	Vector2(210, 172), Vector2(280, 180),
 ]
 const WATER_DEPTH_M: float = 0.38
-const WATER_HALF_M: float = 9.0
+const WATER_LEAST_HALF_M: float = 5.0
+const WATER_MOST_HALF_M: float = 22.0
+const RIVER_FLAT_WEST_X: float = -145.0
+const RIVER_FLAT_EAST_X: float = 120.0
 
 const ASPHALT: Dictionary = {
 	"half": 4.75, "grade": 0.1, "smooth": 34, "closed": true, "point_m": 16.0,
@@ -602,6 +605,14 @@ func _carve_river() -> void:
 
 	for k in range(1, line.size()):
 		level[k] = minf(level[k], level[k - 1] + 0.004)
+
+	for k in range(line.size() - 2, -1, -1):
+		if line[k].x < RIVER_FLAT_WEST_X:
+			level[k] = minf(level[k], level[k + 1] + 0.00075)
+
+	for k in range(1, line.size()):
+		if line[k].x > RIVER_FLAT_EAST_X:
+			level[k] = minf(level[k], level[k - 1] + 0.00075)
 
 	_river_line = line
 	_river_level = level
@@ -1618,20 +1629,31 @@ func _add_cone(holder: Node3D, at: Vector2, mesh: Mesh, plate: Mesh, shape: Shap
 	body.sleeping = true
 
 
-func _add_water() -> void:
-	var points := PackedVector3Array()
-	var normals := PackedVector3Array()
-	var uvs := PackedVector2Array()
-	var order := PackedInt32Array()
+func _water_half(k: int, side: Vector2) -> float:
+	var p: Vector2 = _river_line[k]
+	var above: float = _river_level[k] + WATER_DEPTH_M + 0.12
+	var half: float = WATER_LEAST_HALF_M
 
-	var run: float = 0.0
-	var last: Vector2 = _river_line[0]
-	var rows: int = 0
+	while half < WATER_MOST_HALF_M:
+		var near: float = _smooth_height_at(p + side * half)
+		if minf(near, _smooth_height_at(p + side * (half + 1.5))) >= above:
+			break
+
+		half += 0.5
+
+	return half + 1.5
+
+
+func _add_water() -> void:
+	var keys := PackedInt32Array()
+	var sides := PackedVector2Array()
+	var left := PackedFloat32Array()
+	var right := PackedFloat32Array()
 
 	for k in range(0, _river_line.size(), 4):
 		var p: Vector2 = _river_line[k]
-		var inside: float = 1.0 - smoothstep(0.0, 0.25, _wall(p))
-		if inside < 0.999:
+		var wet: bool = _smooth_height_at(p) < _river_level[k] + WATER_DEPTH_M + 3.0
+		if absf(p.x) > HALF - 4 or not wet:
 			continue
 
 		var ahead: Vector2 = _river_line[mini(k + 4, _river_line.size() - 1)]
@@ -1639,20 +1661,40 @@ func _add_water() -> void:
 		var along: Vector2 = (ahead - behind).normalized()
 		var side := Vector2(-along.y, along.x)
 
+		keys.append(k)
+		sides.append(side)
+		left.append(_water_half(k, -side))
+		right.append(_water_half(k, side))
+
+	var points := PackedVector3Array()
+	var normals := PackedVector3Array()
+	var uvs := PackedVector2Array()
+	var order := PackedInt32Array()
+
+	var run: float = 0.0
+	var last: Vector2 = _river_line[keys[0]]
+
+	for row in keys.size():
+		var p: Vector2 = _river_line[keys[row]]
+		var before: int = maxi(row - 1, 0)
+		var after: int = mini(row + 1, keys.size() - 1)
+
 		run += p.distance_to(last)
 		last = p
 
-		var y: float = _river_level[k] + WATER_DEPTH_M
+		var y: float = _river_level[keys[row]] + WATER_DEPTH_M
 		for s in [-1.0, 1.0]:
-			var edge: Vector2 = p + side * WATER_HALF_M * s
+			var halves: PackedFloat32Array = left if s < 0.0 else right
+			var half: float = maxf(halves[row], maxf(halves[before], halves[after]))
+			var edge: Vector2 = p + sides[row] * half * s
+
 			points.append(Vector3(edge.x, y, edge.y))
 			normals.append(Vector3.UP)
-			uvs.append(Vector2(0.5 + 0.5 * s, run / (2.0 * WATER_HALF_M)))
+			uvs.append(Vector2(0.5 + s * half / 18.0, run / 18.0))
 
-		if rows > 0:
-			var a: int = (rows - 1) * 2
+		if row > 0:
+			var a: int = (row - 1) * 2
 			order.append_array([a, a + 1, a + 2, a + 1, a + 3, a + 2])
-		rows += 1
 
 	var arrays: Array = []
 	arrays.resize(Mesh.ARRAY_MAX)
@@ -1665,26 +1707,12 @@ func _add_water() -> void:
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	ResourceSaver.save(mesh, WATER_MESH_PATH)
 
-	var ripples := NoiseTexture2D.new()
-	ripples.seamless = true
-	ripples.as_normal_map = true
-	ripples.bump_strength = 6.0
-	ripples.width = 256
-	ripples.height = 256
-	var noise := FastNoiseLite.new()
-	noise.frequency = 0.02
-	noise.fractal_octaves = 3
-	ripples.noise = noise
-
-	var material := ShaderMaterial.new()
-	material.shader = load(WATER_SHADER)
-	material.set_shader_parameter("ripples", ripples)
-
-	var water := MeshInstance3D.new()
+	var water := Node3D.new()
 	water.name = "River"
-	water.mesh = load(WATER_MESH_PATH)
-	water.material_override = material
-	water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	water.set_script(load(WATER_SCRIPT))
+	water.set("shape", load(WATER_MESH_PATH))
+	water.set("flow_speed_mps", 0.8)
+	water.set("murk", 4.0)
 	_root.add_child(water, true)
 	water.owner = _root
 

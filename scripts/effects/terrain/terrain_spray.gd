@@ -168,6 +168,9 @@ func _follow(index: int, delta: float) -> void:
 	if style == null or wheel.detached or not _read_contact(wheel, style):
 		return
 
+	if WaterArea.level_at(wheel.contact_point) > wheel.contact_point.y + 0.01:
+		return
+
 	if landing_mps > LANDING_MPS and _age_s > SPAWN_SETTLE_S:
 		_burst(landing_mps)
 

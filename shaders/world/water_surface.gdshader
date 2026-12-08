@@ -1,54 +1,32 @@
 shader_type spatial;
-render_mode blend_mix, depth_draw_always, cull_disabled, unshaded;
+render_mode blend_mix, depth_draw_always, cull_disabled, unshaded, fog_disabled;
+
+#include "res://shaders/world/water_depths.gdshaderinc"
+#include "res://shaders/world/water_shape.gdshaderinc"
 
 uniform sampler2D screen_map : hint_screen_texture, repeat_disable, filter_linear;
 uniform sampler2D depth_map : hint_depth_texture, repeat_disable, filter_nearest;
-
-uniform sampler2D swell_map : filter_linear, repeat_enable;
-uniform sampler2D waves : filter_linear, repeat_enable;
-uniform sampler2D chop_map : filter_linear, repeat_enable;
-uniform sampler2D gust_map : filter_linear, repeat_enable;
-uniform sampler2D ripples : filter_linear, repeat_disable;
-
-uniform sampler2D water_map : filter_linear, repeat_disable;
-uniform vec2 map_origin;
-uniform vec2 map_size = vec2(1.0);
-uniform float map_level = 0.0;
 
 uniform vec2 lod_focus;
 uniform float lod_snap = 0.0;
 uniform vec2 lod_morph = vec2(1.0, 2.0);
 
-uniform vec3 tile_m = vec3(37.0, 11.0, 3.5);
-uniform vec3 tile_turn = vec3(0.0, -0.37, 0.61);
-uniform vec2 wind_to = vec2(0.8, 0.6);
-uniform float ripple_m = 36.0;
 uniform float ripple_pixels = 384.0;
-uniform vec2 ripple_origin = vec2(-10000.0);
-uniform vec2 ripple_drift = vec2(0.0);
-uniform float ripple_blend = 1.0;
-uniform float ripple_scale = 0.65;
-
-uniform vec3 strength = vec3(1.0);
-uniform float ruffle = 0.5;
-uniform float patchy = 1.0;
 uniform float chop_m = 0.11;
-uniform float ripple_rise = 1.2;
 uniform float ripple_shine = 1.7;
 
 uniform sampler2D froth_map : filter_linear_mipmap, repeat_enable;
-uniform float flow_mps = 0.0;
+uniform bool diving = false;
 
-uniform vec3 absorption = vec3(0.42, 0.09, 0.07);
 uniform vec3 body_color : source_color = vec3(0.03, 0.2, 0.22);
 uniform vec3 glow_color : source_color = vec3(0.08, 0.55, 0.45);
 uniform vec3 foam_color : source_color = vec3(0.9, 0.94, 0.96);
-uniform vec3 sun_direction = vec3(0.45, 0.46, 0.77);
 uniform vec3 sun_light = vec3(2.0, 2.2, 2.45);
 uniform vec3 sky_top : source_color = vec3(0.2, 0.42, 0.76);
 uniform vec3 sky_horizon : source_color = vec3(0.7, 0.8, 0.92);
 uniform float refraction = 0.09;
-uniform float caustics = 0.9;
+uniform float window_eta = 1.22;
+uniform float caustics = 1.4;
 
 varying vec3 world;
 varying vec2 base;
@@ -57,61 +35,51 @@ varying vec2 swirl;
 varying float ruffled;
 varying float beat;
 
-float ripple_inside(vec2 at) {
-	vec2 side = min(at, 1.0 - at);
-
-	return step(0.0, min(side.x, side.y));
+vec3 scene_at(vec2 uv, mat4 inverse_projection) {
+	return view_at(uv, texture(depth_map, uv).r, inverse_projection);
 }
 
-vec2 ripple_uv(vec2 at) {
-	return (at - ripple_drift - ripple_origin) / ripple_m;
-}
+float march(vec3 from, vec3 bounce, int steps, mat4 projection, mat4 inverse_projection, out vec2 found) {
+	vec3 probe = from;
+	float stride = 0.8;
 
-float ripple_height(vec2 at) {
-	vec2 state = textureLod(ripples, at, 0.0).rg;
+	for (int i = 0; i < steps; i++) {
+		probe += bounce * stride;
 
-	return mix(state.g, state.r, ripple_blend) * ripple_scale;
-}
+		vec4 clip = projection * vec4(probe, 1.0);
+		if (clip.w <= 0.0) {
+			break;
+		}
 
-vec3 wave_tile(sampler2D map, float size, float angle, vec2 at, vec2 flow, float cycle) {
-	mat2 turn = mat2(vec2(cos(angle), sin(angle)), vec2(-sin(angle), cos(angle)));
-	vec2 uv = turn * at / size;
-	vec3 seen;
+		vec2 uv = clip.xy / clip.w * 0.5 + 0.5;
+		if (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) {
+			break;
+		}
 
-	if (dot(flow, flow) < 0.0001) {
-		seen = textureLod(map, uv, 0.0).rgb;
-	} else {
-		vec2 drift = turn * flow * (2.4 / size);
-		float first = fract(cycle);
-		float second = fract(cycle + 0.5);
-		float share = 1.0 - abs(2.0 * first - 1.0);
+		float depth = textureLod(depth_map, uv, 0.0).r;
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+		depth = depth * 2.0 - 1.0;
+#endif
+		float past = (inverse_projection[2][2] * depth + inverse_projection[3][2])
+				/ (inverse_projection[2][3] * depth + inverse_projection[3][3]) - probe.z;
+		if (past > 0.0 && past < stride * 1.5 + 0.4) {
+			vec2 side = min(uv, 1.0 - uv);
+			found = uv;
 
-		seen = textureLod(map, uv - drift * first, 0.0).rgb * share
-				+ textureLod(map, uv - drift * second + vec2(0.37, 0.61), 0.0).rgb * (1.0 - share);
-		seen /= sqrt(share * share + (1.0 - share) * (1.0 - share));
+			return smoothstep(0.0, 0.08, min(side.x, side.y));
+		}
+
+		stride *= 1.65;
 	}
 
-	return vec3(seen.xy * turn, seen.z);
+	return 0.0;
 }
 
-vec3 wave_weights(float rough) {
-	return strength * mix(vec3(1.0), mix(vec3(1.0, 0.6, 0.25), vec3(1.0, 1.25, 1.5), rough), patchy);
-}
+vec3 open_sky(vec3 dir) {
+	float toward = max(dot(dir, sun_direction), 0.0);
+	vec3 sky = mix(sky_horizon, sky_top, sqrt(clamp(dir.y, 0.0, 1.0)));
 
-float gust(vec2 at) {
-	return textureLod(gust_map, at, 0.0).r;
-}
-
-vec3 scene_at(vec2 uv, mat4 inverse_projection) {
-	float depth = texture(depth_map, uv).r;
-
-#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
-	vec4 view = inverse_projection * vec4(uv * 2.0 - 1.0, depth * 2.0 - 1.0, 1.0);
-#else
-	vec4 view = inverse_projection * vec4(uv * 2.0 - 1.0, depth, 1.0);
-#endif
-
-	return view.xyz / view.w;
+	return sky + sun_light * (pow(toward, 900.0) * 5.0 + pow(toward, 24.0) * 0.12);
 }
 
 void vertex() {
@@ -128,11 +96,9 @@ void vertex() {
 	float shore = clamp(water.a, 0.0, 1.0);
 	vec2 flow = water.gb * flow_mps;
 
-	swirl = spot + (vec2(gust(spot / 97.0), gust(spot.yx / 83.0 + 0.37)) - 0.5) * 1.6;
-	float breeze = gust((spot - wind_to * TIME * 1.3) / 67.0 + 0.7) * 0.65
-			+ gust((spot - wind_to * TIME * 2.1) / 23.0) * 0.35;
-	ruffled = smoothstep(ruffle - 0.09, ruffle + 0.09, breeze);
-	beat = TIME / 2.4 + gust(spot / 131.0) * 1.2;
+	swirl = warped(spot);
+	ruffled = rough_at(spot);
+	beat = beat_at(spot);
 
 	float calm = 1.0 - smoothstep(32.0, 48.0, away) * 0.5;
 	vec3 weight = wave_weights(ruffled);
@@ -224,14 +190,60 @@ void fragment() {
 
 	vec3 behind = scene_at(SCREEN_UV, INV_PROJECTION_MATRIX);
 
-	if (!FRONT_FACING) {
-		float cosine = abs(dot(normal, VIEW));
-		float window = smoothstep(0.60, 0.72, cosine);
-		vec3 sky = texture(screen_map, SCREEN_UV + bend.xy * 0.04).rgb * vec3(0.65, 0.92, 0.95);
+	if (!FRONT_FACING && (diving || CAMERA_POSITION_WORLD.y < world.y + 0.05)) {
+		vec3 ray = normalize(world - CAMERA_POSITION_WORLD);
+		vec3 face = normalize(vec3(slope.x, -1.0, slope.y));
+		if (dot(face, ray) > -0.02) {
+			face = normalize(mix(face, vec3(0.0, -1.0, 0.0), 0.7));
+		}
 
+		vec3 out_dir = refract(ray, face, window_eta);
+		float window = 0.0;
+		vec3 above = vec3(0.0);
+
+		if (dot(out_dir, out_dir) > 0.0) {
+			float exit = max(dot(out_dir, -face), 0.0);
+			window = (1.0 - pow(1.0 - exit, 5.0)) * smoothstep(0.0, 0.18, exit);
+			above = open_sky(out_dir);
+
+			vec2 near_uv = clamp(SCREEN_UV + bend.xy * 0.05, vec2(0.001), vec2(0.999));
+			float near_depth = textureLod(depth_map, near_uv, 0.0).r;
+			vec3 poking = view_at(near_uv, near_depth, INV_PROJECTION_MATRIX);
+
+			if (!is_sky(near_depth) && length(poking) > away
+					&& (INV_VIEW_MATRIX * vec4(poking, 1.0)).y > world.y + 0.08) {
+				above = textureLod(screen_map, near_uv, 0.0).rgb;
+			} else {
+				vec4 clip = PROJECTION_MATRIX * VIEW_MATRIX * vec4(out_dir, 0.0);
+				vec2 uv = clip.xy / max(clip.w, 0.0001) * 0.5 + 0.5;
+				vec2 side = min(uv, 1.0 - uv);
+
+				if (clip.w > 0.0 && side.x > 0.0 && side.y > 0.0) {
+					float depth = textureLod(depth_map, uv, 0.0).r;
+					bool open = is_sky(depth);
+					bool dry = open || (INV_VIEW_MATRIX * vec4(view_at(uv, depth, INV_PROJECTION_MATRIX), 1.0)).y > world.y + 0.08;
+					if (dry) {
+						above = mix(above, textureLod(screen_map, uv, 0.0).rgb, smoothstep(0.0, 0.07, min(side.x, side.y)));
+					}
+				}
+			}
+		}
+
+		vec3 down_dir = reflect(ray, face);
 		float shimmer = clamp(1.0 + dot(slope, vec2(2.4, 1.7)), 0.55, 1.8);
+		vec3 mirrored = water_light(down_dir) * shimmer;
 
-		ALBEDO = mix(body_color * shimmer, sky, window);
+		vec2 found = vec2(0.0);
+		float hit = march(VERTEX, (VIEW_MATRIX * vec4(down_dir, 0.0)).xyz, away < 40.0 ? 7 : 0,
+				PROJECTION_MATRIX, INV_PROJECTION_MATRIX, found);
+		if (hit > 0.0) {
+			vec3 met = scene_at(found, INV_PROJECTION_MATRIX);
+			vec3 echo = through_water(textureLod(screen_map, found, 0.0).rgb, distance(met, VERTEX), down_dir);
+			mirrored = mix(mirrored, echo * shimmer, hit);
+		}
+
+		float dim = exp(-max(map_level - CAMERA_POSITION_WORLD.y, 0.0) * 0.05);
+		ALBEDO = through_water(mix(mirrored, above, window), away, ray) * dim;
 		ALPHA = 1.0;
 	} else {
 		float straight = max(length(behind) - away, 0.0);
@@ -250,12 +262,8 @@ void fragment() {
 		float light = 1.0;
 
 		if (below > 0.02 && below < 4.0 && away < 35.0) {
-			vec2 lit_at = bed.xz + vec2(0.3, 0.2) * below;
-			float first = texture(waves, lit_at / 3.0).b;
-			float second = texture(waves, lit_at / 2.2 + vec2(0.5)).b;
-			float web = pow(1.0 - clamp(abs(first - second) * 36.0, 0.0, 1.0), 5.0);
-
-			light += caustics * (web - 0.2) * smoothstep(0.02, 0.2, below) * exp(-below * 0.7);
+			float web = caustic_web(bed, below, sun_direction.xz / max(sun_direction.y, 0.35));
+			light += caustics * web * (1.0 - smoothstep(20.0, 35.0, away));
 		}
 
 		vec3 through = exp(-absorption * (path + below * 0.5));
@@ -267,39 +275,12 @@ void fragment() {
 
 		vec3 bounce = reflect(-VIEW, normalize(mix(level, normal, 0.3)));
 		vec3 reflected = vec3(0.0);
-		float hit = 0.0;
-		vec3 probe = VERTEX;
-		float stride = 0.8;
 		float upward = (INV_VIEW_MATRIX * vec4(bounce, 0.0)).y;
 		int steps = mirror > 0.045 && upward < 0.42 && away < 70.0 ? 7 : 0;
-
-		for (int i = 0; i < steps; i++) {
-			probe += bounce * stride;
-
-			vec4 clip = PROJECTION_MATRIX * vec4(probe, 1.0);
-			if (clip.w <= 0.0) {
-				break;
-			}
-
-			vec2 uv = clip.xy / clip.w * 0.5 + 0.5;
-			if (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) {
-				break;
-			}
-
-			float depth = textureLod(depth_map, uv, 0.0).r;
-#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
-			depth = depth * 2.0 - 1.0;
-#endif
-			float past = (INV_PROJECTION_MATRIX[2][2] * depth + INV_PROJECTION_MATRIX[3][2])
-					/ (INV_PROJECTION_MATRIX[2][3] * depth + INV_PROJECTION_MATRIX[3][3]) - probe.z;
-			if (past > 0.0 && past < stride * 1.5 + 0.4) {
-				vec2 side = min(uv, 1.0 - uv);
-				hit = smoothstep(0.0, 0.08, min(side.x, side.y));
-				reflected = textureLod(screen_map, uv, 0.0).rgb;
-				break;
-			}
-
-			stride *= 1.65;
+		vec2 found = vec2(0.0);
+		float hit = march(VERTEX, bounce, steps, PROJECTION_MATRIX, INV_PROJECTION_MATRIX, found);
+		if (hit > 0.0) {
+			reflected = textureLod(screen_map, found, 0.0).rgb;
 		}
 
 		if (hit <= 0.0 && mirror > 0.07 && away > 8.0) {

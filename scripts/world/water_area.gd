@@ -72,6 +72,19 @@ static func is_near(point: Vector3, reach_m: float) -> bool:
 	return false
 
 
+static func over(point: Vector3) -> WaterArea:
+	var level: float = -INF
+	var found: WaterArea = null
+
+	for area in areas:
+		var height: float = area._height_at(point)
+		if height > level:
+			level = height
+			found = area
+
+	return found
+
+
 static func level_at(point: Vector3) -> float:
 	var level: float = -INF
 	flow_found = Vector3.ZERO

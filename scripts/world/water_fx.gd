@@ -5,6 +5,7 @@ extends Node
 const SURFACE: Shader = preload("res://shaders/world/water_surface.gdshader")
 const WAVES: Shader = preload("res://shaders/world/water_waves.gdshader")
 const RIPPLES: Shader = preload("res://shaders/world/water_ripples.gdshader")
+const UNDERWATER: Shader = preload("res://shaders/world/water_underwater.gdshader")
 
 const WIND: Vector2 = Vector2(0.8, 0.6)
 const FFT_SIZE: int = 128
@@ -30,7 +31,23 @@ const STIR_TO_MPS: float = 1.5
 
 const SEEN_M: float = 160.0
 const FOLLOW_M: float = 30.0
-const MURK_DENSITY: float = 0.09
+const LENS_M: float = 0.5
+const DIVING_M: float = 0.1
+const SHAPE_PARAMETERS: Array[StringName] = [
+	&"water_map",
+	&"map_origin",
+	&"map_size",
+	&"map_level",
+	&"strength",
+	&"ruffle",
+	&"patchy",
+	&"flow_mps",
+	&"ripple_scale",
+	&"ripples",
+	&"ripple_origin",
+	&"ripple_drift",
+	&"ripple_blend",
+]
 const ABSORPTION: Vector3 = Vector3(0.42, 0.09, 0.07)
 
 
@@ -68,7 +85,8 @@ var _lag_s: float = 0.0
 var _step_s: float = STEP_S
 var _quiet_s: float = SETTLE_S + 1.0
 var _time_s: float = 0.0
-var _murk: Environment
+var _screen: MeshInstance3D
+var _under: ShaderMaterial
 var _lit: bool = false
 
 
@@ -153,12 +171,15 @@ func _init() -> void:
 	_gusts.seamless = true
 	_gusts.noise = smooth
 
+	_build_underwater()
+
 
 func _process(delta: float) -> void:
 	var editing: bool = Engine.is_editor_hint()
 	var camera: Camera3D = _camera()
 	if camera == null or WaterArea.areas.is_empty():
 		_run_waves(false)
+		_screen.visible = false
 
 		return
 
@@ -250,7 +271,7 @@ func _materials_for(area: WaterArea) -> Array[ShaderMaterial]:
 		material.set_shader_parameter("lod_morph", Vector2(lod.y, lod.z))
 
 		if RenderingServer.get_current_rendering_method() == "gl_compatibility":
-			material.set_shader_parameter("caustics", 0.5)
+			material.set_shader_parameter("caustics", 0.55)
 
 		materials.append(material)
 
@@ -284,6 +305,34 @@ func _buffer(pixels: Vector2i, material: ShaderMaterial) -> SubViewport:
 	add_child(viewport)
 
 	return viewport
+
+
+func _build_underwater() -> void:
+	_under = ShaderMaterial.new()
+	_under.shader = UNDERWATER
+	_under.render_priority = -2
+	_under.set_shader_parameter("swell_map", _wave_tiles[0].get_texture())
+	_under.set_shader_parameter("waves", _wave_tiles[1].get_texture())
+	_under.set_shader_parameter("chop_map", _wave_tiles[2].get_texture())
+	_under.set_shader_parameter("gust_map", _gusts)
+	_under.set_shader_parameter("tile_m", TILE_M)
+	_under.set_shader_parameter("tile_turn", TILE_TURN)
+	_under.set_shader_parameter("wind_to", WIND)
+	_under.set_shader_parameter("ripple_m", RIPPLE_M)
+	if RenderingServer.get_current_rendering_method() == "gl_compatibility":
+		_under.set_shader_parameter("caustics", 1.5)
+
+	var quad := QuadMesh.new()
+	quad.size = Vector2(2.0, 2.0)
+
+	_screen = MeshInstance3D.new()
+	_screen.mesh = quad
+	_screen.material_override = _under
+	_screen.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_screen.custom_aabb = AABB(Vector3.ONE * -100000.0, Vector3.ONE * 200000.0)
+	_screen.visible = false
+
+	add_child(_screen)
 
 
 func _build_waves() -> void:
@@ -508,22 +557,27 @@ func _light(camera: Camera3D) -> void:
 			material.set_shader_parameter("sun_direction", direction)
 			material.set_shader_parameter("sun_light", sunlight)
 
+	_under.set_shader_parameter("sun_direction", direction)
 	_lit = true
 
 
 func _dive(camera: Camera3D) -> void:
-	var under: bool = camera.global_position.y < WaterArea.level_at(camera.global_position)
+	var eye: Vector3 = camera.global_position
+	var area: WaterArea = WaterArea.over(eye)
+	var level: float = WaterArea.level_at(eye)
 
-	if under and camera.environment == null:
-		var world: Environment = camera.get_world_3d().environment
-		if world == null:
-			return
+	var diving: bool = area != null and eye.y < level + DIVING_M
+	for body in WaterArea.areas:
+		for material in body.materials:
+			material.set_shader_parameter("diving", diving)
 
-		_murk = world.duplicate()
-		_murk.fog_enabled = true
-		_murk.fog_light_color = Color(0.06, 0.28, 0.3)
-		_murk.fog_density = MURK_DENSITY
-		_murk.fog_sky_affect = 0.0
-		camera.environment = _murk
-	elif not under and _murk != null and camera.environment == _murk:
-		camera.environment = null
+	_screen.visible = area != null and eye.y < level + LENS_M and not area.materials.is_empty()
+	if not _screen.visible:
+		return
+
+	for parameter in SHAPE_PARAMETERS:
+		_under.set_shader_parameter(parameter, area.materials[0].get_shader_parameter(parameter))
+
+	_under.set_shader_parameter("surface_y", level)
+	_under.set_shader_parameter("near_m", camera.near)
+	_under.set_shader_parameter("absorption", ABSORPTION * area.murk)

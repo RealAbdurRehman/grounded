@@ -4,9 +4,11 @@ extends RefCounted
 const VEHICLES: StringName = &"Vehicles"
 const ENGINE: StringName = &"Engine"
 const TRAFFIC: StringName = &"Traffic"
+const TIRES: StringName = &"Tires"
 
 const OPEN_HZ: float = 20000.0
 const CEILING_DB: float = -1.0
+const CARS_DB: float = -7.0
 
 
 class Settings extends RefCounted:
@@ -14,6 +16,7 @@ class Settings extends RefCounted:
 	var traffic_volume: float = 1.0
 	var turbo_volume: float = 1.0
 	var pop_volume: float = 1.0
+	var tire_volume: float = 1.0
 
 
 static var settings: Settings = Settings.new()
@@ -30,8 +33,11 @@ static func setup() -> void:
 	limiter.ceiling_db = CEILING_DB
 	AudioServer.add_bus_effect(vehicles, limiter)
 
-	_add_filter(_add_bus(ENGINE, VEHICLES))
-	_add_bus(TRAFFIC, VEHICLES)
+	var engine: int = _add_bus(ENGINE, VEHICLES)
+	_add_filter(engine)
+	AudioServer.set_bus_volume_db(engine, CARS_DB)
+	AudioServer.set_bus_volume_db(_add_bus(TRAFFIC, VEHICLES), CARS_DB)
+	_add_bus(TIRES, VEHICLES)
 
 
 static func muffle(bus: StringName, cutoff_hz: float) -> void:

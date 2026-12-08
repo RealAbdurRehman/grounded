@@ -1,6 +1,8 @@
 class_name Water
 extends RefCounted
 
+signal struck(speed_mps: float, area_m2: float)
+
 const DENSITY: float = 1000.0
 const METAL_DENSITY: float = 4000.0
 
@@ -60,6 +62,7 @@ const SLAM_MPS: float = 1.8
 const SLAM_RADIUS_SHARE: float = 0.8
 const SLAM_DEPTH_PER_MPS: float = 0.05
 const SLAM_MOST_M: float = 0.34
+const STRIKE_ALONG_SHARE: float = 0.25
 
 const WADE_PUSH_SHARE: float = 0.5
 const MOST_PUSH_M: float = 0.2
@@ -89,6 +92,7 @@ var intake_under: bool = false
 var engine_drowned: bool = false
 
 var buoyancy_n: float = 0.0
+var churn_w: float = 0.0
 
 var _vehicle: Vehicle
 
@@ -137,6 +141,7 @@ func step(delta: float) -> void:
 	var frame: Transform3D = _vehicle.global_transform.orthonormalized()
 
 	buoyancy_n = 0.0
+	churn_w = 0.0
 	_lift_moment = Vector3.ZERO
 	_drag = Vector3.ZERO
 
@@ -168,6 +173,7 @@ func _dry_off() -> void:
 
 	depth_m = 0.0
 	buoyancy_n = 0.0
+	churn_w = 0.0
 	intake_under = false
 
 	for wheel in _vehicle.wheels:
@@ -382,6 +388,7 @@ func _float_body(frame: Transform3D, delta: float, gravity: float) -> void:
 		var force: Vector3 = _bounded(frame.basis * drag, velocity.length(), share_kg, delta)
 		_vehicle.apply_force(force, arm)
 		_drag += force
+		churn_w += maxf(-force.dot(velocity), 0.0)
 
 
 func _step_wheels(delta: float, gravity: float) -> void:
@@ -443,6 +450,8 @@ func _step_wheels(delta: float, gravity: float) -> void:
 
 		_vehicle.apply_force(force, point - _vehicle.global_position)
 		_drag += force
+		churn_w += maxf(-force.dot(velocity), 0.0)
+		churn_w += face * PADDLE_SHARE * pow(absf(rim - along), 3.0)
 
 		var rolling: Vector3 = wheel.hub_basis().z
 		var reached: float = 1.0 - smoothstep(SUNK_FROM_M, SUNK_TO_M, level - (hub.y + radius))
@@ -524,7 +533,9 @@ func _slam(frame: Transform3D, slice: int, z: float, dip: float) -> void:
 		return
 
 	var point: Vector3 = frame * Vector3(0.0, _hull_middle.y, z)
-	var falling: float = -RoadCar.velocity_at(_vehicle, point).y
+	var velocity: Vector3 = RoadCar.velocity_at(_vehicle, point)
+	var falling: float = -velocity.y
+	_strike(velocity, 2.0 * _hull_half.x * _slice_m)
 	if falling <= SLAM_MPS:
 		return
 
@@ -539,6 +550,9 @@ func _enter(wheel: Wheel, at: Vector3, velocity: Vector3, under: float) -> void:
 	var before: float = _was_under.get(wheel, 0.0)
 	_was_under[wheel] = under
 
+	if before <= 0.01 and under > 0.01:
+		_strike(velocity, wheel.suspension_config.width_m() * wheel.suspension_config.wheel_radius * 2.0)
+
 	var falling: float = -velocity.y
 	var strength: float = falling + Vector2(velocity.x, velocity.z).length() * 0.22
 	var dived: bool = before <= 0.01 and under > 0.01 and strength > ENTRY_MPS
@@ -552,6 +566,11 @@ func _enter(wheel: Wheel, at: Vector3, velocity: Vector3, under: float) -> void:
 
 	var radius: float = wheel.suspension_config.wheel_radius
 	WaterFx.hit(Vector2(at.x, at.z), radius * 0.9, minf(0.04 + 0.03 * strength, 0.24))
+
+
+func _strike(velocity: Vector3, area_m2: float) -> void:
+	var along: float = Vector2(velocity.x, velocity.z).length()
+	struck.emit(maxf(-velocity.y, 0.0) + along * STRIKE_ALONG_SHARE, area_m2)
 
 
 func _wet_tire(wheel: Wheel, film_m: float) -> void:

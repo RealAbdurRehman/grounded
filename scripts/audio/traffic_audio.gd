@@ -7,6 +7,10 @@ const KEEP_M: float = 85.0
 const SORT_S: float = 0.25
 
 const ENGINE_DB: float = -1.0
+const ROLL_DB: float = -14.0
+const SKID_DB: float = -6.0
+const SKID_FROM_W: float = 5000.0
+const SKID_TO_W: float = 35000.0
 
 const RPM_SMOOTH_S: float = 0.07
 const POWER_SMOOTH_S: float = 0.08
@@ -19,6 +23,9 @@ class Heard extends RefCounted:
 	var car: AICar
 	var driver: AIDriver
 	var voice: EngineVoice
+	var roll: AudioStreamPlayer3D
+	var skid: AudioStreamPlayer3D
+	var surface: String = ""
 
 	var rpm: float = 800.0
 	var power: float = 0.0
@@ -119,6 +126,10 @@ func _add(driver: AIDriver) -> void:
 	add_child(voice)
 
 	heard.voice = voice
+	heard.roll = _tire_player(voice)
+	heard.skid = _tire_player(voice)
+	heard.skid.stream = RoadAudio.stream(&"skid")
+	heard.skid.play()
 	_heard.append(heard)
 
 
@@ -178,3 +189,44 @@ func _run(heard: Heard, delta: float) -> void:
 
 	heard.voice.global_position = car.global_position
 	heard.voice.run(heard.rpm, heard.power, 0.0, level)
+	_run_tires(heard)
+
+
+func _tire_player(parent: Node3D) -> AudioStreamPlayer3D:
+	var player := AudioStreamPlayer3D.new()
+	player.bus = AudioMix.TRAFFIC
+	player.unit_size = EngineVoice.UNIT_M
+	player.max_distance = EngineVoice.REACH_M
+	player.attenuation_filter_cutoff_hz = EngineVoice.MUFFLE_HZ
+	player.attenuation_filter_db = EngineVoice.MUFFLE_DB
+	player.doppler_tracking = AudioStreamPlayer3D.DOPPLER_TRACKING_PHYSICS_STEP
+	player.area_mask = 0
+	player.volume_db = EngineVoice.SILENT_DB
+	parent.add_child(player)
+
+	return player
+
+
+func _run_tires(heard: Heard) -> void:
+	var car: AICar = heard.car
+	var surface: String = RoadAudio.surface_key(car.wheels[0].surface)
+	if surface != heard.surface:
+		heard.surface = surface
+		var layers: Dictionary = RoadAudio.ROLL_DB[surface]
+		heard.roll.stream = RoadAudio.stream(layers.keys()[0])
+		heard.roll.play()
+
+	var speed: float = absf(car.speed_mps)
+	var volume: float = heard.fade * AudioMix.settings.traffic_volume * AudioMix.settings.tire_volume
+
+	var rolling: float = RoadAudio.rolling_amount(surface, speed)
+	heard.roll.volume_db = ROLL_DB + linear_to_db(maxf(rolling * volume, 0.0001))
+	heard.roll.pitch_scale = lerpf(0.78, 1.18, clampf(speed / 38.0, 0.0, 1.0))
+
+	var sliding: float = 0.0
+	if not car.on_rails:
+		sliding = smoothstep(SKID_FROM_W, SKID_TO_W, car.sliding_w)
+	if not RoadAudio.is_hard(car.wheels[0].surface):
+		sliding = 0.0
+
+	heard.skid.volume_db = SKID_DB + linear_to_db(maxf(sliding * volume, 0.0001))

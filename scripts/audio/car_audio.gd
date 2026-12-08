@@ -111,6 +111,7 @@ func _ready() -> void:
 	add_child(_voice)
 
 	_read_character(EngineBank.car_id(definition))
+	add_child(RoadAudio.new(_vehicle))
 	_rpm = _vehicle.engine_node.current_rpm
 	_gear = _vehicle.drivetrain_node.current_gear_index
 

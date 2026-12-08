@@ -15,4 +15,4 @@ cam_peak_rpm = 4000.0
 peak_end_rpm = 5150.0
 low_bandwidth = 1607.0
 flywheel_inertia = 0.22
-converter_stall_rpm = 3800.0
+converter_stall_rpm = 2800.0

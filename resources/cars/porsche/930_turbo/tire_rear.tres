@@ -20,3 +20,4 @@ core_to_air_w_k = 16.149580032749096
 tread_to_air_w_k = 22.60941204584873
 cold_pressure_kpa = 240.0
 design_pressure_kpa = 240.0
+combined_lat_strength = 0.15

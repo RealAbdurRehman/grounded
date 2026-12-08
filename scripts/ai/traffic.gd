@@ -149,6 +149,7 @@ func _ready() -> void:
 
 	_ready_to_drive = true
 	set_count(car_count)
+	add_child(TrafficAudio.new(self))
 
 
 func _exit_tree() -> void:

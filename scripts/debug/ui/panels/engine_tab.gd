@@ -2,6 +2,7 @@ class_name EngineTab
 extends DebugPanel
 
 var _engine: Tuner
+var _sound: Tuner
 
 
 func _build() -> void:
@@ -79,6 +80,22 @@ func _build() -> void:
 				"%.0f",
 				"Drag when off the throttle, in Nm.",
 			),
+		],
+	)
+
+	_sound = Tuner.new(
+		"Sound",
+		func() -> Object:
+			return AudioMix.settings,
+	)
+
+	_sound.group(
+		"Volume",
+		[
+			Tuner.slider(&"engine_volume", "Your car", 0.0, 2.0),
+			Tuner.slider(&"traffic_volume", "Traffic", 0.0, 2.0),
+			Tuner.slider(&"turbo_volume", "Turbo", 0.0, 2.0, "%.2f", "Whistle and blow-off."),
+			Tuner.slider(&"pop_volume", "Exhaust pops", 0.0, 2.0, "%.2f", "Crackles off the throttle."),
 		],
 	)
 
@@ -177,5 +194,6 @@ func draw() -> void:
 
 	Widgets.gap(0.6)
 	_engine.draw(true)
+	_sound.draw(false)
 
 	fit_end()

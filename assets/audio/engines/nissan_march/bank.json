@@ -1,0 +1,115 @@
+{
+ "cycle_samples": 2646,
+ "rate": 44100,
+ "idle": {
+  "file": "idle.wav",
+  "rpm": 750,
+  "gain_db": -7.37
+ },
+ "on": [
+  {
+   "file": "1500_on.wav",
+   "rpm": 1500,
+   "gain_db": -6.13
+  },
+  {
+   "file": "2300_on.wav",
+   "rpm": 2300,
+   "gain_db": -5.19
+  },
+  {
+   "file": "3200_on.wav",
+   "rpm": 3200,
+   "gain_db": -3.65
+  },
+  {
+   "file": "4200_on.wav",
+   "rpm": 4200,
+   "gain_db": -6.94
+  },
+  {
+   "file": "5200_on.wav",
+   "rpm": 5200,
+   "gain_db": -3.82
+  },
+  {
+   "file": "6100_on.wav",
+   "rpm": 6100,
+   "gain_db": -4.34
+  },
+  {
+   "file": "6800_on.wav",
+   "rpm": 6800,
+   "gain_db": -3.19
+  }
+ ],
+ "off": [
+  {
+   "file": "1500_off.wav",
+   "rpm": 1500,
+   "gain_db": -12.6
+  },
+  {
+   "file": "2300_off.wav",
+   "rpm": 2300,
+   "gain_db": -12.77
+  },
+  {
+   "file": "3200_off.wav",
+   "rpm": 3200,
+   "gain_db": -12.37
+  },
+  {
+   "file": "4200_off.wav",
+   "rpm": 4200,
+   "gain_db": -12.06
+  },
+  {
+   "file": "5200_off.wav",
+   "rpm": 5200,
+   "gain_db": -10.39
+  },
+  {
+   "file": "6100_off.wav",
+   "rpm": 6100,
+   "gain_db": -11.15
+  },
+  {
+   "file": "6800_off.wav",
+   "rpm": 6800,
+   "gain_db": -9.34
+  }
+ ],
+ "limiter": {
+  "file": "limiter.wav",
+  "rpm": 7000,
+  "gain_db": -1.97
+ },
+ "on_match": [
+  0.636,
+  0.688,
+  0.781,
+  0.889,
+  0.987,
+  0.981,
+  0.936
+ ],
+ "off_match": [
+  0.663,
+  0.74,
+  0.816,
+  0.946,
+  0.993,
+  0.986,
+  0.979
+ ],
+ "load_match": [
+  0.977,
+  0.978,
+  0.955,
+  0.995,
+  0.998,
+  0.996,
+  0.983
+ ]
+}

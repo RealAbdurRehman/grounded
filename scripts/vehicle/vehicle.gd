@@ -176,6 +176,8 @@ func _ready() -> void:
 
 	tire_rut = TireRut.new(self)
 
+	add_child(CarAudio.new(self))
+
 
 func _sync_center_of_mass() -> void:
 	var local_com: Vector3 = to_local(center_of_mass_node.global_position)

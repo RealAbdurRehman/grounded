@@ -405,6 +405,10 @@ func power_factor() -> float:
 	return lerpf(WEAK_POWER, 1.0, engine_health()) * lerpf(1.0, LIMP_POWER, hot) * _misfire
 
 
+func is_misfiring() -> bool:
+	return _misfire < 1.0
+
+
 func boost_factor() -> float:
 	return 1.0 - BOOST_LOSS * damage[Part.INTERCOOLER]
 

@@ -7,18 +7,12 @@
 [ext_resource type="Shader" uid="uid://b2f2mfdk4fp0y" path="res://shaders/world/terrain3d.gdshader" id="5_0wrxw"]
 [ext_resource type="Script" uid="uid://bhgsn172bgcop" path="res://scripts/ai/traffic.gd" id="5_gjqbc"]
 [ext_resource type="Terrain3DAssets" uid="uid://bca3v302tpm7r" path="res://resources/terrain/terrain_assets.tres" id="6_cmg7y"]
-[ext_resource type="PackedScene" uid="uid://d3sr0a7dxfkr8" path="res://addons/terrain_3d/extras/particle_example/Terrain3DParticles.tscn" id="7_sygq6"]
 [ext_resource type="Texture2D" uid="uid://cbv4iwr77qvoy" path="res://assets/textures/surfaces/grass/diff.jpg" id="7_uv1ii"]
-[ext_resource type="Material" uid="uid://b8srgfspwquqn" path="res://resources/terrain/grass_process.tres" id="8_0wrxw"]
 [ext_resource type="Texture2D" uid="uid://c4iuxf2c8214a" path="res://assets/textures/surfaces/grass/nor.jpg" id="8_omnnp"]
 [ext_resource type="Texture2D" uid="uid://c7ma8ggfipg" path="res://assets/textures/surfaces/grass/arm.jpg" id="9_0lynf"]
-[ext_resource type="ArrayMesh" uid="uid://dlldcuyq3q8ip" path="res://resources/terrain/grass_blades.res" id="9_cmg7y"]
 [ext_resource type="Script" uid="uid://bxp3i4cnonh8y" path="res://addons/road-generator/nodes/road_manager.gd" id="10_3nvqb"]
-[ext_resource type="Shader" uid="uid://cy4ofdl6jhhf2" path="res://shaders/world/terrain_grass.gdshader" id="10_nqe8x"]
 [ext_resource type="Shader" uid="uid://bscmjgbkbkjtl" path="res://shaders/world/road.gdshader" id="11_sabdx"]
-[ext_resource type="Material" uid="uid://cp2eoji740h4b" path="res://resources/terrain/grass_far_process.tres" id="11_sh7a8"]
 [ext_resource type="Texture2D" uid="uid://cbp36dfkn5lf0" path="res://assets/textures/surfaces/asphalt/diff.jpg" id="12_6dbdd"]
-[ext_resource type="ArrayMesh" uid="uid://d2fgnacdj8ddm" path="res://resources/terrain/grass_tufts.res" id="12_7mx70"]
 [ext_resource type="Texture2D" uid="uid://dw2fxo5lrwyag" path="res://addons/road-generator/resources/road_texture@2x.png" id="13_vpa7e"]
 [ext_resource type="Texture2D" uid="uid://dm03i2jucylwn" path="res://assets/textures/surfaces/asphalt/nor.jpg" id="14_8w2e3"]
 [ext_resource type="Texture2D" uid="uid://bodfe2icc81qm" path="res://assets/textures/surfaces/asphalt/arm.jpg" id="15_qx2iy"]
@@ -182,17 +176,6 @@ world_background = 0
 macro_variation_enabled = true
 shader_override_enabled = true
 shader_override = ExtResource("5_0wrxw")
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_2m0ga"]
-render_priority = 0
-shader = ExtResource("10_nqe8x")
-shader_parameter/wind_direction = Vector2(1, 1)
-shader_parameter/root_shade = Vector3(0.72, 0.75, 0.64)
-shader_parameter/tip_tint = Vector3(1.32, 1.42, 0.98)
-shader_parameter/green_bias = Vector3(0.86, 1.08, 0.72)
-shader_parameter/green_share = 0.45
-shader_parameter/variation = 0.22
-shader_parameter/backlight_color = Vector3(0.14, 0.16, 0.06)
 
 [node name="TerrainTest" type="Node3D" unique_id=1396527195]
 
@@ -1943,26 +1926,5 @@ displacement_sharpness = 0.5
 free_editor_textures = false
 top_level = true
 metadata/_edit_lock_ = true
-
-[node name="Grass" parent="Terrain3D" unique_id=429561538 node_paths=PackedStringArray("terrain") groups=["rut_receivers"] instance=ExtResource("7_sygq6")]
-rows = 47
-amount = 2209
-terrain = NodePath("..")
-instance_spacing = 0.296875
-cell_width = 14.0
-grid_width = 3
-process_material = ExtResource("8_0wrxw")
-mesh = ExtResource("9_cmg7y")
-mesh_material_override = SubResource("ShaderMaterial_2m0ga")
-
-[node name="GrassFar" parent="Terrain3D" unique_id=1304063584 node_paths=PackedStringArray("terrain") groups=["rut_receivers"] instance=ExtResource("7_sygq6")]
-rows = 40
-amount = 1600
-terrain = NodePath("..")
-instance_spacing = 0.5
-cell_width = 20.0
-process_material = ExtResource("11_sh7a8")
-mesh = ExtResource("12_7mx70")
-mesh_material_override = SubResource("ShaderMaterial_2m0ga")
 
 [editable path="Telemetry"]

@@ -4,23 +4,15 @@ extends EditorScript
 const DATA_DIR: String = "res://resources/terrain"
 const ASSETS_PATH: String = DATA_DIR + "/terrain_assets.tres"
 const WATER_MESH_PATH: String = DATA_DIR + "/river_water.res"
-const GRASS_PROCESS_PATH: String = DATA_DIR + "/grass_process.tres"
-const GRASS_FAR_PROCESS_PATH: String = DATA_DIR + "/grass_far_process.tres"
-const GRASS_BLADES_PATH: String = DATA_DIR + "/grass_blades.res"
-const GRASS_TUFTS_PATH: String = DATA_DIR + "/grass_tufts.res"
 const TEXTURE_DIR: String = "res://assets/textures/terrain/"
 const TERRAIN_SHADER: String = "res://shaders/world/terrain3d.gdshader"
 const WATER_SCRIPT: String = "res://scripts/world/water_area.gd"
-const GRASS_SHADER: String = "res://shaders/world/terrain_grass.gdshader"
-const GRASS_PROCESS_SHADER: String = "res://shaders/world/terrain_grass_process.gdshader"
 const PROP_SHADER: String = "res://shaders/world/faded_prop.gdshader"
 const ROCK_SCENE: String = "res://assets/models/rocks/rock_moss_set_01/rock_moss_set_01_1k.gltf"
 const ROCK_MESH_DIR: String = "res://assets/models/rocks/rock_moss_set_01/"
 const TREE_DIR: String = "res://assets/models/trees/"
 const PLANT_DIR: String = "res://assets/models/plants/"
 
-const PARTICLES: String = "res://addons/terrain_3d/extras/particle_example/Terrain3DParticles.tscn"
-const PARTICLE_PROCESS: String = "res://addons/terrain_3d/extras/particle_example/process_material.tres"
 
 const ROAD_MANAGER: String = "res://addons/road-generator/nodes/road_manager.gd"
 const ROAD_CONTAINER: String = "res://addons/road-generator/nodes/road_container.gd"
@@ -182,20 +174,6 @@ const STONE_FADE_M: Vector2 = Vector2(36.0, 44.0)
 
 const TRAFFIC_CARS: int = 3
 
-const GRASS_LAYERS: Array[Dictionary] = [
-	{
-		"name": "Grass", "process": GRASS_PROCESS_PATH, "mesh": GRASS_BLADES_PATH,
-		"blades": 7, "segments": 3, "width": 0.016, "spread": 0.06,
-		"spacing": 0.3, "cell": 14.0, "grid": 3, "min_dist": 0.0, "fade": 0.85,
-	},
-	{
-		"name": "GrassFar", "process": GRASS_FAR_PROCESS_PATH, "mesh": GRASS_TUFTS_PATH,
-		"blades": 4, "segments": 1, "width": 0.05, "spread": 0.09,
-		"spacing": 0.5, "cell": 20.0, "grid": 5, "min_dist": 18.0, "fade": 0.6,
-	},
-]
-const GRASS_DENSITY: Dictionary = { GRASS: 0.55, GRASS_GREEN: 1.0 }
-const GRASS_HEIGHT: Dictionary = { GRASS: 0.62, GRASS_GREEN: 1.0 }
 const TREE_DENSITY: float = 0.4
 const TREE_ROAD_GAP_M: float = 20.0
 
@@ -257,7 +235,6 @@ func _run() -> void:
 	_place_rocks(terrain)
 	if FOLIAGE:
 		_place_plants(terrain)
-		_add_grass(terrain)
 	_add_water()
 	_add_props()
 	_add_scene_nodes(terrain)
@@ -1913,126 +1890,6 @@ func _rasterize(a: Vector3, b: Vector3, c: Vector3, cap: PackedFloat32Array, tou
 				if cap[v] == INF:
 					touched.append(v)
 				cap[v] = y
-
-
-func _add_grass(terrain: Terrain3D) -> void:
-	var colors := PackedVector3Array()
-	var density := PackedFloat32Array()
-	var height := PackedFloat32Array()
-	colors.resize(32)
-	density.resize(32)
-	height.resize(32)
-
-	for t in TEXTURE_COUNT:
-		colors[t] = _paint_color(TEXTURES[t])
-		density[t] = GRASS_DENSITY.get(t, 0.0)
-		height[t] = GRASS_HEIGHT.get(t, 0.0)
-
-	var blades := ShaderMaterial.new()
-	blades.shader = load(GRASS_SHADER)
-
-	for layer: Dictionary in GRASS_LAYERS:
-		var mesh: ArrayMesh = _grass_mesh(layer["blades"], layer["segments"], layer["width"], layer["spread"])
-		ResourceSaver.save(mesh, layer["mesh"])
-		mesh.take_over_path(layer["mesh"])
-
-		var process := (load(PARTICLE_PROCESS) as ShaderMaterial).duplicate(true) as ShaderMaterial
-		process.shader = load(GRASS_PROCESS_SHADER)
-		process.set_shader_parameter("ruts", false)
-		process.set_shader_parameter("texture_filter", -1)
-		process.set_shader_parameter("paint_colors", colors)
-		process.set_shader_parameter("paint_density", density)
-		process.set_shader_parameter("paint_height", height)
-		process.set_shader_parameter("min_dist", layer["min_dist"])
-		process.set_shader_parameter("position_offset", Vector3.ZERO)
-		process.set_shader_parameter("min_scale", Vector3(1.0, 0.22, 1.0))
-		process.set_shader_parameter("max_scale", Vector3(1.0, 0.46, 1.0))
-		process.set_shader_parameter("clod_scale_boost", 0.12)
-		process.set_shader_parameter("distance_fade_ammount", layer["fade"])
-		process.set_shader_parameter("surface_slope_min", 0.75)
-		ResourceSaver.save(process, layer["process"])
-		process.take_over_path(layer["process"])
-
-		var grass := (load(PARTICLES) as PackedScene).instantiate(PackedScene.GEN_EDIT_STATE_INSTANCE) as Node3D
-		grass.name = layer["name"]
-		terrain.add_child(grass, true)
-		grass.owner = _root
-		grass.add_to_group(&"rut_receivers", true)
-		grass.set("process_material", process)
-		grass.set("mesh", mesh)
-		grass.set("mesh_material_override", blades)
-		grass.set("instance_spacing", layer["spacing"])
-		grass.set("cell_width", layer["cell"])
-		grass.set("grid_width", layer["grid"])
-		grass.set("shadow_mode", GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
-
-
-func _paint_color(spec: Dictionary) -> Vector3:
-	var image := Image.load_from_file(ProjectSettings.globalize_path(TEXTURE_DIR + spec["file"] + "_alb_ht.webp"))
-	image.convert(Image.FORMAT_RGBA8)
-	image.resize(16, 16, Image.INTERPOLATE_BILINEAR)
-
-	var total := Color(0.0, 0.0, 0.0)
-	for y in 16:
-		for x in 16:
-			total += image.get_pixel(x, y)
-
-	var tint: Color = spec["color"]
-	return Vector3(total.r * tint.r, total.g * tint.g, total.b * tint.b) / 256.0
-
-
-func _grass_mesh(count: int, segments: int, width: float, spread: float) -> ArrayMesh:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 7919 + count
-
-	var points := PackedVector3Array()
-	var normals := PackedVector3Array()
-	var uvs := PackedVector2Array()
-	var order := PackedInt32Array()
-
-	for blade in count:
-		var around: float = TAU * (float(blade) + rng.randf_range(-0.3, 0.3)) / count
-		var out := Vector3(cos(around), 0.0, sin(around))
-		var root: Vector3 = out * rng.randf_range(0.2, 1.0) * spread
-		var facing: float = rng.randf_range(0.0, TAU)
-		var side := Vector3(cos(facing), 0.0, sin(facing))
-		var normal: Vector3 = side.cross(Vector3.UP).normalized()
-		var tall: float = rng.randf_range(0.62, 1.0)
-		var lean: float = rng.randf_range(0.12, 0.38) * tall
-		var wide: float = width * rng.randf_range(0.75, 1.25)
-		var tag: float = rng.randf()
-		var first: int = points.size()
-
-		for row in segments:
-			var t: float = float(row) / segments
-			var middle: Vector3 = root + Vector3.UP * t * tall + out * lean * t * t
-			var half: float = wide * 0.5 * pow(1.0 - t, 0.7)
-			for edge in [-1.0, 1.0]:
-				points.append(middle + side * half * edge)
-				normals.append(normal)
-				uvs.append(Vector2(tag, t))
-
-		points.append(root + Vector3.UP * tall + out * lean)
-		normals.append(normal)
-		uvs.append(Vector2(tag, 1.0))
-
-		for row in segments - 1:
-			var at: int = first + row * 2
-			order.append_array([at, at + 1, at + 3, at, at + 3, at + 2])
-
-		var last: int = first + (segments - 1) * 2
-		order.append_array([last, last + 1, points.size() - 1])
-
-	var arrays: Array = []
-	arrays.resize(Mesh.ARRAY_MAX)
-	arrays[Mesh.ARRAY_VERTEX] = points
-	arrays[Mesh.ARRAY_NORMAL] = normals
-	arrays[Mesh.ARRAY_TEX_UV] = uvs
-	arrays[Mesh.ARRAY_INDEX] = order
-
-	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	return mesh
 
 
 func _add_scene_nodes(terrain: Terrain3D) -> void:

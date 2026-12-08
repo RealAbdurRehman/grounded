@@ -35,11 +35,15 @@ var _judge: bool = false
 
 func _ready() -> void:
 	get_tree().node_added.connect(_on_node_added)
+	_stop_mouse_viewports.call_deferred()
 
 	if RenderingServer.get_current_rendering_method() == "forward_plus":
 		get_viewport().scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR
 
-	_target_ms = maxf(1000.0 / maxf(DisplayServer.screen_get_refresh_rate(), 30.0), SHORTEST_TARGET_MS)
+	_target_ms = maxf(
+		1000.0 / maxf(DisplayServer.screen_get_refresh_rate(), 30.0),
+		SHORTEST_TARGET_MS,
+	)
 	_smooth_ms = _target_ms
 
 	var window: Vector2i = DisplayServer.window_get_size()
@@ -52,7 +56,10 @@ func _apply(target: float) -> void:
 		return
 
 	scale = target
-	print("RenderQuality: 3D scale %.2f (smoothed frame %.1f ms, target %.1f ms)" % [scale, _smooth_ms, _target_ms])
+	print(
+		"RenderQuality: 3D scale %.2f (smoothed frame %.1f ms, target %.1f ms)"
+		% [scale, _smooth_ms, _target_ms]
+	)
 
 	var viewport: Viewport = get_viewport()
 	viewport.scaling_3d_scale = scale
@@ -113,10 +120,21 @@ func _process(delta: float) -> void:
 		_calm_s = 0.0
 
 
+func _stop_mouse_viewports() -> void:
+	for node in get_tree().root.find_children("MouseViewport", "SubViewport", true, false):
+		(node as SubViewport).render_target_update_mode = SubViewport.UPDATE_DISABLED
+
+
 func _on_node_added(node: Node) -> void:
+	if node.name == &"MouseViewport":
+		_stop_mouse_viewports.call_deferred()
+
 	var sun := node as DirectionalLight3D
 	if sun == null:
 		return
 
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
-	sun.directional_shadow_max_distance = minf(sun.directional_shadow_max_distance, SHADOW_DISTANCE_M)
+	sun.directional_shadow_max_distance = minf(
+		sun.directional_shadow_max_distance,
+		SHADOW_DISTANCE_M,
+	)

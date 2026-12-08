@@ -76,7 +76,8 @@ void vertex() {
 }
 
 void fragment() {
-	TerrainLook look = terrain_look(UV, UV2, dFdxCoarse(v_vertex), dFdyCoarse(v_vertex));
+	vec2 uv = UV;
+	TerrainLook look = terrain_look(uv, UV2, dFdxCoarse(v_vertex), dFdyCoarse(v_vertex));
 
 	NORMAL = mat3(VIEW_MATRIX) * look.normal;
 	TANGENT = mat3(VIEW_MATRIX) * look.tangent;

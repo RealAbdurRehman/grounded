@@ -7,4 +7,5 @@ script = ExtResource("1_61bbu")
 drag_coefficient = 0.32
 side_force_coefficient = 2.0
 side_force_height_m = 0.26639999999999997
-downforce_coefficient = -0.1
+downforce_coefficient = -0.08
+frontal_area = 2.19

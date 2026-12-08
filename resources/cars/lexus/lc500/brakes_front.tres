@@ -4,4 +4,4 @@
 
 [resource]
 script = ExtResource("1_lptin")
-max_torque_nm = 2330.0
+max_torque_nm = 3350.0

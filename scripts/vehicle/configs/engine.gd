@@ -14,6 +14,10 @@ extends Resource
 ## RPM where engine makes highest torque.
 @export var cam_peak_rpm: float = 4000.0
 
+@export var peak_end_rpm: float = 0.0
+
+@export var low_bandwidth: float = 0.0
+
 ## How wide the torque curve is.
 @export var bandwidth: float = 3000.0
 
@@ -38,7 +42,8 @@ extends Resource
 
 
 func torque_nm(rpm: float, peak_nm: float) -> float:
-	var diff_rpm: float = rpm - cam_peak_rpm
-	var exponent: float = -pow(falloff * diff_rpm, 2.0) / maxf(pow(bandwidth, 2.0), 1.0)
+	var diff_rpm: float = rpm - clampf(rpm, cam_peak_rpm, maxf(peak_end_rpm, cam_peak_rpm))
+	var width: float = low_bandwidth if diff_rpm < 0.0 and low_bandwidth > 0.0 else bandwidth
+	var exponent: float = -pow(falloff * diff_rpm, 2.0) / maxf(pow(width, 2.0), 1.0)
 
 	return maxf(displacement + (peak_nm - displacement) * exp(exponent), 0.0)

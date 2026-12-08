@@ -5,6 +5,6 @@
 [resource]
 script = ExtResource("1_o2ey1")
 type = 2
-preload_nm = 80.0
-power_lock = 0.45
-coast_lock = 0.25
+preload_nm = 40.0
+power_lock = 0.4
+coast_lock = 0.2

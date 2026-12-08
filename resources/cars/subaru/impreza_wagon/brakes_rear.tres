@@ -4,5 +4,5 @@
 
 [resource]
 script = ExtResource("1_eqn4e")
-max_torque_nm = 670.0
-handbrake_torque_nm = 1010.0
+max_torque_nm = 850.0
+handbrake_torque_nm = 1280.0

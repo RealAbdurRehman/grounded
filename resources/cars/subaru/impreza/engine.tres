@@ -4,12 +4,15 @@
 
 [resource]
 script = ExtResource("1_a3ff8")
-displacement = 145.2
+displacement = 130.0
 boost = 363.0
 cam_peak_rpm = 3200.0
-bandwidth = 5458.0
+bandwidth = 2928.0
 max_rpm = 7700.0
 idle_rpm = 800.0
 rev_limiter_rpm = 7500.0
-flywheel_inertia = 0.16
-engine_braking_factor = 51.0
+flywheel_inertia = 0.17
+engine_braking_factor = 48.0
+peak_end_rpm = 4800.0
+low_bandwidth = 1568.0
+converter_stall_rpm = 4300.0

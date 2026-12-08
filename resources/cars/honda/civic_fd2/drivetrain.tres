@@ -7,10 +7,10 @@
 
 [resource]
 script = ExtResource("4_hsdod")
-drivetrain_efficiency = 0.9
-gear_ratios = Array[float]([-3.0, 0.0, 3.267, 2.13, 1.517, 1.147, 0.921, 0.738])
-final_drive_ratio = 4.764
-auto_upshift_rpm = 7840.0
+drivetrain_efficiency = 0.91
+gear_ratios = Array[float]([-3.583, 0.0, 3.266, 2.13, 1.517, 1.147, 0.921, 0.738])
+final_drive_ratio = 5.062
+auto_upshift_rpm = 8200.0
 auto_downshift_rpm = 1615.0
 auto_light_upshift_rpm = 3528.0
 auto_kickdown_rpm = 4200.0

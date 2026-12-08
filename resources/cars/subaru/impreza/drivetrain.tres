@@ -7,13 +7,14 @@
 
 [resource]
 script = ExtResource("4_h55j5")
-gear_ratios = Array[float]([-3.545, 0.0, 3.083, 2.062, 1.545, 1.151, 0.825])
+gear_ratios = Array[float]([-3.416, 0.0, 3.083, 2.062, 1.545, 1.151, 0.825])
 final_drive_ratio = 4.444
-auto_upshift_rpm = 5880.0
+auto_upshift_rpm = 6800.0
 auto_downshift_rpm = 1520.0
 auto_light_upshift_rpm = 3150.0
 auto_kickdown_rpm = 3750.0
 front_differential = ExtResource("2_44vmv")
 rear_differential = ExtResource("3_e4jvi")
 center_differential = ExtResource("1_ydgu0")
-center_front_torque_share = 0.45
+center_front_torque_share = 0.38
+drivetrain_efficiency = 0.85

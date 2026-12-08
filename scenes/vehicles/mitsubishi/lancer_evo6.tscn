@@ -10,11 +10,13 @@
 [ext_resource type="Resource" path="res://resources/cars/mitsubishi/lancer_evo6/suspension_rear.tres" id="8_rear"]
 [ext_resource type="Resource" path="res://resources/cars/mitsubishi/lancer_evo6/tire.tres" id="9_tire"]
 [ext_resource type="Resource" path="res://resources/cars/mitsubishi/lancer_evo6/tire_rear.tres" id="10_tire_rear"]
+[ext_resource type="Resource" path="res://resources/assists/abs_only.tres" id="30_assists"]
 
 [node name="Vehicle" unique_id=429220544 instance=ExtResource("1_base")]
 inertia = Vector3(1906, 2049, 524)
 config = ExtResource("2_chassis")
 aero_config = ExtResource("3_aero")
+assists_config = ExtResource("30_assists")
 
 [node name="Body" parent="." index="0" unique_id=453940726]
 definition = ExtResource("4_def")
@@ -51,4 +53,4 @@ tire_model = ExtResource("10_tire_rear")
 rolling_resistance_coef = 0.012
 
 [node name="CenterOfMass" parent="Markers" parent_id_path=PackedInt32Array(111010334) index="0" unique_id=779543473]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.28348, -0.25103)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.268, -0.25103)

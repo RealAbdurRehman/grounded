@@ -4,12 +4,15 @@
 
 [resource]
 script = ExtResource("1_wj8xc")
-displacement = 118.3
+displacement = 110.0
 boost = 215.0
 cam_peak_rpm = 6100.0
-bandwidth = 3984.0
+bandwidth = 3068.0
 max_rpm = 8600.0
 idle_rpm = 850.0
 rev_limiter_rpm = 8400.0
 flywheel_inertia = 0.13
-engine_braking_factor = 30.0
+engine_braking_factor = 42.0
+peak_end_rpm = 6650.0
+low_bandwidth = 5198.0
+converter_stall_rpm = 4500.0

@@ -4,8 +4,8 @@
 
 [resource]
 script = ExtResource("1_1k1vl")
-frontal_area = 2.0
-drag_coefficient = 0.34
+frontal_area = 2.1
+drag_coefficient = 0.32
 side_force_coefficient = 2.0
 side_force_height_m = 0.3204
 downforce_coefficient = -0.1

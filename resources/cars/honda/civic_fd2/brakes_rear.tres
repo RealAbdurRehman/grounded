@@ -4,5 +4,5 @@
 
 [resource]
 script = ExtResource("1_xrenm")
-max_torque_nm = 600.0
-handbrake_torque_nm = 900.0
+max_torque_nm = 760.0
+handbrake_torque_nm = 1140.0

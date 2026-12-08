@@ -4,14 +4,16 @@
 
 [resource]
 script = ExtResource("1_ro5cx")
-displacement = 270.0
+displacement = 280.0
 boost = 540.0
 cam_peak_rpm = 4800.0
-bandwidth = 4191.0
+bandwidth = 3179.0
 max_rpm = 7500.0
 idle_rpm = 650.0
 rev_limiter_rpm = 7300.0
 flywheel_inertia = 0.25
-engine_braking_factor = 76.0
+engine_braking_factor = 100.0
 converter_stall_rpm = 2400.0
 converter_torque_ratio = 1.8
+peak_end_rpm = 5350.0
+low_bandwidth = 4018.0

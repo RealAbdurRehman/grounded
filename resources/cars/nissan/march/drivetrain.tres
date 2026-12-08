@@ -7,10 +7,10 @@
 
 [resource]
 script = ExtResource("4_e72ti")
-drivetrain_efficiency = 0.9
-gear_ratios = Array[float]([-3.417, 0.0, 3.333, 1.955, 1.286, 0.926, 0.733])
-final_drive_ratio = 4.214
-auto_upshift_rpm = 6664.0
+drivetrain_efficiency = 0.91
+gear_ratios = Array[float]([-3.545, 0.0, 3.727, 2.047, 1.392, 1.029, 0.82])
+final_drive_ratio = 4.066
+auto_upshift_rpm = 6900.0
 auto_downshift_rpm = 1425.0
 auto_light_upshift_rpm = 2940.0
 auto_kickdown_rpm = 3500.0

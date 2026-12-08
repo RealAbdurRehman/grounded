@@ -6,7 +6,7 @@
 
 [resource]
 script = ExtResource("3_wsxrk")
-vehicle_mass = 2040.0
+vehicle_mass = 2015.0
 throttle_ramp_speed = 5.0
 max_steer_angle_deg = 36.0
 ackermann_factor = 0.9

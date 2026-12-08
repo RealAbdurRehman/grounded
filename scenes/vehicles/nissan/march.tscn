@@ -10,11 +10,13 @@
 [ext_resource type="Resource" path="res://resources/cars/nissan/march/suspension_rear.tres" id="8_rear"]
 [ext_resource type="Resource" path="res://resources/cars/nissan/march/tire.tres" id="9_tire"]
 [ext_resource type="Resource" path="res://resources/cars/nissan/march/tire_rear.tres" id="10_tire_rear"]
+[ext_resource type="Resource" path="res://resources/assists/abs_only.tres" id="30_assists"]
 
 [node name="Vehicle" unique_id=429220544 instance=ExtResource("1_base")]
-inertia = Vector3(1139, 1171, 455)
+inertia = Vector3(1071, 1101, 428)
 config = ExtResource("2_chassis")
 aero_config = ExtResource("3_aero")
+assists_config = ExtResource("30_assists")
 
 [node name="Body" parent="." index="0" unique_id=453940726]
 definition = ExtResource("4_def")
@@ -53,4 +55,4 @@ is_driven = false
 rolling_resistance_coef = 0.013
 
 [node name="CenterOfMass" parent="Markers" parent_id_path=PackedInt32Array(111010334) index="0" unique_id=779543473]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.38296, -0.31733)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.354, -0.29292)

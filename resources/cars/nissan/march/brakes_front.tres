@@ -4,4 +4,4 @@
 
 [resource]
 script = ExtResource("1_e3r0w")
-max_torque_nm = 890.0
+max_torque_nm = 1250.0

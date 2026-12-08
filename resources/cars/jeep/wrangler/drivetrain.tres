@@ -7,11 +7,11 @@
 
 [resource]
 script = ExtResource("4_4dpja")
-drivetrain_efficiency = 0.86
-gear_ratios = Array[float]([-3.53, 0.0, 4.71, 3.14, 2.1, 1.67, 1.29, 1.0, 0.84, 0.67])
+drivetrain_efficiency = 0.85
+gear_ratios = Array[float]([-3.3, 0.0, 4.71, 3.14, 2.1, 1.67, 1.29, 1.0, 0.84, 0.67])
 final_drive_ratio = 4.1
 shift_delay_seconds = 0.15
-auto_upshift_rpm = 6272.0
+auto_upshift_rpm = 6400.0
 auto_downshift_rpm = 1330.0
 auto_light_upshift_rpm = 2772.0
 auto_kickdown_rpm = 3300.0

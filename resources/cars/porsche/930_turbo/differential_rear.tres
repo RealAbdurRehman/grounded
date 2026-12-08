@@ -5,6 +5,6 @@
 [resource]
 script = ExtResource("1_3od3d")
 type = 2
-preload_nm = 30.0
-power_lock = 0.25
-coast_lock = 0.1
+preload_nm = 50.0
+power_lock = 0.3
+coast_lock = 0.25

@@ -53,4 +53,4 @@ tire_model = ExtResource("10_tire_rear")
 rolling_resistance_coef = 0.012
 
 [node name="CenterOfMass" parent="Markers" parent_id_path=PackedInt32Array(111010334) index="0" unique_id=779543473]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.27946, -0.05663)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.271, -0.05663)

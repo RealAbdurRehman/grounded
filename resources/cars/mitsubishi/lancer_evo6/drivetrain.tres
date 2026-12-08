@@ -9,7 +9,7 @@
 script = ExtResource("4_c4rq7")
 gear_ratios = Array[float]([-3.416, 0.0, 2.785, 1.95, 1.407, 1.031, 0.761])
 final_drive_ratio = 4.529
-auto_upshift_rpm = 6370.0
+auto_upshift_rpm = 6900.0
 auto_downshift_rpm = 1615.0
 auto_light_upshift_rpm = 3066.0
 auto_kickdown_rpm = 3650.0
@@ -17,3 +17,4 @@ front_differential = ExtResource("2_lw0vo")
 rear_differential = ExtResource("3_fhn37")
 center_differential = ExtResource("1_dny27")
 center_front_torque_share = 0.5
+drivetrain_efficiency = 0.85

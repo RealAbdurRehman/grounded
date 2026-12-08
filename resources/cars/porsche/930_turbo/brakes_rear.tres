@@ -4,5 +4,5 @@
 
 [resource]
 script = ExtResource("1_f5krd")
-max_torque_nm = 630.0
-handbrake_torque_nm = 950.0
+max_torque_nm = 950.0
+handbrake_torque_nm = 1420.0

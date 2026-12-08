@@ -8,10 +8,10 @@
 [resource]
 script = ExtResource("4_kxq5i")
 drivetrain_efficiency = 0.9
-gear_ratios = Array[float]([-3.99, 0.0, 3.462, 2.045, 1.29, 0.902, 0.914, 0.756])
-final_drive_ratio = 3.65
+gear_ratios = Array[float]([-2.946, 0.0, 3.462, 2.05, 1.3, 0.902, 0.675, 0.559])
+final_drive_ratio = 4.118
 shift_delay_seconds = 0.06
-auto_upshift_rpm = 5390.0
+auto_upshift_rpm = 6200.0
 auto_downshift_rpm = 1425.0
 auto_light_upshift_rpm = 2730.0
 auto_kickdown_rpm = 3250.0

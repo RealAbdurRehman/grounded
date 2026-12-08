@@ -5,10 +5,10 @@
 [resource]
 script = ExtResource("1_6jo3f")
 long_C = 1.5
-long_D = 1.5
+long_D = 1.23
 long_E = -0.9
 lat_B = 12.5
-lat_D = 1.3
+lat_D = 1.33
 lat_E = -0.9
 reference_load_n = 3350.0
 pneumatic_trail_m = 0.030927242771271735
@@ -16,3 +16,4 @@ core_heat_capacity_j_k = 16876.52282798069
 tread_heat_capacity_j_k = 3616.3977488530054
 core_to_air_w_k = 18.081988744265026
 tread_to_air_w_k = 25.314784241971036
+long_B = 15.0

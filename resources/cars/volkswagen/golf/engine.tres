@@ -4,10 +4,14 @@
 
 [resource]
 script = ExtResource("1_ny60x")
-displacement = 210.0
+displacement = 100.0
 boost = 350.0
-cam_peak_rpm = 3000.0
-bandwidth = 3074.0
+cam_peak_rpm = 1700.0
+bandwidth = 3450.0
 max_rpm = 6700.0
-flywheel_inertia = 0.15
-engine_braking_factor = 49.0
+flywheel_inertia = 0.18
+engine_braking_factor = 46.0
+peak_end_rpm = 3900.0
+low_bandwidth = 742.0
+idle_rpm = 750.0
+rev_limiter_rpm = 6500.0

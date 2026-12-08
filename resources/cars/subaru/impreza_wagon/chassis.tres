@@ -6,7 +6,7 @@
 
 [resource]
 script = ExtResource("3_atdvb")
-vehicle_mass = 1430.0
+vehicle_mass = 1460.0
 max_steer_angle_deg = 34.0
 ackermann_factor = 0.75
 steering_inertia = 2.0213149892370277

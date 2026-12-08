@@ -15,3 +15,5 @@ driver_strength_nm = 692.8412841215724
 low_speed_return_nm_per_rad = 1120.0
 front_brakes = ExtResource("1_ehd6t")
 rear_brakes = ExtResource("2_kj5mx")
+front_arb_stiffness = 15000.0
+rear_arb_stiffness = 4000.0

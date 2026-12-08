@@ -4,4 +4,4 @@
 
 [resource]
 script = ExtResource("1_glydd")
-max_torque_nm = 1350.0
+max_torque_nm = 1950.0

@@ -12,7 +12,7 @@
 [ext_resource type="Resource" path="res://resources/cars/jeep/wrangler/tire_rear.tres" id="10_tire_rear"]
 
 [node name="Vehicle" unique_id=429220544 instance=ExtResource("1_base")]
-inertia = Vector3(3678, 3780, 981)
+inertia = Vector3(3633, 3734, 969)
 config = ExtResource("2_chassis")
 aero_config = ExtResource("3_aero")
 
@@ -51,4 +51,4 @@ tire_model = ExtResource("10_tire_rear")
 rolling_resistance_coef = 0.018
 
 [node name="CenterOfMass" parent="Markers" parent_id_path=PackedInt32Array(111010334) index="0" unique_id=779543473]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35899, -0.09017)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.323, -0.06011)

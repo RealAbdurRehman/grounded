@@ -95,6 +95,7 @@ func _build() -> void:
 			Tuner.slider(&"engine_volume", "Your car", 0.0, 2.0),
 			Tuner.slider(&"traffic_volume", "Traffic", 0.0, 2.0),
 			Tuner.slider(&"tire_volume", "Tyres and water", 0.0, 2.0),
+			Tuner.slider(&"impact_volume", "Crashes", 0.0, 2.0),
 			Tuner.slider(&"turbo_volume", "Turbo", 0.0, 2.0, "%.2f", "Whistle and blow-off."),
 			Tuner.slider(&"pop_volume", "Exhaust pops", 0.0, 2.0, "%.2f", "Crackles off the throttle."),
 		],

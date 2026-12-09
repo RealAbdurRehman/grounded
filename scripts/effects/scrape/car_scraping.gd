@@ -119,6 +119,12 @@ var _ticks: int = 0
 var _spare_sparks: float = SPARK_RESERVE
 var _spare_burst: float = BURST_RESERVE
 
+var rub_power_w: float = 0.0
+var rub_speed_mps: float = 0.0
+
+var _rub_sum_w: float = 0.0
+var _rub_fast_mps: float = 0.0
+
 
 func _init(vehicle: RoadCar, shared_sparks: ScrapeSparks = null) -> void:
 	_vehicle = vehicle
@@ -138,6 +144,8 @@ func _init(vehicle: RoadCar, shared_sparks: ScrapeSparks = null) -> void:
 func step(delta: float) -> void:
 	_clock_s += delta
 	_ticks += 1
+	_rub_sum_w = 0.0
+	_rub_fast_mps = 0.0
 	_spare_sparks = minf(_spare_sparks + SPARKS_PER_S * delta, SPARK_RESERVE)
 	_spare_burst = minf(_spare_burst + BURSTS_PER_S * delta, BURST_RESERVE)
 
@@ -149,6 +157,9 @@ func step(delta: float) -> void:
 
 	if _own_sparks:
 		sparks.settle(delta)
+
+	rub_power_w = _rub_sum_w
+	rub_speed_mps = _rub_fast_mps
 
 	_was_moving = _vehicle.linear_velocity
 	_was_spinning = _vehicle.angular_velocity
@@ -290,6 +301,9 @@ func _scrape(key: Variant, touch: Touch, delta: float) -> void:
 
 	var slide_mps: float = touch.slide.length()
 	var share: float = touch.surface.spark_scale * touch.spark_share
+
+	_rub_sum_w += SPARK_FRICTION * spot.force_n * slide_mps * lerpf(0.3, 1.0, touch.surface.spark_scale)
+	_rub_fast_mps = maxf(_rub_fast_mps, slide_mps)
 
 	if share > 0.0 and slide_mps > SPARK_FROM_MPS:
 		if _clock_s >= spot.pulse_until_s:

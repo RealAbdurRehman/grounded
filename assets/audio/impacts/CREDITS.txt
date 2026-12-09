@@ -1,0 +1,19 @@
+Crash and impact sounds in this folder are built from these recordings.
+
+Halleck (Freesound), Creative Commons Attribution-ShareAlike 3.0, via the Stunt Rally data files
+(github.com/stuntrally/stuntrally, data/sounds/crash). Cut, layered and processed. The processed
+hit_*.wav and scrape_high.wav files are therefore also CC BY-SA 3.0.
+  metal medium hit        freesound.org/people/Halleck/sounds/121668
+  metal hits medium 1     freesound.org/people/Halleck/sounds/121665
+  metal hits light 1      freesound.org/people/Halleck/sounds/121664
+  metal thump             freesound.org/people/Halleck/sounds/121685
+  big metal side impact 1 freesound.org/people/Halleck/sounds/121621
+  big metal side impact 2 freesound.org/people/Halleck/sounds/121622
+  metal crash 1           freesound.org/people/Halleck/sounds/121655
+  metal roll cage hits heavy  freesound.org/people/Halleck/sounds/121669
+  metal screech and scraping  freesound.org/people/Halleck/sounds/121677
+
+CC0 (public domain), Freesound: squareal 237375, CogFireStudios 420356, magnuswaker 592388 and 641048,
+Logicogonist 807437, qubodup 151624, Feed_ 545692, JeffPearson 850040, cb9382 877948 and 877949,
+SoundDesignForYou 646698, Pol 385939, deerlord 534852, 221Beimesche 336425, LukaCafuka 758207,
+unfa 221528, ccen18 686849, xkeril 703247 and 703248.

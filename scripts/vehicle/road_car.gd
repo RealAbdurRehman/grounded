@@ -79,6 +79,8 @@ func fit_damage(
 	scraping = CarScraping.new(self, shared_sparks)
 	impacts = ImpactResponse.new(self)
 
+	add_child(CrashAudio.new(self))
+
 
 func remember_motion(velocity: Vector3) -> void:
 	wheel_damage.remember(velocity)

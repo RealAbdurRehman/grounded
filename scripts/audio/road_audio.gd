@@ -11,12 +11,12 @@ const LOOPS: Array[StringName] = [
 const ROLL_DB: Dictionary = {
 	"asphalt": { &"asphalt": -19.0, &"rumble": -17.0 },
 	"concrete": { &"asphalt": -17.0, &"rumble": -18.0 },
-	"gravel": { &"gravel": -11.0, &"stones": -16.0 },
-	"dirt": { &"dirt": -12.0, &"stones": -25.0 },
-	"grass": { &"grass": -11.0 },
-	"sand": { &"sand": -15.0 },
-	"mud": { &"mud": -12.0 },
-	"snow": { &"grass": -17.0 },
+	"gravel": { &"gravel": -17.0, &"stones": -22.0 },
+	"dirt": { &"dirt": -18.0, &"stones": -31.0 },
+	"grass": { &"grass": -17.0 },
+	"sand": { &"sand": -21.0 },
+	"mud": { &"mud": -18.0 },
+	"snow": { &"grass": -23.0 },
 	"ice": { &"asphalt": -27.0 },
 }
 
@@ -38,7 +38,7 @@ const STILL_MPS: float = 0.4
 
 const SKID_DB: float = -13.0
 const SCRUB_DB: float = -16.0
-const LOOSE_SKID_DB: float = -11.0
+const LOOSE_SKID_DB: float = -16.0
 const WET_SKID_DB: float = -20.0
 
 const SKID_FROM: float = 0.95
@@ -71,7 +71,7 @@ const SPLASHES_PER_SIZE: int = 3
 const SURGE_MPS: float = 6.0
 const DRY_S: float = 0.8
 
-const PEBBLE_DB: float = -19.0
+const PEBBLE_DB: float = -24.0
 const PEBBLES: int = 8
 const PEBBLES_PER_S: float = 9.0
 const PEBBLE_MPS: float = 16.0

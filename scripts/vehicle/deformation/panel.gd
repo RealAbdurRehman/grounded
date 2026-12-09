@@ -634,6 +634,10 @@ func _connect(state: PanelState) -> void:
 		if not mount.broken:
 			held.append(mount)
 
+	if held.size() == 1 and state.def.drop_on_last_mount:
+		held[0].broken = true
+		held.clear()
+
 	if held.is_empty():
 		return
 

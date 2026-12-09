@@ -87,6 +87,7 @@ jam_deg = 12.0
 reach_m = Vector3(1, 0.8, 1.6)
 load_direction = Vector3(0, 0, 1)
 load_floor = 0.1
+drop_on_last_mount = true
 
 [sub_resource type="Resource" id="Resource_fbo52"]
 script = ExtResource("11_l66sc")
@@ -94,11 +95,12 @@ panel_name = "Boot"
 words = Array[String](["BOOT", "GLASS_REAR"])
 hinge_edge = Vector3(0, 0, -1)
 hinge_grip_mps = 38.0
-latch_grip_mps = 17.0
-jam_deg = 10.0
-reach_m = Vector3(0.9, 0.8, 1.2)
+latch_grip_mps = 9.0
+jam_deg = 35.0
+reach_m = Vector3(0.9, 1.3, 1.2)
 load_direction = Vector3(0, 0, -1)
 load_floor = 0.1
+drop_on_last_mount = true
 
 [sub_resource type="Resource" id="Resource_23kre"]
 script = ExtResource("11_l66sc")

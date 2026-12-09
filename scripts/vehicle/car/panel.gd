@@ -44,6 +44,8 @@ const TAIL_RED: Color = Color(0.6, 0.02, 0.02)
 
 @export_range(0.0, 45.0, 0.5) var jam_deg: float = 0.0
 
+@export var drop_on_last_mount: bool = false
+
 @export_group("Damage")
 @export var reach_m: Vector3 = Vector3(0.5, 0.5, 0.5)
 

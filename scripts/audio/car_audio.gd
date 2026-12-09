@@ -48,6 +48,7 @@ const CHARACTER: Dictionary = {
 
 var _vehicle: Vehicle
 var _voice: EngineVoice
+var _life: EngineLife
 var _turbo: AudioStreamPlayer
 var _shots: AudioStreamPlayer
 
@@ -110,6 +111,10 @@ func _ready() -> void:
 	_voice = EngineVoice.new(bank, AudioMix.ENGINE, false)
 	add_child(_voice)
 
+	_life = EngineLife.new(AudioMix.ENGINE)
+	_life.popped.connect(func(trim_db: float) -> void: _pop(trim_db + 6.0))
+	add_child(_life)
+
 	_read_character(EngineBank.car_id(definition))
 	add_child(RoadAudio.new(_vehicle))
 	_rpm = _vehicle.engine_node.current_rpm
@@ -166,6 +171,18 @@ func _process(delta: float) -> void:
 
 	_rpm = lerpf(_rpm, engine.current_rpm, _blend(delta, RPM_SMOOTH_S))
 
+	_life.step(
+		delta,
+		engine.is_seized,
+		_vehicle.mechanical_damage.seized,
+		engine.current_rpm,
+		config.idle_rpm,
+		drivetrain.calculate_target_engine_rpm(drivetrain.get_input_speed_rad_s()),
+		AudioMix.settings.engine_volume * _near,
+	)
+	if _life.active:
+		_rpm = _life.rpm
+
 	var rev_share: float = clampf(
 		inverse_lerp(config.idle_rpm, config.rev_limiter_rpm, _rpm),
 		0.0,
@@ -191,7 +208,7 @@ func _process(delta: float) -> void:
 
 	var health: float = _vehicle.mechanical_damage.engine_health()
 	var rough: float = clampf((ROUGH_BELOW - health) / ROUGH_BELOW, 0.0, 1.0)
-	var running: float = smoothstep(STALLED_RPM, RUNNING_RPM, _rpm)
+	var running: float = 1.0 if _life.active else smoothstep(STALLED_RPM, RUNNING_RPM, _rpm)
 
 	_step_wander(delta)
 	_step_misfire(delta, running)
@@ -200,13 +217,13 @@ func _process(delta: float) -> void:
 	var level: float = (
 		db_to_linear(ENGINE_DB) * running * minf(_age_s / FADE_IN_S, 1.0) * _dip
 		* (1.0 + _level_wander * (0.045 + 0.15 * rough)) * lerpf(0.8, 1.0, _power)
-		* AudioMix.settings.engine_volume * _near
+		* AudioMix.settings.engine_volume * _near * _life.level
 	)
 
 	_voice.run(_rpm * pitch, _power, _limit, level)
 
 	_step_turbo(delta, wanted, running)
-	_step_events(delta, rev_share, running)
+	_step_events(delta, rev_share, 0.0 if _life.active else running)
 	_step_water(delta)
 
 

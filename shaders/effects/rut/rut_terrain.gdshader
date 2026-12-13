@@ -159,7 +159,10 @@ void vertex() {
 
 	float height = textureLod(heights, field(tile_uv), 0.0).r;
 	float water_depth_m = v_style_b.y;
-	if (water_depth_m > 0.0) height = max(height, -water_depth_m);
+	if (water_depth_m > 0.0) {
+		float wet_style = smoothstep(0.05, 0.1, water_depth_m);
+		height = max(height, -mix(1.0, water_depth_m, wet_style));
+	}
 
 	height *= 1.0 - smoothstep(DETAIL_FROM_M, DETAIL_TO_M, away);
 	if (apron > 0) height = 0.0;
@@ -208,12 +211,13 @@ void fragment() {
 	vec3 lump = texture(noise_tex, v_vertex.xz / LUMP_TILE_M).rgb;
 	float patchy = texture(noise_tex, v_vertex.xz / 1.7).b;
 
-	float ridge_k = smoothstep(0.001, 0.012, height);
+	float ridge_k = smoothstep(0.001, 0.02, height);
 	float marked = floor_k * (1.0 - slide_only);
 
 	vec2 pixel_m = fwidth(v_vertex.xz);
 	float fine = 1.0 - smoothstep(0.2, 0.55, max(pixel_m.x, pixel_m.y) * 1.3 / PITCH_M);
 	float print_k = floor_k * (1.0 - smoothstep(0.2, 0.8, churn)) * fine * step(0.0001, tread_m);
+	print_k *= 1.0 - 0.7 * smoothstep(0.35, 0.8, lump.b);
 
 	float phase = fract(along / PITCH_M);
 	float tread = smoothstep(0.0, 0.2, phase) * (1.0 - smoothstep(0.42, 0.64, phase));
@@ -226,6 +230,7 @@ void fragment() {
 	float pool = 0.0;
 	float shadow = 0.0;
 	float hollow = 0.0;
+	float steep = 0.0;
 
 	if (floor_k > 0.003 || abs(height) > 0.0015) {
 		vec2 east = min(uv + vec2(SPACING, 0.0), vec2(1.0));
@@ -263,11 +268,18 @@ void fragment() {
 		normal = normalize(normal - vec3(lump.r - 0.5, 0.0, lump.g - 0.5)
 				* (lumps_m * (loose * 150.0 + floor_k * 25.0)));
 
+		vec2 crumb = texture(noise_tex, v_vertex.xz / 0.12).rg - 0.5;
+		normal = normalize(normal - vec3(crumb.x, 0.0, crumb.y) * (ridge_k * lumps_m * 60.0));
+
 		float sunk = clamp(-height / DEEP_M, 0.0, 1.0);
 		hollow = sunk * (1.0 - shadow_tint.g);
 
+		steep = smoothstep(0.3, 1.0, length(vec2(slope_x, slope_z)) * relief);
+		marked = max(marked, steep * 0.7 * step(0.001, water_depth_m));
+
 		color *= mix(vec3(1.0), floor_tint, marked * (0.75 + 0.5 * (patchy - 0.5)));
 		color *= mix(vec3(1.0), berm_tint, ridge_k);
+		color *= 1.0 + (lump.g - 0.5) * 0.3 * ridge_k;
 		color *= 1.0 + (tread - 0.45) * 0.22 * print_k;
 		color *= 1.0 - 0.35 * hollow;
 
@@ -293,15 +305,17 @@ void fragment() {
 		}
 
 		if (floor_gloss > 0.0) {
-			float wet = max(floor_k * (1.0 - churn * 0.5), ridge_k * step(0.001, water_depth_m) * 0.6);
+			float wet = max(floor_k * (1.0 - churn * 0.5), ridge_k * step(0.001, water_depth_m) * 0.3);
 			rough = mix(rough, 1.0 - floor_gloss, wet);
 		}
 
-		if (water_depth_m > 0.0) {
-			pool = smoothstep(0.0, 0.006, -height - water_depth_m);
+		rough = mix(rough, max(rough, 0.72), steep * step(0.001, water_depth_m));
 
-			color = mix(color, color * vec3(0.5, 0.45, 0.4), pool);
-			rough = mix(rough, 0.03, pool);
+		if (water_depth_m > 0.0) {
+			pool = smoothstep(0.0, 0.012, -height - water_depth_m) * smoothstep(0.05, 0.1, water_depth_m);
+
+			color = mix(color, color * vec3(0.9, 0.84, 0.76), pool);
+			rough = mix(rough, 0.1, pool);
 
 			vec2 ripple = (texture(noise_tex, v_vertex.xz / 0.9).rg - 0.5) * 0.12;
 			normal = normalize(mix(normal, normalize(up + vec3(ripple.x, 0.0, ripple.y)), pool));
@@ -337,7 +351,7 @@ void fragment() {
 	}
 
 	ROUGHNESS = clamp(rough, 0.0, 1.0);
-	SPECULAR = look.specular;
+	SPECULAR = look.specular * (1.0 - 0.5 * steep * step(0.001, water_depth_m));
 
 	NORMAL = mat3(VIEW_MATRIX) * normal;
 	TANGENT = mat3(VIEW_MATRIX) * look.tangent;

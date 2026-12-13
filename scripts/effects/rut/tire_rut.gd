@@ -40,13 +40,12 @@ const DEPTH_STEP_M: float = 0.004
 const STILL_LENGTH_M: float = 0.01
 const JUMP_M: float = 1.5
 
-const HEAP_FROM_MPS: float = 3.0
-const HEAP_BELOW_MPS: float = 2.0
+const HEAP_FROM_MPS: float = 2.0
+const HEAP_BELOW_MPS: float = 4.0
 
-const HEAP_BACK_M: float = 0.12
-const HEAP_RADIUS_M: float = 0.26
+const HEAP_RADIUS_M: float = 0.32
 
-const HEAP_SHARE: float = 0.55
+const HEAP_SHARE: float = 0.8
 const MAX_HEAP_M: float = 0.08
 
 const SHOVE_GAIN: float = 1.2
@@ -353,12 +352,15 @@ func _stamp_still(trail: Trail) -> void:
 func _heap(trail: Trail) -> void:
 	var wheel: Wheel = _contact.wheel
 	var thrown: Vector3 = -_contact.forward * _facing()
-	var back: float = trail.footprint_m * 0.5 + HEAP_BACK_M + HEAP_RADIUS_M * 0.5
+	var back: float = trail.footprint_m * 0.5 + HEAP_RADIUS_M
 	var at: Vector3 = wheel.contact_point + thrown * back
 
 	var stamp := RutStamp.new()
 	stamp.style = trail.style
 	stamp.from = Vector2(at.x, at.z)
+	stamp.along = Vector2(thrown.x, thrown.z).normalized()
+	stamp.half_m = trail.half_m
+	stamp.depth_to = wheel.sink_m
 	stamp.mound_m = minf(wheel.sink_m * HEAP_SHARE, MAX_HEAP_M)
 	stamp.mound_radius_m = HEAP_RADIUS_M
 

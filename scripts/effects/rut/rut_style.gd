@@ -16,6 +16,9 @@ var dig_per_slip_m: float = 0.0
 
 var wall: float = 1.2
 var berm: float = 0.3
+var ridge: float = 2.0
+var clods: float = 0.8
+var berm_max_m: float = 0.03
 
 var tread_m: float = 0.004
 var lumps_m: float = 0.004
@@ -244,18 +247,22 @@ static func mud() -> RutStyle:
 	style.dig_limit_m = 0.19
 	style.dig_per_slip_m = 0.008
 
-	style.wall = 0.9
+	style.wall = 2.0
 	style.berm = 0.5
+	style.ridge = 3.2
+	style.clods = 0.7
+	style.berm_max_m = 0.045
 
 	style.tread_m = 0.01
-	style.lumps_m = 0.007
-	style.ragged_m = 0.025
+	style.lumps_m = 0.005
+	style.ragged_m = 0.03
 
 	style.floor_tint = Color(0.62, 0.56, 0.5)
-	style.berm_tint = Color(0.88, 0.84, 0.8)
+	style.berm_tint = Color(1.0, 0.94, 0.86)
 
-	style.floor_gloss = 0.82
+	style.floor_gloss = 0.7
 	style.flatten = 0.85
+	style.relief = 1.6
 	style.water_depth_m = 0.11
 
 	return style

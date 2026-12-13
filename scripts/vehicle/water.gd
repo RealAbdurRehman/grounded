@@ -24,8 +24,10 @@ const HEAVE_DAMPING_NS_M3: float = 350.0
 const FULL_FACE_M: float = 0.1
 
 const TIRE_FILL: float = 0.65
-const TIRE_CD_ALONG: float = 0.7
+const TIRE_CD_ALONG: float = 0.4
 const TIRE_CD_SIDE: float = 1.1
+const TIRE_EASE_M: float = 0.15
+const TIRE_YAW_RELIEF: float = 0.6
 
 const WAKE_SHARE: float = 0.3
 const PADDLE_SHARE: float = 0.25
@@ -438,17 +440,23 @@ func _step_wheels(delta: float, gravity: float) -> void:
 		var first_axle: int = 0 if along >= 0.0 else _vehicle.axles.size() - 1
 		var shelter: float = 1.0 if wheel.axle_index == first_axle else WAKE_SHARE
 
+		var eased: float = under / (under + TIRE_EASE_M)
+
 		var behind_body: float = maxf(under - _floor_height_m, 0.0)
-		var face_m: float = under - behind_body * (1.0 - WAKE_SHARE)
+		var face_m: float = (under - behind_body * (1.0 - WAKE_SHARE)) * eased
 		var face: float = 0.5 * DENSITY * TIRE_CD_ALONG * width * face_m * shelter
 
 		var slip: float = along - PADDLE_SHARE * (rim - along)
 
 		var force: Vector3 = ahead * (-face * absf(slip) * slip)
-		force += aside * (-0.5 * DENSITY * TIRE_CD_SIDE * side_m2 * absf(across) * across)
+		force += aside * (-0.5 * DENSITY * TIRE_CD_SIDE * side_m2 * eased * absf(across) * across)
 		force = _bounded(force, velocity.length(), share_kg, delta)
 
-		_vehicle.apply_force(force, point - _vehicle.global_position)
+		var arm: Vector3 = point - _vehicle.global_position
+		var right: Vector3 = _vehicle.global_basis.x
+		arm -= right * (arm.dot(right) * TIRE_YAW_RELIEF)
+
+		_vehicle.apply_force(force, arm)
 		_drag += force
 		churn_w += maxf(-force.dot(velocity), 0.0)
 		churn_w += face * PADDLE_SHARE * pow(absf(rim - along), 3.0)

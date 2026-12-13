@@ -1,7 +1,13 @@
 class_name VehicleEngine
 extends Node
 
-const CONVERTER_LOCK_RATIO: float = 0.85
+const CONVERTER_LOCK_RATIO: float = 0.3
+
+const LAUNCH_ARM_IDLE_SHARE: float = 1.1
+const LAUNCH_MIN_THROTTLE: float = 0.05
+
+const LAUNCH_SLIP_OPEN: float = 0.4
+const LAUNCH_SLIP_CLOSED: float = 0.95
 
 @export var config: EngineConfig
 
@@ -17,6 +23,8 @@ var drag_nm: float = 0.0
 var is_seized: bool = false
 
 var converter_gain: float = 1.0
+
+var _launching: bool = false
 
 
 func _ready() -> void:
@@ -37,6 +45,7 @@ func update_engine(
 	target_drivetrain_rpm: float,
 	is_clutch_engaged: bool,
 	is_shifting: bool = false,
+	can_launch: bool = false,
 ) -> float:
 	if is_seized:
 		current_rpm = move_toward(current_rpm, 0.0, delta * 20000.0)
@@ -50,6 +59,9 @@ func update_engine(
 		is_rev_limiter_active = false
 
 	var effective_throttle: float = 0.0 if is_rev_limiter_active else throttle_input
+
+	if is_shifting or not is_clutch_engaged:
+		_launching = false
 
 	if is_shifting:
 		current_rpm = lerp(
@@ -67,15 +79,35 @@ func update_engine(
 		var rpm_accel: float = (net_torque / config.flywheel_inertia) * (60.0 / (2.0 * PI))
 		current_rpm += rpm_accel * delta
 	else:
-		var pull_rpm: float = lerpf(
+		var wheel_rpm: float = maxf(target_drivetrain_rpm, config.idle_rpm)
+		var target_rpm: float = wheel_rpm
+
+		var launch_rpm: float = lerpf(
 			config.idle_rpm,
 			maxf(config.converter_stall_rpm, config.idle_rpm),
 			effective_throttle,
 		)
 
+		if (
+			not _launching and can_launch and effective_throttle > LAUNCH_MIN_THROTTLE
+			and target_drivetrain_rpm < config.idle_rpm * LAUNCH_ARM_IDLE_SHARE
+		):
+			_launching = true
+
+		if _launching:
+			var closed: float = smoothstep(
+				LAUNCH_SLIP_OPEN,
+				LAUNCH_SLIP_CLOSED,
+				target_drivetrain_rpm / maxf(launch_rpm, 1.0),
+			)
+			if closed >= 1.0 or effective_throttle < LAUNCH_MIN_THROTTLE * 0.5:
+				_launching = false
+
+			target_rpm = wheel_rpm + maxf(launch_rpm - wheel_rpm, 0.0) * (1.0 - closed)
+
 		current_rpm = lerp(
 			current_rpm,
-			max(target_drivetrain_rpm, pull_rpm),
+			target_rpm,
 			clamp(config.clutch_blend_rate * delta, 0.0, 1.0),
 		)
 

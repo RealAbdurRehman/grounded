@@ -656,6 +656,7 @@ func _update_drivetrain_and_wheels(delta: float) -> void:
 		target_engine_rpm,
 		drivetrain_node.is_clutch_engaged(),
 		drivetrain_node.is_shifting,
+		drivetrain_node.is_launch_gear(),
 	)
 
 	var total_wheel_torque: float = (

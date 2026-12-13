@@ -76,6 +76,10 @@ func is_in_gear() -> bool:
 	return config.gear_ratios[current_gear_index] != 0.0
 
 
+func is_launch_gear() -> bool:
+	return current_gear_index == 0 or current_gear_index == 2
+
+
 func is_clutch_engaged() -> bool:
 	return (not is_shifting) and is_in_gear() and not _wheel_share.is_empty()
 

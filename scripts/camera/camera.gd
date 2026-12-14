@@ -4,6 +4,7 @@ enum CameraMode {
 	FLY,
 	FOLLOW,
 }
+
 var current_mode: CameraMode = CameraMode.FOLLOW
 
 @export_group("Fly Mode")
@@ -14,8 +15,8 @@ var current_mode: CameraMode = CameraMode.FOLLOW
 @export_group("Follow Mode")
 @export var target_vehicle: Node3D
 
-@export var follow_smoothing: float = 24.0
-@export var max_follow_distance: float = 5.0
+@export var follow_smoothing: float = 42.0
+@export var max_follow_distance: float = 4.5
 @export var follow_offset: Vector3 = Vector3(0.0, 1.25, 4.0)
 
 @export_group("Follow Collision")

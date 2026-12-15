@@ -18,6 +18,9 @@ enum CameraMode {
 @export var max_follow_distance: float = 4.5
 @export var follow_offset: Vector3 = Vector3(0.0, 1.25, 4.0)
 
+@export var swing_smoothing: float = 4.0
+@export var max_swing_deg: float = 8.0
+
 @export_group("Follow Collision")
 @export var clip_radius: float = 0.1
 @export_flags_3d_physics var clip_mask: int = 1
@@ -34,6 +37,9 @@ var _pitch: float = 0.0
 
 var _follow_yaw: float = 0.0
 var _follow_pitch: float = 0.0
+
+var _swing: float = 0.0
+var _last_car_yaw: float = 0.0
 
 var _smooth_position: Vector3 = Vector3.ZERO
 var _smooth_ready: bool = false
@@ -157,7 +163,9 @@ func _process_debug_fly(delta: float) -> void:
 
 func _process_follow_car(delta: float) -> void:
 	var car_basis := target_vehicle.global_transform.basis
-	var yaw_basis := car_basis.rotated(Vector3.UP, _follow_yaw)
+	_update_swing(car_basis, delta)
+
+	var yaw_basis := car_basis.rotated(Vector3.UP, _follow_yaw + _swing)
 	var orbit_basis := yaw_basis.rotated(yaw_basis.x, _follow_pitch)
 
 	var target_position: Vector3 = target_vehicle.global_position + (orbit_basis * follow_offset)
@@ -186,6 +194,23 @@ func _process_follow_car(delta: float) -> void:
 
 	_yaw = rotation.y
 	_pitch = rotation.x
+
+
+func _update_swing(car_basis: Basis, delta: float) -> void:
+	var forward: Vector3 = -car_basis.z
+	if Vector2(forward.x, forward.z).length() < 0.2:
+		return
+
+	var car_yaw: float = atan2(-forward.x, -forward.z)
+	var turned: float = wrapf(car_yaw - _last_car_yaw, -PI, PI)
+	_last_car_yaw = car_yaw
+
+	if not _smooth_ready:
+		_swing = 0.0
+		return
+
+	var limit: float = deg_to_rad(max_swing_deg)
+	_swing = clampf((_swing - turned) * exp(-swing_smoothing * delta), -limit, limit)
 
 
 func _clear_of_world(pivot: Vector3, wanted: Vector3, delta: float) -> Vector3:

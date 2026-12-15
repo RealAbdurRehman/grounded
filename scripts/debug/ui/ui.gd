@@ -12,8 +12,11 @@ var _locked: bool = true
 var _reset_layout: bool = false
 
 var _locked_flag: Array = [true]
+
 var _show_vectors: Array = [true]
 var _show_garage: Array = [false]
+
+var _fly_camera: Array = [false]
 var _time_scale: Array = [1.0]
 
 var _ai_cars: Array = [0]
@@ -22,12 +25,16 @@ var _ui_scale: float = 1.0
 var _ui_scale_edit: Array = [1.0]
 
 var _display: Vector2 = Vector2.ZERO
+
 var _left_w: float = 0.0
 var _right_w: float = 0.0
+
 var _bar_h: float = 0.0
 
+var _camera: GameCamera
 var _dashboard: VehiclePanel
 var _garage: GaragePanel
+
 var _tabs: Array = []
 
 
@@ -39,6 +46,43 @@ func _ready() -> void:
 
 	_garage = GaragePanel.new(vehicle, telemetry, weight_transfer)
 	_build_tabs()
+
+
+func _process(delta: float) -> void:
+	if not enabled or _dashboard == null:
+		return
+
+	var real_delta: float = delta / maxf(Engine.time_scale, 0.001)
+	_dashboard.update(real_delta)
+
+	for tab in _tabs:
+		tab[1].update(real_delta)
+
+	if not _visible:
+		return
+
+	ImGui.GetIO().FontGlobalScale = _ui_scale
+
+	DebugDraw3D.enabled = _show_vectors[0]
+	Engine.time_scale = _time_scale[0]
+
+	UITheme.push()
+
+	_update_layout()
+	_draw_toolbar()
+	_draw_dashboard()
+	_draw_tuning()
+	_draw_garage()
+
+	UITheme.pop()
+
+	_locked = _locked_flag[0]
+	_reset_layout = false
+
+
+func _input(event: InputEvent) -> void:
+	if event.is_action_pressed("toggle_debug"):
+		_visible = not _visible
 
 
 func follow_car(car: Vehicle) -> void:
@@ -72,43 +116,6 @@ func _build_tabs() -> void:
 
 	if weight_transfer != null:
 		_tabs.append(["Balance", BalanceTab.new(vehicle, telemetry, weight_transfer)])
-
-
-func _input(event: InputEvent) -> void:
-	if event.is_action_pressed("toggle_debug"):
-		_visible = not _visible
-
-
-func _process(delta: float) -> void:
-	if not enabled or _dashboard == null:
-		return
-
-	var real_delta: float = delta / maxf(Engine.time_scale, 0.001)
-	_dashboard.update(real_delta)
-
-	for tab in _tabs:
-		tab[1].update(real_delta)
-
-	if not _visible:
-		return
-
-	ImGui.GetIO().FontGlobalScale = _ui_scale
-
-	DebugDraw3D.enabled = _show_vectors[0]
-	Engine.time_scale = _time_scale[0]
-
-	UITheme.push()
-
-	_update_layout()
-	_draw_toolbar()
-	_draw_dashboard()
-	_draw_tuning()
-	_draw_garage()
-
-	UITheme.pop()
-
-	_locked = _locked_flag[0]
-	_reset_layout = false
 
 
 func _update_layout() -> void:
@@ -155,6 +162,9 @@ func _draw_toolbar() -> void:
 		ImGui.Checkbox("Lock layout", _locked_flag)
 		ImGui.SameLine()
 		ImGui.Checkbox("Garage", _show_garage)
+		ImGui.SameLine()
+
+		_draw_camera_toggle()
 
 		_toolbar_divider()
 		ImGui.TextDisabled("Time")
@@ -177,12 +187,22 @@ func _draw_toolbar() -> void:
 	ImGui.End()
 
 
-## A thin separator between groups of toolbar controls.
+func _draw_camera_toggle() -> void:
+	if _camera == null:
+		_camera = get_tree().get_first_node_in_group("game_camera") as GameCamera
+		if _camera == null:
+			return
+
+	_fly_camera[0] = _camera.current_mode == GameCamera.CameraMode.FLY
+	if ImGui.Checkbox("Debug cam", _fly_camera):
+		_camera.set_fly_mode(_fly_camera[0])
+
+
 func _toolbar_divider() -> void:
-	ImGui.SameLineEx(0.0, ImGui.GetFontSize() * 0.9)
+	ImGui.SameLineEx(0.0, ImGui.GetFontSize() * 0.6)
 	ImGui.AlignTextToFramePadding()
 	ImGui.TextDisabled("|")
-	ImGui.SameLineEx(0.0, ImGui.GetFontSize() * 0.9)
+	ImGui.SameLineEx(0.0, ImGui.GetFontSize() * 0.6)
 
 
 func _draw_garage() -> void:

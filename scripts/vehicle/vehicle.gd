@@ -55,12 +55,13 @@ class WheelPair extends RefCounted:
 @export_group("Assists")
 @export var assists_config: AssistsConfig
 
-
 @export_group("Aerodynamics")
 @export var aero_config: AeroConfig = AeroConfig.new()
 
 @export_group("Damage")
 @export_range(0.5, 5.0, 0.05) var mechanical_toughness: float = 1.3
+
+var input_enabled: bool = true
 
 var throttle_input: float = 0.0
 var throttle_demand: float = 0.0
@@ -72,7 +73,6 @@ var steer_input: float = 0.0
 var handbrake_latched: bool = false
 
 var gear_hold: float = 0.0
-var _gear_holding: bool = false
 
 var steer_cap_rad: float = 0.0
 var steer_angle_rad: float = 0.0
@@ -93,6 +93,7 @@ var is_line_locked: bool = false
 var countersteer: float = 0.0
 
 var wheel_pairs: Array[WheelPair] = []
+var _gear_holding: bool = false
 
 var _com_applied: Vector3 = Vector3.INF
 
@@ -179,20 +180,6 @@ func _ready() -> void:
 	add_child(CarAudio.new(self))
 
 
-func _sync_center_of_mass() -> void:
-	var local_com: Vector3 = to_local(center_of_mass_node.global_position)
-	if local_com.is_equal_approx(_com_applied):
-		return
-
-	_com_applied = local_com
-	center_of_mass = local_com
-
-
-func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("parking_brake"):
-		handbrake_latched = not handbrake_latched
-
-
 func _process(_delta: float) -> void:
 	if panel_damage != null:
 		panel_damage.update_visuals()
@@ -224,16 +211,65 @@ func _physics_process(delta: float) -> void:
 	crash_effects.step(delta)
 
 
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("parking_brake"):
+		handbrake_latched = not handbrake_latched
+
+
+func corner_wheel(front: bool, right: bool) -> Wheel:
+	var axle: Array = axles[0] if front else axles[-1]
+	return axle[-1] if right else axle[0]
+
+
+func front_wheel() -> Wheel:
+	return axles[0][0]
+
+
+func rear_wheel() -> Wheel:
+	return axles[-1][0]
+
+
+func get_gear_hold_torque_nm(wheel: Wheel) -> float:
+	return gear_hold * config.gear_hold_strength * brakes_for(wheel).max_torque_nm
+
+
+func brakes_for(wheel: Wheel) -> BrakeConfig:
+	return config.front_brakes if wheel.is_front else config.rear_brakes
+
+
+func get_handbrake_torque_nm(wheel: Wheel) -> float:
+	if not wheel.has_handbrake:
+		return 0.0
+
+	return handbrake_input * brakes_for(wheel).handbrake_torque_nm
+
+
+func _sync_center_of_mass() -> void:
+	var local_com: Vector3 = to_local(center_of_mass_node.global_position)
+	if local_com.is_equal_approx(_com_applied):
+		return
+
+	_com_applied = local_com
+	center_of_mass = local_com
+
+
+func _action_strength(action: StringName) -> float:
+	if not input_enabled:
+		return 0.0
+
+	return Input.get_action_strength(action)
+
+
 func _handle_inputs(delta: float) -> void:
-	var throttle_target: float = Input.get_action_strength("throttle")
-	var brake_target: float = Input.get_action_strength("brake")
+	var throttle_target: float = _action_strength("throttle")
+	var brake_target: float = _action_strength("brake")
 
 	var pedal_rate: float = config.brake_pedal_rate
 	if brake_target < brake_input:
 		pedal_rate *= 3.0
 	brake_input = move_toward(brake_input, brake_target, delta * pedal_rate)
 
-	var handbrake_target: float = Input.get_action_strength("handbrake")
+	var handbrake_target: float = _action_strength("handbrake")
 	if handbrake_latched:
 		handbrake_target = 1.0
 
@@ -404,19 +440,6 @@ func _name_wheels() -> void:
 				w.label = prefix + ("R" if seen == 1 else "R%d" % seen)
 
 
-func corner_wheel(front: bool, right: bool) -> Wheel:
-	var axle: Array = axles[0] if front else axles[-1]
-	return axle[-1] if right else axle[0]
-
-
-func front_wheel() -> Wheel:
-	return axles[0][0]
-
-
-func rear_wheel() -> Wheel:
-	return axles[-1][0]
-
-
 func _cache_steering_geometry() -> void:
 	var steered: Array[Wheel] = []
 	var fixed: Array[Wheel] = []
@@ -471,7 +494,7 @@ func _cache_steering_geometry() -> void:
 
 
 func _update_steering(delta: float) -> void:
-	steer_input = Input.get_action_strength("steer_left") - Input.get_action_strength("steer_right")
+	steer_input = _action_strength("steer_left") - _action_strength("steer_right")
 
 	var lock_rad: float = deg_to_rad(config.max_steer_angle_deg) * mechanical_damage.steer_lock_scale()
 	steer_cap_rad = _speed_steer_cap_rad(linear_velocity.length(), lock_rad)
@@ -625,6 +648,7 @@ func _update_drivetrain_and_wheels(delta: float) -> void:
 	assists.update(delta, throttle_input, driver_brake_nm, handbrake_input)
 
 	drivetrain_node.hold_gear = is_line_locked
+	drivetrain_node.input_enabled = input_enabled
 
 	drivetrain_node.setup_driveline(driven_wheels)
 	drivetrain_node.set_loose_wheels(mechanical_damage.broken_axles())
@@ -725,18 +749,3 @@ func _update_gear_hold() -> void:
 
 	var release: float = 1.0 - clampf((throttle_input - GEAR_HOLD_FREE) / GEAR_HOLD_FADE, 0.0, 1.0)
 	gear_hold = release if _gear_holding else 0.0
-
-
-func get_gear_hold_torque_nm(wheel: Wheel) -> float:
-	return gear_hold * config.gear_hold_strength * brakes_for(wheel).max_torque_nm
-
-
-func brakes_for(wheel: Wheel) -> BrakeConfig:
-	return config.front_brakes if wheel.is_front else config.rear_brakes
-
-
-func get_handbrake_torque_nm(wheel: Wheel) -> float:
-	if not wheel.has_handbrake:
-		return 0.0
-
-	return handbrake_input * brakes_for(wheel).handbrake_torque_nm

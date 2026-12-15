@@ -1,11 +1,10 @@
+class_name GameCamera
 extends Camera3D
 
 enum CameraMode {
 	FLY,
 	FOLLOW,
 }
-
-var current_mode: CameraMode = CameraMode.FOLLOW
 
 @export_group("Fly Mode")
 @export var base_speed: float = 15.0
@@ -28,6 +27,8 @@ var current_mode: CameraMode = CameraMode.FOLLOW
 
 @export var ground_clearance: float = 0.1
 
+var current_mode: CameraMode = CameraMode.FOLLOW
+
 var _yaw: float = 0.0
 var _pitch: float = 0.0
 
@@ -45,6 +46,7 @@ var _clip_exclude_age_s: float = 0.0
 
 func _ready() -> void:
 	add_to_group("car_followers")
+	add_to_group("game_camera")
 
 	_yaw = rotation.y
 	_pitch = rotation.x
@@ -57,18 +59,18 @@ func _ready() -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
+func _physics_process(delta: float) -> void:
+	var car := target_vehicle as Vehicle
+	if car != null:
+		car.input_enabled = current_mode != CameraMode.FLY
+
+	if current_mode == CameraMode.FLY:
+		_process_debug_fly(delta)
+	elif current_mode == CameraMode.FOLLOW and is_instance_valid(target_vehicle):
+		_process_follow_car(delta)
+
+
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("camera_mode"):
-		current_mode = CameraMode.FOLLOW if current_mode == CameraMode.FLY else CameraMode.FLY
-
-		if current_mode == CameraMode.FOLLOW:
-			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-			_follow_yaw = 0.0
-			_follow_pitch = 0.0
-			_smooth_ready = false
-		else:
-			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-
 	if current_mode == CameraMode.FLY:
 		if event is InputEventMouseButton:
 			if event.button_index == MOUSE_BUTTON_RIGHT:
@@ -101,11 +103,16 @@ func _unhandled_input(event: InputEvent) -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
-func _physics_process(delta: float) -> void:
-	if current_mode == CameraMode.FLY:
-		_process_debug_fly(delta)
-	elif current_mode == CameraMode.FOLLOW and is_instance_valid(target_vehicle):
-		_process_follow_car(delta)
+func set_fly_mode(enabled: bool) -> void:
+	current_mode = CameraMode.FLY if enabled else CameraMode.FOLLOW
+
+	if current_mode == CameraMode.FOLLOW:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		_follow_yaw = 0.0
+		_follow_pitch = 0.0
+		_smooth_ready = false
+	else:
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
 func follow_car(car: Vehicle) -> void:

@@ -6,6 +6,7 @@ enum TransmissionType {
 	AUTOMATIC,
 }
 
+
 ## Prevents the gearbox rapidly shifting back and forth.
 const AUTO_HYSTERESIS: float = 1.08
 
@@ -18,9 +19,23 @@ const AUTO_KICKDOWN_LIMIT: float = 0.9
 const LOOSE_SHAFT_INERTIA: float = 0.08
 const LOOSE_SHAFT_DRAG_NM: float = 15.0
 
+
+class DriveNode extends RefCounted:
+	var wheel: Wheel
+
+	var first: DriveNode
+	var second: DriveNode
+
+	var share_first: float = 0.5
+	var diff: DifferentialConfig
+	var leaves: Array[Wheel] = []
+
+
 @export var config: DrivetrainConfig
 
 @export var transmission_type: TransmissionType = TransmissionType.MANUAL_SEQUENTIAL
+
+var input_enabled: bool = true
 
 var is_shifting: bool = false
 var hold_gear: bool = false
@@ -42,17 +57,6 @@ var _wheel_share: Dictionary[Wheel, float] = { }
 var _prev_wheel_speed: Dictionary[Wheel, float] = { }
 
 var _loose: Dictionary[Wheel, float] = { }
-
-
-class DriveNode extends RefCounted:
-	var wheel: Wheel
-
-	var first: DriveNode
-	var second: DriveNode
-
-	var share_first: float = 0.5
-	var diff: DifferentialConfig
-	var leaves: Array[Wheel] = []
 
 
 func _process(delta: float) -> void:
@@ -151,10 +155,6 @@ func setup_driveline(driven_wheels: Array[Wheel]) -> void:
 		_assign_shares(_root, 1.0)
 
 
-func _axle_differential(axle_index: int) -> DifferentialConfig:
-	return config.front_differential if axle_index == 0 else config.rear_differential
-
-
 func get_wheel_share(wheel: Wheel) -> float:
 	if _loose.has(wheel):
 		return 0.0
@@ -199,6 +199,69 @@ func split_drive_torque(
 	_spin_loose_shafts(engine_inertia, delta, result)
 
 	return result
+
+
+func calculate_target_engine_rpm(driven_wheel_rad_per_sec: float) -> float:
+	var ratio: float = abs(config.gear_ratios[current_gear_index]) * config.final_drive_ratio
+	var engine_rad_s: float = abs(driven_wheel_rad_per_sec) * ratio
+
+	return (engine_rad_s * 60.0) / (2.0 * PI)
+
+
+func handle_transmission(
+	engine_rpm: float,
+	forward_speed: float,
+	wheel_rad_s: float,
+	at_rev_limiter: bool = false,
+	throttle: float = 1.0,
+) -> void:
+	_forward_speed = forward_speed
+
+	if input_enabled and Input.is_action_just_pressed("toggle_transmission"):
+		transmission_type = TransmissionType.MANUAL_SEQUENTIAL if transmission_type == TransmissionType.AUTOMATIC else TransmissionType.AUTOMATIC
+
+	if is_shifting or _shift_cooldown > 0.0:
+		return
+
+	if transmission_type == TransmissionType.MANUAL_SEQUENTIAL:
+		if input_enabled and Input.is_action_just_pressed("gear_up"):
+			shift_up()
+		elif input_enabled and Input.is_action_just_pressed("gear_down"):
+			shift_down()
+	else:
+		if _handle_selector(wheel_rad_s):
+			return
+
+		_handle_automatic_shifting(engine_rpm, at_rev_limiter, throttle)
+
+
+func auto_upshift_rpm_at(throttle: float) -> float:
+	if throttle < AUTO_LIFT_THROTTLE:
+		return config.auto_upshift_rpm
+
+	var pedal: float = clampf(throttle, 0.0, 1.0)
+	return lerpf(config.auto_light_upshift_rpm, config.auto_upshift_rpm, pedal)
+
+
+func auto_downshift_rpm_at(throttle: float) -> float:
+	var pedal: float = clampf(throttle, 0.0, 1.0)
+	return lerpf(config.auto_downshift_rpm, config.auto_kickdown_rpm, pedal)
+
+
+func shift_up() -> void:
+	if current_gear_index < config.gear_ratios.size() - 1 and _gear_allowed(current_gear_index + 1):
+		current_gear_index += 1
+		_start_shift()
+
+
+func shift_down() -> void:
+	if current_gear_index > 0 and _gear_allowed(current_gear_index - 1):
+		current_gear_index -= 1
+		_start_shift()
+
+
+func _axle_differential(axle_index: int) -> DifferentialConfig:
+	return config.front_differential if axle_index == 0 else config.rear_differential
 
 
 func _spin_loose_shafts(
@@ -372,40 +435,6 @@ func _subtree_tire_torque(node: DriveNode) -> float:
 	return total
 
 
-func calculate_target_engine_rpm(driven_wheel_rad_per_sec: float) -> float:
-	var ratio: float = abs(config.gear_ratios[current_gear_index]) * config.final_drive_ratio
-	var engine_rad_s: float = abs(driven_wheel_rad_per_sec) * ratio
-
-	return (engine_rad_s * 60.0) / (2.0 * PI)
-
-
-func handle_transmission(
-	engine_rpm: float,
-	forward_speed: float,
-	wheel_rad_s: float,
-	at_rev_limiter: bool = false,
-	throttle: float = 1.0,
-) -> void:
-	_forward_speed = forward_speed
-
-	if Input.is_action_just_pressed("toggle_transmission"):
-		transmission_type = TransmissionType.MANUAL_SEQUENTIAL if transmission_type == TransmissionType.AUTOMATIC else TransmissionType.AUTOMATIC
-
-	if is_shifting or _shift_cooldown > 0.0:
-		return
-
-	if transmission_type == TransmissionType.MANUAL_SEQUENTIAL:
-		if Input.is_action_just_pressed("gear_up"):
-			shift_up()
-		elif Input.is_action_just_pressed("gear_down"):
-			shift_down()
-	else:
-		if _handle_selector(wheel_rad_s):
-			return
-
-		_handle_automatic_shifting(engine_rpm, at_rev_limiter, throttle)
-
-
 func _gear_allowed(target_index: int) -> bool:
 	var ratio: float = config.gear_ratios[target_index]
 	if ratio < 0.0 and _forward_speed > config.selector_max_speed:
@@ -417,8 +446,8 @@ func _gear_allowed(target_index: int) -> bool:
 
 
 func _handle_selector(wheel_rad_s: float) -> bool:
-	var up: bool = Input.is_action_just_pressed("gear_up")
-	var down: bool = Input.is_action_just_pressed("gear_down")
+	var up: bool = input_enabled and Input.is_action_just_pressed("gear_up")
+	var down: bool = input_enabled and Input.is_action_just_pressed("gear_down")
 	if not (up or down):
 		return false
 
@@ -450,19 +479,6 @@ func _pick_drive_gear(wheel_rad_s: float) -> int:
 			return i
 
 	return config.gear_ratios.size() - 1
-
-
-func auto_upshift_rpm_at(throttle: float) -> float:
-	if throttle < AUTO_LIFT_THROTTLE:
-		return config.auto_upshift_rpm
-
-	var pedal: float = clampf(throttle, 0.0, 1.0)
-	return lerpf(config.auto_light_upshift_rpm, config.auto_upshift_rpm, pedal)
-
-
-func auto_downshift_rpm_at(throttle: float) -> float:
-	var pedal: float = clampf(throttle, 0.0, 1.0)
-	return lerpf(config.auto_downshift_rpm, config.auto_kickdown_rpm, pedal)
 
 
 func _handle_automatic_shifting(engine_rpm: float, at_rev_limiter: bool, throttle: float) -> void:
@@ -502,15 +518,3 @@ func _handle_automatic_shifting(engine_rpm: float, at_rev_limiter: bool, throttl
 func _start_shift() -> void:
 	is_shifting = true
 	_shift_timer = config.shift_delay_seconds * shift_time_scale
-
-
-func shift_up() -> void:
-	if current_gear_index < config.gear_ratios.size() - 1 and _gear_allowed(current_gear_index + 1):
-		current_gear_index += 1
-		_start_shift()
-
-
-func shift_down() -> void:
-	if current_gear_index > 0 and _gear_allowed(current_gear_index - 1):
-		current_gear_index -= 1
-		_start_shift()

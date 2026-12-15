@@ -19,10 +19,29 @@ const SMOOTHEST: float = 0.089
 const MIRROR_LIKE: float = 0.04
 const SINK_FOLLOW_RATE: float = 10.0
 
+const WHEEL_ARM_STIFFNESS: float = 150.0
+
+const WHEEL_ARM_DAMPING: float = 3.0
+const WHEEL_ARM_INERTIA: float = 0.1
+const WHEEL_ARM_STEP_S: float = 1.0 / 240.0
+
+const WHEEL_FLEX_LIMIT_RAD: float = 0.25
+
+const WHEEL_FOLLOW_RATE: float = 12.0
+const WHEEL_SPEED_HANDS_ON_RAD_S: float = 5.5
+const WHEEL_SPEED_HANDS_OFF_RAD_S: float = 8.0
+
 var _made: Array[Node] = []
 var _holders: Array[Dictionary] = []
 
 var _tires: Array[Dictionary] = []
+
+var _steering_wheel: Node3D
+var _steering_wheel_rest: Basis = Basis.IDENTITY
+var _wheel_flex_rad: float = 0.0
+var _wheel_flex_rate: float = 0.0
+var _wheel_angle_rad: float = 0.0
+var _wheel_synced: bool = false
 
 var _generation: int = 0
 var _base_y: float = 0.0
@@ -92,6 +111,10 @@ func _clear() -> void:
 	_made.clear()
 	_holders.clear()
 	_tires.clear()
+	_steering_wheel = null
+	_wheel_flex_rad = 0.0
+	_wheel_flex_rate = 0.0
+	_wheel_synced = false
 
 
 func _build() -> void:
@@ -106,6 +129,10 @@ func _build() -> void:
 
 	_hide_parts(model)
 	_tame_materials(model)
+
+	_steering_wheel = model.find_child("INTERIOR_WHEELPIVOT", true, false) as Node3D
+	if _steering_wheel != null:
+		_steering_wheel_rest = _steering_wheel.basis
 
 	var vehicle := get_parent() as Node3D
 	if vehicle == null:
@@ -183,6 +210,8 @@ func _process(delta: float) -> void:
 	if Engine.is_editor_hint():
 		return
 
+	_turn_steering_wheel(delta)
+
 	var sunk: float = 0.0
 	var count: int = 0
 	for entry in _tires:
@@ -205,6 +234,49 @@ func _process(delta: float) -> void:
 		if is_instance_valid(wheel) and is_instance_valid(carrier):
 			holder.position = carrier.position + Vector3.UP * _sunk_m
 			holder.basis = wheel.call("_alignment_basis")
+
+
+func _turn_steering_wheel(delta: float) -> void:
+	var car := get_parent() as Vehicle
+	if _steering_wheel == null or car == null:
+		return
+
+	var ratio: float = car.config.steering_ratio
+	var pull_nm: float = car.steering.load_torque_nm / ratio * car.steering.hands_on
+
+	var steps: int = maxi(ceili(delta / WHEEL_ARM_STEP_S), 1)
+	var step_s: float = delta / steps
+
+	for i in steps:
+		var spring_nm: float = WHEEL_ARM_STIFFNESS * _wheel_flex_rad
+		var damper_nm: float = WHEEL_ARM_DAMPING * _wheel_flex_rate
+
+		_wheel_flex_rate += (pull_nm - spring_nm - damper_nm) / WHEEL_ARM_INERTIA * step_s
+		_wheel_flex_rad = clampf(
+			_wheel_flex_rad + _wheel_flex_rate * step_s,
+			-WHEEL_FLEX_LIMIT_RAD,
+			WHEEL_FLEX_LIMIT_RAD,
+		)
+
+	var target_rad: float = car.steer_angle_rad * ratio
+	if not _wheel_synced:
+		_wheel_angle_rad = target_rad
+		_wheel_synced = true
+
+	var max_speed: float = lerpf(
+		WHEEL_SPEED_HANDS_OFF_RAD_S,
+		WHEEL_SPEED_HANDS_ON_RAD_S,
+		car.steering.hands_on,
+	)
+	var follow_rad: float = (target_rad - _wheel_angle_rad) * (
+		1.0 - exp(-WHEEL_FOLLOW_RATE * delta)
+	)
+
+	_wheel_angle_rad += clampf(follow_rad, -max_speed * delta, max_speed * delta)
+
+	var angle: float = _wheel_angle_rad + _wheel_flex_rad
+
+	_steering_wheel.basis = _steering_wheel_rest * Basis(Vector3.BACK, angle)
 
 
 func _fit(model: Node3D, vehicle: Node3D, wheels: Array[Node3D]) -> void:

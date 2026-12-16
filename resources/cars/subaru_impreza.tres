@@ -358,6 +358,7 @@ frontal_area_m2 = 1.97
 radiator_ahead_m = 0.6817523217201233
 suspension_strength = 1.1
 camera_offset = Vector3(0, 0.975, 3.8)
+cockpit_eye = Vector3(0, 0.26, 0.5)
 chassis = ExtResource("3_70vq7")
 aero = ExtResource("1_ybuwg")
 engine = ExtResource("6_vqbrm")

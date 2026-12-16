@@ -21,10 +21,24 @@ enum CameraMode {
 @export var swing_smoothing: float = 4.0
 @export var max_swing_deg: float = 8.0
 
+@export_group("Bumps")
+@export var sway_speed: float = 2.0
+@export var sway_amount: float = 0.7
+
+@export var bump_speed: float = 3.0
+@export var bump_amount: float = 0.5
+@export var ease_speed: float = 14.0
+@export var follow_bump_strength: float = 0.5
+
 @export_group("Cockpit")
 @export var cockpit_near: float = 0.03
 @export var cockpit_yaw_limit_deg: float = 140.0
 @export var cockpit_pitch_limit_deg: float = 60.0
+
+@export var cockpit_recenter_delay: float = 1.5
+@export var cockpit_recenter_speed: float = 2.5
+
+@export var cockpit_speed_back_m: float = 0.06
 
 @export_group("Follow Collision")
 @export var clip_radius: float = 0.1
@@ -34,6 +48,16 @@ enum CameraMode {
 @export var clip_release_speed: float = 4.0
 
 @export var ground_clearance: float = 0.1
+
+const MAX_SWAY_RAD: float = 0.1
+
+const MAX_BUMP_M: float = 0.04
+
+const COCKPIT_RECENTER_MIN_MPS: float = 2.0
+const SPEED_BACK_FULL_MPS: float = 35.0
+
+const SPEED_BACK_SMOOTHING: float = 2.5
+const FOLLOW_BUMP_REACH: float = 2.5
 
 var current_mode: CameraMode = CameraMode.FOLLOW
 
@@ -47,13 +71,29 @@ var _follow_yaw: float = 0.0
 var _follow_pitch: float = 0.0
 
 var _swing: float = 0.0
+
 var _last_car_yaw: float = 0.0
+
+var _sway: Vector2 = Vector2.ZERO
+var _sway_first: Vector2 = Vector2.ZERO
+
+var _bump: float = 0.0
+var _bump_velocity: float = 0.0
+
+var _sway_shown: Vector2 = Vector2.ZERO
+var _bump_shown: float = 0.0
+
+var _speed_back_m: float = 0.0
+var _last_car_velocity: Vector3 = Vector3.ZERO
+
+var _look_idle_s: float = 0.0
 
 var _smooth_position: Vector3 = Vector3.ZERO
 var _smooth_ready: bool = false
 
 var _clip_ratio: float = 1.0
 var _clip_shape: SphereShape3D = SphereShape3D.new()
+
 var _clip_exclude: Array[RID] = []
 var _clip_exclude_age_s: float = 0.0
 
@@ -83,7 +123,7 @@ func _physics_process(delta: float) -> void:
 		_process_debug_fly(delta)
 	elif current_mode == CameraMode.FOLLOW and is_instance_valid(target_vehicle):
 		if _cockpit:
-			_process_cockpit()
+			_process_cockpit(delta)
 		else:
 			_process_follow_car(delta)
 
@@ -115,6 +155,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 		if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+			_look_idle_s = 0.0
 			_follow_yaw -= event.relative.x * mouse_sensitivity
 
 			_follow_pitch -= event.relative.y * mouse_sensitivity
@@ -132,6 +173,7 @@ func toggle_cockpit() -> void:
 	_follow_yaw = 0.0
 	_follow_pitch = 0.0
 	_smooth_ready = false
+
 	_apply_near()
 
 
@@ -168,7 +210,7 @@ func follow_car(car: Vehicle) -> void:
 
 	if current_mode == CameraMode.FOLLOW:
 		if _cockpit:
-			_process_cockpit()
+			_process_cockpit(1.0)
 		else:
 			_process_follow_car(1.0)
 
@@ -201,16 +243,19 @@ func _process_debug_fly(delta: float) -> void:
 func _process_follow_car(delta: float) -> void:
 	var car_basis := target_vehicle.global_transform.basis
 	_update_swing(car_basis, delta)
+	_update_head(car_basis, delta)
 
-	var yaw_basis := car_basis.rotated(Vector3.UP, _follow_yaw + _swing)
+	var lean: Vector2 = _sway_shown * follow_bump_strength
+	var sway := Basis(Vector3.RIGHT, lean.x) * Basis(Vector3.BACK, lean.y)
+
+	var yaw_basis := (car_basis * sway).rotated(Vector3.UP, _follow_yaw + _swing)
 	var orbit_basis := yaw_basis.rotated(yaw_basis.x, _follow_pitch)
 
-	var target_position: Vector3 = target_vehicle.global_position + (orbit_basis * follow_offset)
-	var look_target: Vector3 = target_vehicle.global_position + Vector3(
-		0.0,
-		follow_offset.y * 0.5,
-		0.0,
-	)
+	var lift: float = _bump_shown * FOLLOW_BUMP_REACH * follow_bump_strength
+	var pivot: Vector3 = target_vehicle.global_position + Vector3.UP * lift
+
+	var target_position: Vector3 = pivot + (orbit_basis * follow_offset)
+	var look_target: Vector3 = pivot + Vector3(0.0, follow_offset.y * 0.5, 0.0)
 
 	var target_transform := Transform3D().looking_at(look_target - target_position, Vector3.UP)
 	target_transform.origin = target_position
@@ -233,20 +278,29 @@ func _process_follow_car(delta: float) -> void:
 	_pitch = rotation.x
 
 
-func _process_cockpit() -> void:
+func _process_cockpit(delta: float) -> void:
 	var body := target_vehicle.get_node_or_null(^"Body") as CarBody
 	if body == null:
 		return
 
 	var car_basis := target_vehicle.global_transform.basis
-	var eye: Vector3 = body.driver_eye(car_basis)
+	_update_speed_back(car_basis, delta)
+	_update_head(car_basis, delta)
+
+	_smooth_ready = true
+	_recenter_look(car_basis, delta)
+
+	var eye: Vector3 = body.driver_eye(car_basis) + car_basis.y * _bump_shown
+	eye += car_basis.z * _speed_back_m
 
 	var yaw_limit: float = deg_to_rad(cockpit_yaw_limit_deg)
 	var pitch_limit: float = deg_to_rad(cockpit_pitch_limit_deg)
 	_follow_yaw = clampf(_follow_yaw, -yaw_limit, yaw_limit)
 	_follow_pitch = clampf(_follow_pitch, -pitch_limit, pitch_limit)
 
-	var head := car_basis * Basis.from_euler(Vector3(_follow_pitch, _follow_yaw, 0.0))
+	var look := Basis.from_euler(Vector3(_follow_pitch, _follow_yaw, 0.0))
+	var sway := Basis(Vector3.RIGHT, _sway_shown.x) * Basis(Vector3.BACK, _sway_shown.y)
+	var head := car_basis * sway * look
 	global_transform = Transform3D(head, eye)
 
 	_smooth_position = eye
@@ -269,6 +323,83 @@ func _update_swing(car_basis: Basis, delta: float) -> void:
 
 	var limit: float = deg_to_rad(max_swing_deg)
 	_swing = clampf((_swing - turned) * exp(-swing_smoothing * delta), -limit, limit)
+
+
+func _update_speed_back(car_basis: Basis, delta: float) -> void:
+	var car := target_vehicle as RigidBody3D
+	if car == null:
+		return
+
+	var ahead: float = car.linear_velocity.dot(-car_basis.z.normalized())
+	var goal: float = clampf(ahead / SPEED_BACK_FULL_MPS, 0.0, 1.0) * cockpit_speed_back_m
+	if not _smooth_ready:
+		_speed_back_m = goal
+		return
+
+	_speed_back_m = lerpf(_speed_back_m, goal, 1.0 - exp(-SPEED_BACK_SMOOTHING * delta))
+
+
+func _recenter_look(car_basis: Basis, delta: float) -> void:
+	var car := target_vehicle as RigidBody3D
+	var forward: Vector3 = -car_basis.z.normalized()
+	if car == null or car.linear_velocity.dot(forward) < COCKPIT_RECENTER_MIN_MPS:
+		_look_idle_s = 0.0
+		return
+
+	_look_idle_s += delta
+	var strength: float = clampf(_look_idle_s - cockpit_recenter_delay, 0.0, 1.0)
+	var keep: float = exp(-cockpit_recenter_speed * strength * delta)
+	_follow_yaw *= keep
+	_follow_pitch *= keep
+
+
+func _update_head(car_basis: Basis, delta: float) -> void:
+	var car := target_vehicle as RigidBody3D
+	if car == null:
+		return
+
+	var jolt: float = (car.linear_velocity - _last_car_velocity).dot(car_basis.y.normalized())
+	_last_car_velocity = car.linear_velocity
+
+	if not _smooth_ready:
+		_sway_first = Vector2.ZERO
+		_sway = Vector2.ZERO
+		_sway_shown = Vector2.ZERO
+		_bump = 0.0
+		_bump_velocity = 0.0
+		_bump_shown = 0.0
+
+		return
+
+	var turned := Vector2(car.angular_velocity.dot(car_basis.x.normalized()), car
+		.angular_velocity
+		.dot(car_basis.z.normalized())) * delta
+
+	var tipped: Vector2 = turned * sway_amount
+	var keep: float = exp(-sway_speed * delta)
+	var sway_room: float = MAX_SWAY_RAD * 2.0
+
+	_sway_first = ((_sway_first - tipped) * keep).clampf(-sway_room, sway_room)
+	_sway = _sway_first.lerp(_sway - tipped, keep).clampf(-sway_room, sway_room)
+
+	var pull: float = bump_speed * bump_speed * _bump
+	var drag: float = 2.0 * bump_speed * _bump_velocity
+	_bump_velocity -= jolt * bump_amount + (pull + drag) * delta
+	_bump += _bump_velocity * delta
+
+	var bump_room: float = MAX_BUMP_M * 2.0
+	if absf(_bump) > bump_room:
+		_bump = clampf(_bump, -bump_room, bump_room)
+		_bump_velocity = 0.0
+
+	var carried: float = exp(-ease_speed * delta)
+	var sway_goal := Vector2(_soft_limit(_sway.x, MAX_SWAY_RAD), _soft_limit(_sway.y, MAX_SWAY_RAD))
+	_sway_shown = sway_goal.lerp(_sway_shown - turned, carried)
+	_bump_shown = lerpf(_soft_limit(_bump, MAX_BUMP_M), _bump_shown, carried)
+
+
+func _soft_limit(value: float, limit: float) -> float:
+	return limit * tanh(value / limit)
 
 
 func _clear_of_world(pivot: Vector3, wanted: Vector3, delta: float) -> Vector3:

@@ -105,6 +105,7 @@ extends Resource
 @export var suspension_strength: float = 1.0
 
 @export var camera_offset: Vector3 = Vector3(0.0, 1.25, 4.0)
+@export var cockpit_eye: Vector3 = Vector3(0.0, 0.33, 0.5)
 
 @export_group("Resources")
 @export var chassis: ChassisConfig

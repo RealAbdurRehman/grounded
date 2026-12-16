@@ -430,6 +430,7 @@ drag_coefficient = 0.34
 frontal_area_m2 = 2.1
 radiator_ahead_m = 0.7332718044519425
 camera_offset = Vector3(0, 0.955, 4)
+cockpit_eye = Vector3(0, 0.25, 0.5)
 chassis = ExtResource("3_flkpt")
 aero = ExtResource("1_4lr6n")
 engine = ExtResource("6_hiss5")

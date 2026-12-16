@@ -352,6 +352,7 @@ rolling_resistance = 0.018
 radiator_ahead_m = 0.5864020246267319
 suspension_strength = 2.5
 camera_offset = Vector3(0, 1.189, 4)
+cockpit_eye = Vector3(0, 0.27, 0.5)
 chassis = ExtResource("3_qcoeg")
 aero = ExtResource("1_dcql6")
 engine = ExtResource("6_n5uys")

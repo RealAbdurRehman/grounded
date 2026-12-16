@@ -39,9 +39,6 @@ const WINDOW_PREFIXES: Array[String] = [
 const WINDOW_COLOR: Color = Color(0.08, 0.1, 0.1, 0.3)
 const WINDOW_ROUGHNESS: float = 0.05
 
-const EYE_BACK_M: float = 0.5
-const EYE_UP_M: float = 0.2
-
 const WHEEL_FOLLOW_RATE: float = 12.0
 const WHEEL_SPEED_HANDS_ON_RAD_S: float = 5.5
 const WHEEL_SPEED_HANDS_OFF_RAD_S: float = 8.0
@@ -281,7 +278,7 @@ func driver_eye(car_basis: Basis) -> Vector3:
 	if _steering_wheel == null:
 		return global_position + car_basis * Vector3(0.0, 1.2, 0.2)
 
-	return _steering_wheel.global_position + car_basis * Vector3(0.0, EYE_UP_M, EYE_BACK_M)
+	return _steering_wheel.global_position + car_basis * definition.cockpit_eye
 
 
 func _turn_steering_wheel(delta: float) -> void:

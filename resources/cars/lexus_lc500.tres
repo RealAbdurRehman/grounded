@@ -358,6 +358,7 @@ automatic = true
 radiator_ahead_m = 0.7822498923540115
 suspension_strength = 1.2
 camera_offset = Vector3(0, 0.914, 4.1)
+cockpit_eye = Vector3(0, 0.23, 0.5)
 chassis = ExtResource("3_10x1t")
 aero = ExtResource("1_pobmb")
 engine = ExtResource("6_ogakg")

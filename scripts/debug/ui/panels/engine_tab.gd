@@ -98,6 +98,7 @@ func _build() -> void:
 			Tuner.slider(&"impact_volume", "Crashes", 0.0, 2.0),
 			Tuner.slider(&"turbo_volume", "Turbo", 0.0, 2.0, "%.2f", "Whistle and blow-off."),
 			Tuner.slider(&"pop_volume", "Exhaust pops", 0.0, 2.0, "%.2f", "Crackles off the throttle."),
+			Tuner.slider(&"cabin_muffle", "Cabin muffling", 0.0, 1.5, "%.2f", "How shut in the cockpit view sounds."),
 		],
 	)
 

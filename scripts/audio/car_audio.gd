@@ -33,10 +33,11 @@ const EXHAUST_HEIGHT_M: float = 0.4
 const SUBMERGED_HZ: float = 500.0
 const UNDERWATER_HZ: float = 700.0
 const MUFFLE_S: float = 0.08
+const CABIN_S: float = 0.12
 
 const CHARACTER: Dictionary = {
 	"honda_civic_fd2": { "crackle": 0.4 },
-	"jeep_wrangler": { },
+	"jeep_wrangler": { "seal": 0.15, "firewall": 0.55 },
 	"lexus_lc500": { "crackle": 1.0, "shift_pop": 0.5 },
 	"mitsubishi_lancer_evo6": { "turbo": 1.0, "spool": [3000.0, 4600.0], "lag": 0.45, "flutter": true, "crackle": 1.0, "shift_pop": 0.5 },
 	"nissan_march": { },
@@ -87,6 +88,10 @@ var _level_wander: float = 0.0
 var _muffle_hz: float = AudioMix.OPEN_HZ
 var _under_hz: float = AudioMix.OPEN_HZ
 
+var _seal: float = 1.0
+var _firewall: float = 1.0
+var _inside: float = 0.0
+
 
 func _init(vehicle: Vehicle) -> void:
 	_vehicle = vehicle
@@ -129,6 +134,8 @@ func _read_character(car: String) -> void:
 	_turbo_size = traits.get("turbo", 0.0)
 	_spool = traits.get("spool", _spool)
 	_lag_s = traits.get("lag", _lag_s)
+	_seal = traits.get("seal", 1.0)
+	_firewall = traits.get("firewall", 1.0)
 
 	for i in range(6):
 		_pops.append(load(EFFECTS + "pop_%d.wav" % i))
@@ -225,6 +232,7 @@ func _process(delta: float) -> void:
 	_step_turbo(delta, wanted, running)
 	_step_events(delta, rev_share, 0.0 if _life.active else running)
 	_step_water(delta)
+	_step_cabin(delta)
 
 
 func _blend(delta: float, time_s: float) -> float:
@@ -352,7 +360,21 @@ func _step_water(delta: float) -> void:
 	AudioMix.muffle(AudioMix.VEHICLES, _under_hz)
 
 
+func _step_cabin(delta: float) -> void:
+	var camera := get_viewport().get_camera_3d() as GameCamera
+	var target: float = 1.0 if camera != null and camera.is_inside() else 0.0
+	_inside = lerpf(_inside, target, _blend(delta, CABIN_S))
+	_enclose(_inside * AudioMix.settings.cabin_muffle)
+
+
+func _enclose(inside: float) -> void:
+	AudioMix.enclose(AudioMix.ENGINE, inside * _firewall)
+	for bus: StringName in [AudioMix.TIRES, AudioMix.TRAFFIC, AudioMix.IMPACTS]:
+		AudioMix.enclose(bus, inside * _seal)
+
+
 func _exit_tree() -> void:
 	if _voice != null:
 		AudioMix.muffle(AudioMix.ENGINE, AudioMix.OPEN_HZ)
 		AudioMix.muffle(AudioMix.VEHICLES, AudioMix.OPEN_HZ)
+		_enclose(0.0)

@@ -165,6 +165,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
+func is_inside() -> bool:
+	return _cockpit and current_mode == CameraMode.FOLLOW
+
+
 func toggle_cockpit() -> void:
 	if current_mode != CameraMode.FOLLOW:
 		return

@@ -21,6 +21,11 @@ enum CameraMode {
 @export var swing_smoothing: float = 4.0
 @export var max_swing_deg: float = 8.0
 
+@export_group("Cockpit")
+@export var cockpit_near: float = 0.03
+@export var cockpit_yaw_limit_deg: float = 140.0
+@export var cockpit_pitch_limit_deg: float = 60.0
+
 @export_group("Follow Collision")
 @export var clip_radius: float = 0.1
 @export_flags_3d_physics var clip_mask: int = 1
@@ -31,6 +36,9 @@ enum CameraMode {
 @export var ground_clearance: float = 0.1
 
 var current_mode: CameraMode = CameraMode.FOLLOW
+
+var _cockpit: bool = false
+var _follow_near: float = 0.05
 
 var _yaw: float = 0.0
 var _pitch: float = 0.0
@@ -56,6 +64,7 @@ func _ready() -> void:
 
 	_yaw = rotation.y
 	_pitch = rotation.x
+	_follow_near = near
 
 	_clip_shape.radius = clip_radius
 
@@ -73,10 +82,16 @@ func _physics_process(delta: float) -> void:
 	if current_mode == CameraMode.FLY:
 		_process_debug_fly(delta)
 	elif current_mode == CameraMode.FOLLOW and is_instance_valid(target_vehicle):
-		_process_follow_car(delta)
+		if _cockpit:
+			_process_cockpit()
+		else:
+			_process_follow_car(delta)
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_C:
+		toggle_cockpit()
+
 	if current_mode == CameraMode.FLY:
 		if event is InputEventMouseButton:
 			if event.button_index == MOUSE_BUTTON_RIGHT:
@@ -109,8 +124,27 @@ func _unhandled_input(event: InputEvent) -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
+func toggle_cockpit() -> void:
+	if current_mode != CameraMode.FOLLOW:
+		return
+
+	_cockpit = not _cockpit
+	_follow_yaw = 0.0
+	_follow_pitch = 0.0
+	_smooth_ready = false
+	_apply_near()
+
+
+func _apply_near() -> void:
+	if _cockpit and current_mode == CameraMode.FOLLOW:
+		near = cockpit_near
+	else:
+		near = _follow_near
+
+
 func set_fly_mode(enabled: bool) -> void:
 	current_mode = CameraMode.FLY if enabled else CameraMode.FOLLOW
+	_apply_near()
 
 	if current_mode == CameraMode.FOLLOW:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -133,7 +167,10 @@ func follow_car(car: Vehicle) -> void:
 	_smooth_ready = false
 
 	if current_mode == CameraMode.FOLLOW:
-		_process_follow_car(1.0)
+		if _cockpit:
+			_process_cockpit()
+		else:
+			_process_follow_car(1.0)
 
 
 func _process_debug_fly(delta: float) -> void:
@@ -192,6 +229,27 @@ func _process_follow_car(delta: float) -> void:
 
 	global_position = _clear_of_world(look_target, _smooth_position, delta)
 
+	_yaw = rotation.y
+	_pitch = rotation.x
+
+
+func _process_cockpit() -> void:
+	var body := target_vehicle.get_node_or_null(^"Body") as CarBody
+	if body == null:
+		return
+
+	var car_basis := target_vehicle.global_transform.basis
+	var eye: Vector3 = body.driver_eye(car_basis)
+
+	var yaw_limit: float = deg_to_rad(cockpit_yaw_limit_deg)
+	var pitch_limit: float = deg_to_rad(cockpit_pitch_limit_deg)
+	_follow_yaw = clampf(_follow_yaw, -yaw_limit, yaw_limit)
+	_follow_pitch = clampf(_follow_pitch, -pitch_limit, pitch_limit)
+
+	var head := car_basis * Basis.from_euler(Vector3(_follow_pitch, _follow_yaw, 0.0))
+	global_transform = Transform3D(head, eye)
+
+	_smooth_position = eye
 	_yaw = rotation.y
 	_pitch = rotation.x
 

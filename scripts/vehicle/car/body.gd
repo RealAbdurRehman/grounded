@@ -27,6 +27,21 @@ const WHEEL_ARM_STEP_S: float = 1.0 / 240.0
 
 const WHEEL_FLEX_LIMIT_RAD: float = 0.25
 
+const WINDOW_PREFIXES: Array[String] = [
+	"GLASS_FRONT",
+	"GLASS_REAR",
+	"GLASS_LEFT",
+	"GLASS_RIGHT",
+	"GLASS_ROOF",
+	"DOORGLASS_",
+	"DOORREARGLASS_",
+]
+const WINDOW_COLOR: Color = Color(0.08, 0.1, 0.1, 0.3)
+const WINDOW_ROUGHNESS: float = 0.05
+
+const EYE_BACK_M: float = 0.5
+const EYE_UP_M: float = 0.2
+
 const WHEEL_FOLLOW_RATE: float = 12.0
 const WHEEL_SPEED_HANDS_ON_RAD_S: float = 5.5
 const WHEEL_SPEED_HANDS_OFF_RAD_S: float = 8.0
@@ -57,6 +72,23 @@ static func tame_gloss(material: BaseMaterial3D) -> void:
 		material.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
 
 	material.roughness = maxf(material.roughness, SMOOTHEST)
+
+
+static func make_window(material: BaseMaterial3D) -> void:
+	material.albedo_texture = null
+	material.albedo_color = WINDOW_COLOR
+	material.metallic = 0.0
+	material.roughness = WINDOW_ROUGHNESS
+	material.specular_mode = BaseMaterial3D.SPECULAR_SCHLICK_GGX
+	material.metallic_specular = 0.5
+
+
+static func is_window(part: Node) -> bool:
+	for prefix in WINDOW_PREFIXES:
+		if part.name.begins_with(prefix):
+			return true
+
+	return false
 
 
 static func use_extras(material: BaseMaterial3D) -> void:
@@ -162,11 +194,20 @@ func _tame_materials(model: Node3D) -> void:
 		if part.mesh == null:
 			continue
 
+		var window: bool = is_window(part)
+
 		for i in range(part.mesh.get_surface_count()):
 			var material := part.get_active_material(i) as BaseMaterial3D
 			if material != null:
 				use_extras(material)
 				tame_gloss(material)
+
+				if (
+					window and material.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED
+					and material.albedo_color.a > 0.5 and material.albedo_color.a < 1.0
+				):
+					make_window(material)
+					part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
 func _add_collision(generation: int) -> void:
@@ -234,6 +275,13 @@ func _process(delta: float) -> void:
 		if is_instance_valid(wheel) and is_instance_valid(carrier):
 			holder.position = carrier.position + Vector3.UP * _sunk_m
 			holder.basis = wheel.call("_alignment_basis")
+
+
+func driver_eye(car_basis: Basis) -> Vector3:
+	if _steering_wheel == null:
+		return global_position + car_basis * Vector3(0.0, 1.2, 0.2)
+
+	return _steering_wheel.global_position + car_basis * Vector3(0.0, EYE_UP_M, EYE_BACK_M)
 
 
 func _turn_steering_wheel(delta: float) -> void:

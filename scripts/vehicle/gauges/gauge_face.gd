@@ -3,6 +3,7 @@ extends RefCounted
 
 const SIZE: Vector2i = Vector2i(2048, 2048)
 const SHAPE_SIZE: Vector2i = Vector2i(1024, 512)
+
 const TILE: float = 1024.0
 const RADIUS: float = 480.0
 const SWEEP: float = 2.2689
@@ -13,6 +14,9 @@ const WHITE: Color = Color(0.8, 0.82, 0.85)
 const GREY: Color = Color(0.46, 0.48, 0.52)
 const RED: Color = Color(0.76, 0.09, 0.07)
 const INK: Color = Color.WHITE
+
+const FONT_BOLD: Font = preload("res://assets/fonts/roboto_condensed/RobotoCondensed-Bold.ttf")
+const FONT_SEMI: Font = preload("res://assets/fonts/roboto_condensed/RobotoCondensed-Medium.ttf")
 
 static var _cache: Dictionary = { }
 static var _pending: Dictionary = { }
@@ -112,65 +116,31 @@ class Painter extends Control:
 	var redline: float = 7000.0
 	var speed_max: float = 240.0
 
-	const STROKE: float = 23.0
-	const ROUND: float = 24.0
-	const CLOSED: String = "08D"
-	const PATHS: Dictionary = {
-		"0": [[Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]],
-		"1": [[Vector2(0.0, 0.3), Vector2(0.5, 0.0), Vector2(0.5, 1.0)]],
-		"2": [[Vector2(0, 0), Vector2(1, 0), Vector2(1, 0.5), Vector2(0, 0.5), Vector2(0, 1), Vector2(1, 1)]],
-		"3": [[Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)], [Vector2(0.3, 0.5), Vector2(1, 0.5)]],
-		"4": [[Vector2(0, 0), Vector2(0, 0.58), Vector2(1, 0.58)], [Vector2(0.72, 0), Vector2(0.72, 1)]],
-		"5": [[Vector2(1, 0), Vector2(0, 0), Vector2(0, 0.5), Vector2(1, 0.5), Vector2(1, 1), Vector2(0, 1)]],
-		"6": [[Vector2(1, 0), Vector2(0, 0), Vector2(0, 1), Vector2(1, 1), Vector2(1, 0.5), Vector2(0, 0.5)]],
-		"7": [[Vector2(0, 0), Vector2(1, 0), Vector2(0.35, 1)]],
-		"8": [[Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)], [Vector2(0, 0.5), Vector2(1, 0.5)]],
-		"9": [[Vector2(1, 0.5), Vector2(0, 0.5), Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]],
-		"R": [[Vector2(0, 1), Vector2(0, 0), Vector2(1, 0), Vector2(1, 0.5), Vector2(0, 0.5)], [Vector2(0.45, 0.5), Vector2(1, 1)]],
-		"N": [[Vector2(0, 1), Vector2(0, 0), Vector2(1, 1), Vector2(1, 0)]],
-		"M": [[Vector2(0, 1), Vector2(0, 0), Vector2(0.5, 0.55), Vector2(1, 0), Vector2(1, 1)]],
-		"A": [[Vector2(0, 1), Vector2(0.5, 0), Vector2(1, 1)], [Vector2(0.2, 0.68), Vector2(0.8, 0.68)]],
-		"P": [[Vector2(0, 1), Vector2(0, 0), Vector2(1, 0), Vector2(1, 0.5), Vector2(0, 0.5)]],
-		"D": [[Vector2(0, 0), Vector2(0.65, 0), Vector2(1, 0.3), Vector2(1, 0.7), Vector2(0.65, 1), Vector2(0, 1)]],
-	}
-
-	var _numbers: FontVariation
-	var _cut: Dictionary = { }
+	const CAP: float = 0.711
 
 
 	func _draw() -> void:
-		_numbers = _font(0.5, 0.9, 0.0)
-
 		_dial(Vector2(TILE * 0.5, TILE * 0.5), speed_max, _speed_steps(), 1.0, -1.0)
 		_dial(Vector2(TILE * 1.5, TILE * 0.5), rpm_max, [1000.0, 500.0, 100.0], 1000.0, redline)
-		_text(_narrow(44), "x1000", Vector2(TILE * 1.5, TILE * 0.5 + 0.42 * RADIUS), 44, GREY)
+		_write("x1000", Vector2(TILE * 1.5, TILE * 0.5 + 0.42 * RADIUS), 36.0, GREY, FONT_SEMI)
 
 		draw_set_transform(Vector2(0.0, TILE))
 		_glyphs()
 		_icons()
-		_text(_narrow(60), "km/h", Vector2(128.0, 352.0), 60, INK)
+		_write("km/h", Vector2(128.0, 352.0), 46.0, INK, FONT_SEMI)
+		_write("x1000", Vector2(512.0, 352.0), 46.0, INK, FONT_SEMI)
 
 
-	func _font(embolden: float, squeeze: float, spacing: float) -> FontVariation:
-		var font := FontVariation.new()
-		font.base_font = ThemeDB.fallback_font
-		font.variation_embolden = embolden
-		font.variation_transform = Transform2D(Vector2(squeeze, 0.0), Vector2(0.0, 1.0), Vector2.ZERO)
-		font.spacing_glyph = int(spacing)
-
-		return font
-
-
-	func _narrow(font_size: int) -> FontVariation:
-		if not _cut.has(font_size):
-			_cut[font_size] = _font(0.4, 0.8, -0.13 * float(font_size))
-
-		return _cut[font_size]
-
-
-	func _text(font: Font, text: String, at: Vector2, font_size: int, color: Color) -> void:
+	func _write(
+		text: String,
+		at: Vector2,
+		cap_height: float,
+		color: Color,
+		font: Font = FONT_BOLD,
+	) -> void:
+		var font_size: int = roundi(cap_height / CAP)
 		var extent: Vector2 = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size)
-		var origin := Vector2(at.x - extent.x * 0.5, at.y + font_size * 0.36)
+		var origin := Vector2(at.x - extent.x * 0.5, at.y + cap_height * 0.5)
 
 		draw_string(font, origin, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, color)
 
@@ -182,7 +152,13 @@ class Painter extends Control:
 		return [40.0, 20.0, 10.0]
 
 
-	func _dial(c: Vector2, vmax: float, steps: Array[float], label_div: float, red_from: float) -> void:
+	func _dial(
+		c: Vector2,
+		vmax: float,
+		steps: Array[float],
+		label_div: float,
+		red_from: float,
+	) -> void:
 		for k in range(24):
 			var share: float = float(k) / 23.0
 			var shade: Color = Color(0.016, 0.017, 0.021).lerp(Color(0.034, 0.036, 0.043), share)
@@ -212,7 +188,7 @@ class Painter extends Control:
 			draw_line(c + dir * RADIUS * inner, c + dir * RADIUS * 0.915, color, width, true)
 
 			if major:
-				_text(_numbers, str(int(roundf(value / label_div))), c + dir * RADIUS * 0.63, 80, color)
+				_write(str(int(roundf(value / label_div))), c + dir * RADIUS * 0.63, 58.0, color)
 
 
 	func _on_step(value: float, step: float) -> bool:
@@ -222,64 +198,7 @@ class Painter extends Control:
 
 	func _glyphs() -> void:
 		for i in range(GLYPHS.length()):
-			var key: String = GLYPHS[i]
-			for path in PATHS[key]:
-				var points := PackedVector2Array()
-				for p in path:
-					points.append(Vector2(float(i) * 128.0 + 14.0 + p.x * 100.0, 31.0 + p.y * 130.0))
-
-				var closed: bool = key in CLOSED and path == PATHS[key][0]
-				_stroke_path(_rounded(points, closed))
-
-
-	func _stroke_path(points: PackedVector2Array) -> void:
-		var run := PackedVector2Array()
-		var last: int = points.size() - 1
-		for i in range(points.size()):
-			var p: Vector2 = points[i]
-			run.append(p)
-			if i == 0 or i == last:
-				continue
-
-			var back: Vector2 = (points[i - 1] - p).normalized()
-			var ahead: Vector2 = (points[i + 1] - p).normalized()
-			if back.dot(ahead) > 0.3:
-				draw_polyline(run, INK, STROKE, true)
-				draw_circle(p, STROKE * 0.5, INK)
-				run = PackedVector2Array([p])
-
-		if run.size() > 1:
-			draw_polyline(run, INK, STROKE, true)
-
-
-	func _rounded(points: PackedVector2Array, closed: bool) -> PackedVector2Array:
-		var out := PackedVector2Array()
-		var n: int = points.size()
-		for i in range(n):
-			var p: Vector2 = points[i]
-			if not closed and (i == 0 or i == n - 1):
-				out.append(p)
-				continue
-
-			var a: Vector2 = points[(i - 1 + n) % n]
-			var b: Vector2 = points[(i + 1) % n]
-			var da: Vector2 = (a - p).normalized()
-			var db: Vector2 = (b - p).normalized()
-			if absf(da.dot(db)) > 0.3:
-				out.append(p)
-				continue
-
-			var t: float = minf(ROUND, minf(p.distance_to(a), p.distance_to(b)) * 0.5)
-			var start: Vector2 = p + da * t
-			var end: Vector2 = p + db * t
-			var centre: Vector2 = p + da * t + db * t
-			for k in range(7):
-				out.append(centre + (start - centre).slerp(end - centre, float(k) / 6.0))
-
-		if closed:
-			out.append(out[0])
-
-		return out
+			_write(GLYPHS[i], Vector2(float(i) * 128.0 + 64.0, 96.0), 140.0, INK)
 
 
 	func _icons() -> void:
@@ -324,7 +243,14 @@ class Painter extends Control:
 		draw_arc(_u(cell, at.x, at.y), radius * 128.0, 0.0, TAU, 48, INK, width, true)
 
 
-	func _arc(cell: int, at: Vector2, radius: float, from_deg: float, to_deg: float, width: float) -> void:
+	func _arc(
+		cell: int,
+		at: Vector2,
+		radius: float,
+		from_deg: float,
+		to_deg: float,
+		width: float,
+	) -> void:
 		draw_arc(
 			_u(cell, at.x, at.y),
 			radius * 128.0,
@@ -338,7 +264,7 @@ class Painter extends Control:
 
 
 	func _label(cell: int, text: String, at: Vector2, font_size: int) -> void:
-		_text(_narrow(font_size), text, _u(cell, at.x, at.y), font_size, INK)
+		_write(text, _u(cell, at.x, at.y), float(font_size) * 0.64, INK, FONT_SEMI)
 
 
 	func _brake_ring(cell: int, mark: String) -> void:
@@ -460,7 +386,11 @@ class Painter extends Control:
 		)
 		_stroke(cell, [Vector2(0.62, 0.55), Vector2(0.9, 0.36)], 10.0)
 		_stroke(cell, [Vector2(0.20, 0.50), Vector2(0.08, 0.40)], 10.0)
-		_stroke(cell, [Vector2(0.32, 0.46), Vector2(0.32, 0.34), Vector2(0.50, 0.34), Vector2(0.50, 0.46)], 10.0)
+		_stroke(
+			cell,
+			[Vector2(0.32, 0.46), Vector2(0.32, 0.34), Vector2(0.50, 0.34), Vector2(0.50, 0.46)],
+			10.0,
+		)
 		_dot(cell, Vector2(0.88, 0.62), 0.07)
 
 

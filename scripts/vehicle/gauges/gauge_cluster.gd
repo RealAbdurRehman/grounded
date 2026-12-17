@@ -7,17 +7,36 @@ const LAMP_COUNT: int = 8
 const LAMP_FOR_KIND: Array[int] = [5, 6, 7, 1, 8, 9, 10, 11, 12]
 
 const SPEED_CHOICES: Array[float] = [160.0, 180.0, 200.0, 240.0, 280.0, 320.0, 360.0]
+
 const SPEED_CAP_KMH: float = 300.0
 const REDLINE_BELOW_RPM: float = 400.0
 
 const SWEEP_DELAY_S: float = 0.4
 const SWEEP_S: float = 1.4
+
 const SPEED_FOLLOW: float = 16.0
 const RPM_FOLLOW: float = 28.0
+
 const SLOW_STEP_S: float = 0.1
 
 const FLASH_HZ: float = 3.0
+
+const SHIFT_START_BELOW_RPM: float = 900.0
+const SHIFT_FULL_BELOW_RPM: float = 350.0
+
+const SHIFT_RED_FROM_BELOW_RPM: float = 500.0
+const SHIFT_RED_FULL_BELOW_RPM: float = 250.0
+
+const SHIFT_ATTACK: float = 24.0
+const SHIFT_RELEASE: float = 9.0
+
+const SHIFT_PULSE_HZ: float = 5.0
+const SHIFT_PULSE_DEPTH: float = 0.45
+
 const PARKED_MPS: float = 2.0
+
+const TEMP_COLD_C: float = 60.0
+const TEMP_HOT_C: float = 130.0
 
 const BRIGHTNESS: float = 0.85
 const SINK_M: float = 0.004
@@ -26,7 +45,11 @@ const SPOT_DIR: String = "res://resources/gauges/"
 
 var _vehicle: Vehicle
 var _car: String = ""
+
 var _spot: GaugeSpot
+var _hud: GaugeHud
+var _camera: GameCamera
+
 var _material: ShaderMaterial
 
 var _rpm_max: float = 8000.0
@@ -39,12 +62,23 @@ var _slow_s: float = 0.0
 var _speed_shown: float = 0.0
 var _rpm_shown: float = 0.0
 
+var _shift_level: float = 0.0
+var _shift_heat: float = 0.0
+
 var _lamp_count: int = 0
+
 var _lamp_cells: PackedFloat32Array = PackedFloat32Array()
 var _lamp_base: PackedFloat32Array = PackedFloat32Array()
 var _lamp_blink: PackedByteArray = PackedByteArray()
 var _lamp_out: PackedFloat32Array = PackedFloat32Array()
+
 var _equipped: PackedByteArray = PackedByteArray([0, 0, 0])
+
+var _temp_frac: float = 0.4
+var _temp_level: float = 0.0
+
+var _oil_frac: float = 1.0
+var _oil_level: float = 0.0
 
 
 static func has_spot(car: String) -> bool:
@@ -75,6 +109,9 @@ func setup(vehicle: Vehicle, car: String, anchor: Transform3D) -> void:
 	_material.set_shader_parameter(&"brightness", BRIGHTNESS)
 	material_override = _material
 
+	_hud = GaugeHud.new()
+	add_child(_hud)
+
 	_lamp_cells.resize(LAMP_COUNT)
 	_lamp_base.resize(LAMP_COUNT)
 	_lamp_blink.resize(LAMP_COUNT)
@@ -87,7 +124,10 @@ func place(anchor: Transform3D, spot: GaugeSpot) -> void:
 	var angles: Vector3 = spot.turn * (PI / 180.0)
 	var turned := Basis.from_euler(angles, EULER_ORDER_YXZ)
 
-	transform = anchor * Transform3D(turned, spot.at) * Transform3D(Basis.IDENTITY, Vector3(0.0, 0.0, -SINK_M))
+	transform = anchor * Transform3D(turned, spot.at) * Transform3D(
+		Basis.IDENTITY,
+		Vector3(0.0, 0.0, -SINK_M),
+	)
 
 
 func _ready() -> void:
@@ -116,6 +156,7 @@ func _ready() -> void:
 	_material.set_shader_parameter(&"shape", shape)
 	_material.set_shader_parameter(&"speed_max", _speed_max)
 	_material.set_shader_parameter(&"rpm_max", _rpm_max)
+	_hud.configure(face, _rpm_max, _limiter_rpm - REDLINE_BELOW_RPM)
 
 	set_process(true)
 
@@ -169,6 +210,8 @@ func _process(delta: float) -> void:
 	if gear.length() > 1:
 		second = GaugeFace.GLYPHS.find(gear[1])
 
+	var shift_light: float = _shift_light(engine.current_rpm, drivetrain.is_shifting, delta)
+
 	var blink: bool = fposmod(_clock * FLASH_HZ, 1.0) < 0.5
 	for i in range(_lamp_count):
 		_lamp_out[i] = _lamp_base[i] if blink or _lamp_blink[i] == 0 else 0.0
@@ -180,9 +223,72 @@ func _process(delta: float) -> void:
 	m.set_shader_parameter(&"gear_cell", GaugeFace.GLYPHS.find(gear[0]))
 	m.set_shader_parameter(&"gear_second", second)
 	m.set_shader_parameter(&"gear_dim", 1.0 if drivetrain.is_shifting else 0.0)
+	m.set_shader_parameter(&"shift_light", shift_light)
+	m.set_shader_parameter(&"shift_heat", _shift_heat)
 	m.set_shader_parameter(&"lamp_count", _lamp_count)
 	m.set_shader_parameter(&"lamp_cell", _lamp_cells)
 	m.set_shader_parameter(&"lamp_level", _lamp_out)
+
+	_update_hud()
+	if _hud.visible:
+		_push_hud(speed_kmh, gear, second, drivetrain.is_shifting, shift_light)
+
+
+func _push_hud(
+	speed_kmh: float,
+	gear: String,
+	second: int,
+	shifting: bool,
+	shift_light: float,
+) -> void:
+	var m: ShaderMaterial = _hud.material
+	m.set_shader_parameter(&"rpm_shown", _rpm_shown)
+	m.set_shader_parameter(&"speed_digits", int(roundf(speed_kmh)))
+	m.set_shader_parameter(&"gear_cell", GaugeFace.GLYPHS.find(gear[0]))
+	m.set_shader_parameter(&"gear_second", second)
+	m.set_shader_parameter(&"gear_dim", 1.0 if shifting else 0.0)
+	m.set_shader_parameter(&"shift_light", shift_light)
+	m.set_shader_parameter(&"shift_heat", _shift_heat)
+	m.set_shader_parameter(&"temp_frac", _temp_frac)
+	m.set_shader_parameter(&"temp_level", _temp_level)
+	m.set_shader_parameter(&"oil_frac", _oil_frac)
+	m.set_shader_parameter(&"oil_level", _oil_level)
+	m.set_shader_parameter(&"lamp_count", _lamp_count)
+	m.set_shader_parameter(&"lamp_cell", _lamp_cells)
+	m.set_shader_parameter(&"lamp_level", _lamp_out)
+
+
+func _shift_light(rpm: float, shifting: bool, delta: float) -> float:
+	var want: float = 0.0
+	var heat: float = 0.0
+	if not shifting:
+		want = smoothstep(
+			_limiter_rpm - SHIFT_START_BELOW_RPM,
+			_limiter_rpm - SHIFT_FULL_BELOW_RPM,
+			rpm,
+		)
+		heat = smoothstep(
+			_limiter_rpm - SHIFT_RED_FROM_BELOW_RPM,
+			_limiter_rpm - SHIFT_RED_FULL_BELOW_RPM,
+			rpm,
+		)
+
+	var rate: float = SHIFT_ATTACK if want > _shift_level else SHIFT_RELEASE
+	_shift_level = lerpf(_shift_level, want, 1.0 - exp(-rate * delta))
+	_shift_heat = lerpf(_shift_heat, heat, 1.0 - exp(-rate * delta))
+
+	var wave: float = 0.5 - 0.5 * cos(TAU * SHIFT_PULSE_HZ * _clock)
+	return _shift_level * (1.0 - SHIFT_PULSE_DEPTH * _shift_heat * wave)
+
+
+func _update_hud() -> void:
+	if not is_instance_valid(_camera):
+		_camera = get_tree().get_first_node_in_group("game_camera") as GameCamera
+
+	_hud.visible = (
+		_camera != null and _camera.current_mode == GameCamera.CameraMode.FOLLOW
+		and not _camera.is_inside() and _camera.target_vehicle == _vehicle
+	)
 
 
 func _read_slow() -> void:
@@ -199,12 +305,23 @@ func _read_slow() -> void:
 		_assist(found, 3, config.tcs_enabled, vehicle.assists.tcs_active)
 		_assist(found, 4, config.esc_enabled, vehicle.assists.esc_active)
 
+	var mechanical: MechanicalDamage = vehicle.mechanical_damage
+	if mechanical != null:
+		_temp_frac = clampf(inverse_lerp(TEMP_COLD_C, TEMP_HOT_C, mechanical.coolant_c), 0.0, 1.0)
+		_oil_frac = clampf(mechanical.oil_pressure, 0.0, 1.0)
+
 	for lamp in DashLamps.read(vehicle):
+		if lamp.kind == DashIcons.Icon.TEMPERATURE:
+			_temp_level = float(lamp.level)
+		elif lamp.kind == DashIcons.Icon.OIL:
+			_oil_level = float(lamp.level)
+
 		if lamp.level != DashLamps.Level.OFF:
 			found.append(Vector3i(LAMP_FOR_KIND[lamp.kind], int(lamp.level), 0))
 
 	found.sort_custom(
-		func(a: Vector3i, b: Vector3i) -> bool: return a.y > b.y or (a.y == b.y and a.x < b.x),
+		func(a: Vector3i, b: Vector3i) -> bool:
+			return a.y > b.y or (a.y == b.y and a.x < b.x),
 	)
 
 	_lamp_count = mini(found.size(), LAMP_COUNT)

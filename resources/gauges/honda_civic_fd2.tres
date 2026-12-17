@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="GaugeSpot" format=3]
+
+[ext_resource type="Script" path="res://scripts/vehicle/gauges/gauge_spot.gd" id="1_m74sg"]
+
+[resource]
+script = ExtResource("1_m74sg")
+at = Vector3(-0.0007, 0.0924, -0.2295)
+turn = Vector3(-11.94, -0.32, 0)
+size = Vector2(0.2378, 0.1373)
+left = Vector3(0.386, 0.46, 0.275)
+right = Vector3(1.346, 0.46, 0.275)
+middle = Vector3(0.866, 0.46, 0.3)
+shape = PackedVector2Array(0.661, 0, 0.831, 0.027, 0.841, 0.032, 0.888, 0.076, 0.896, 0.088, 0.923, 0.147, 0.973, 0.304, 0.999, 0.431, 1, 0.915, 0.957, 0.947, 0.862, 0.786, 0.773, 0.717, 0.68, 0.693, 0.488, 0.676, 0.321, 0.693, 0.227, 0.725, 0.159, 0.772, 0.115, 0.824, 0.072, 0.915, 0.048, 1, 0, 0.981, 0, 0.497, 0.029, 0.32, 0.102, 0.101, 0.108, 0.088, 0.156, 0.027, 0.168, 0.018, 0.241, 0, 0.659, 0)

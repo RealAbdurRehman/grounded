@@ -162,6 +162,7 @@ func _build() -> void:
 	_steering_wheel = model.find_child("INTERIOR_WHEELPIVOT", true, false) as Node3D
 	if _steering_wheel != null:
 		_steering_wheel_rest = _steering_wheel.basis
+		_add_gauges.call_deferred(_generation)
 
 	var vehicle := get_parent() as Node3D
 	if vehicle == null:
@@ -183,6 +184,27 @@ func _build() -> void:
 
 	_add_collision.call_deferred(_generation)
 	_set_body_material(vehicle)
+
+
+func _add_gauges(generation: int) -> void:
+	var vehicle := get_parent() as Vehicle
+
+	if (
+		generation != _generation or vehicle == null or Engine.is_editor_hint()
+		or not is_instance_valid(_steering_wheel)
+	):
+		return
+
+	var car: String = EngineBank.car_id(definition)
+	if not GaugeCluster.has_spot(car):
+		return
+
+	var cluster := GaugeCluster.new()
+	cluster.name = "INTERIOR_GAUGES"
+	_steering_wheel.get_parent().add_child(cluster)
+
+	var anchor := Transform3D(_steering_wheel_rest, _steering_wheel.position)
+	cluster.setup(vehicle, car, anchor)
 
 
 func _tame_materials(model: Node3D) -> void:

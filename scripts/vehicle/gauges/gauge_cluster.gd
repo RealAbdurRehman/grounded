@@ -1,0 +1,224 @@
+class_name GaugeCluster
+extends MeshInstance3D
+
+const SHADER: Shader = preload("res://shaders/vehicle/gauge_cluster.gdshader")
+
+const LAMP_COUNT: int = 8
+const LAMP_FOR_KIND: Array[int] = [5, 6, 7, 1, 8, 9, 10, 11, 12]
+
+const SPEED_CHOICES: Array[float] = [160.0, 180.0, 200.0, 240.0, 280.0, 320.0, 360.0]
+const SPEED_CAP_KMH: float = 300.0
+const REDLINE_BELOW_RPM: float = 400.0
+
+const SWEEP_DELAY_S: float = 0.4
+const SWEEP_S: float = 1.4
+const SPEED_FOLLOW: float = 16.0
+const RPM_FOLLOW: float = 28.0
+const SLOW_STEP_S: float = 0.1
+
+const FLASH_HZ: float = 3.0
+const PARKED_MPS: float = 2.0
+
+const BRIGHTNESS: float = 0.85
+const SINK_M: float = 0.004
+
+const SPOT_DIR: String = "res://resources/gauges/"
+
+var _vehicle: Vehicle
+var _car: String = ""
+var _spot: GaugeSpot
+var _material: ShaderMaterial
+
+var _rpm_max: float = 8000.0
+var _speed_max: float = 240.0
+var _limiter_rpm: float = 7500.0
+
+var _clock: float = 0.0
+var _slow_s: float = 0.0
+
+var _speed_shown: float = 0.0
+var _rpm_shown: float = 0.0
+
+var _lamp_count: int = 0
+var _lamp_cells: PackedFloat32Array = PackedFloat32Array()
+var _lamp_base: PackedFloat32Array = PackedFloat32Array()
+var _lamp_blink: PackedByteArray = PackedByteArray()
+var _lamp_out: PackedFloat32Array = PackedFloat32Array()
+var _equipped: PackedByteArray = PackedByteArray([0, 0, 0])
+
+
+static func has_spot(car: String) -> bool:
+	return ResourceLoader.exists(SPOT_DIR + car + ".tres")
+
+
+func setup(vehicle: Vehicle, car: String, anchor: Transform3D) -> void:
+	_vehicle = vehicle
+	_car = car
+
+	var spot: GaugeSpot = load(SPOT_DIR + car + ".tres")
+	_spot = spot
+	var size: Vector2 = spot.size
+
+	var quad := QuadMesh.new()
+	quad.size = size
+	mesh = quad
+
+	place(anchor, spot)
+	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+	_material = ShaderMaterial.new()
+	_material.shader = SHADER
+	_material.set_shader_parameter(&"aspect", size.x / size.y)
+	_material.set_shader_parameter(&"dial_left", spot.left)
+	_material.set_shader_parameter(&"dial_right", spot.right)
+	_material.set_shader_parameter(&"middle", spot.middle)
+	_material.set_shader_parameter(&"brightness", BRIGHTNESS)
+	material_override = _material
+
+	_lamp_cells.resize(LAMP_COUNT)
+	_lamp_base.resize(LAMP_COUNT)
+	_lamp_blink.resize(LAMP_COUNT)
+	_lamp_out.resize(LAMP_COUNT)
+
+	set_process(false)
+
+
+func place(anchor: Transform3D, spot: GaugeSpot) -> void:
+	var angles: Vector3 = spot.turn * (PI / 180.0)
+	var turned := Basis.from_euler(angles, EULER_ORDER_YXZ)
+
+	transform = anchor * Transform3D(turned, spot.at) * Transform3D(Basis.IDENTITY, Vector3(0.0, 0.0, -SINK_M))
+
+
+func _ready() -> void:
+	await get_tree().process_frame
+
+	var engine: VehicleEngine = _vehicle.engine_node
+	if engine == null or engine.config == null or _vehicle.wheels.is_empty():
+		return
+
+	_limiter_rpm = engine.config.rev_limiter_rpm
+	_rpm_max = ceilf(maxf(engine.config.max_rpm, _limiter_rpm + 100.0) / 1000.0) * 1000.0
+	_speed_max = _speed_scale()
+
+	var face: Texture2D = await GaugeFace.bake(
+		get_tree().root,
+		_rpm_max,
+		_limiter_rpm - REDLINE_BELOW_RPM,
+		_speed_max,
+	)
+	var shape: Texture2D = await GaugeFace.bake_shape(get_tree().root, _car, _spot.shape)
+
+	if not is_inside_tree():
+		return
+
+	_material.set_shader_parameter(&"atlas", face)
+	_material.set_shader_parameter(&"shape", shape)
+	_material.set_shader_parameter(&"speed_max", _speed_max)
+	_material.set_shader_parameter(&"rpm_max", _rpm_max)
+
+	set_process(true)
+
+
+func _speed_scale() -> float:
+	var drivetrain: DrivetrainConfig = _vehicle.drivetrain_node.config
+	var top_gear: float = absf(drivetrain.gear_ratios[drivetrain.gear_ratios.size() - 1])
+	var ratio: float = maxf(top_gear * drivetrain.final_drive_ratio, 0.1)
+	var radius: float = _vehicle.wheels[0].suspension_config.wheel_radius
+
+	var top_kmh: float = _limiter_rpm * TAU / 60.0 * radius / ratio * 3.6
+	if _vehicle.config.speed_limit_kmh > 0.0:
+		top_kmh = minf(top_kmh, _vehicle.config.speed_limit_kmh)
+
+	top_kmh = minf(top_kmh, SPEED_CAP_KMH)
+
+	for choice in SPEED_CHOICES:
+		if choice >= top_kmh * 0.95:
+			return choice
+
+	return SPEED_CHOICES[SPEED_CHOICES.size() - 1]
+
+
+func _process(delta: float) -> void:
+	_clock += delta
+
+	_slow_s -= delta
+	if _slow_s <= 0.0:
+		_slow_s = SLOW_STEP_S
+		_read_slow()
+
+	var engine: VehicleEngine = _vehicle.engine_node
+	var drivetrain: Drivetrain = _vehicle.drivetrain_node
+
+	var sweep: float = sin(PI * clampf((_clock - SWEEP_DELAY_S) / SWEEP_S, 0.0, 1.0))
+	var speed_kmh: float = _vehicle.linear_velocity.length() * 3.6
+
+	_speed_shown = lerpf(
+		_speed_shown,
+		maxf(speed_kmh, sweep * _speed_max),
+		1.0 - exp(-SPEED_FOLLOW * delta),
+	)
+	_rpm_shown = lerpf(
+		_rpm_shown,
+		maxf(engine.current_rpm, sweep * _rpm_max),
+		1.0 - exp(-RPM_FOLLOW * delta),
+	)
+
+	var gear: String = drivetrain.get_gear_name()
+	var second: int = -1
+	if gear.length() > 1:
+		second = GaugeFace.GLYPHS.find(gear[1])
+
+	var blink: bool = fposmod(_clock * FLASH_HZ, 1.0) < 0.5
+	for i in range(_lamp_count):
+		_lamp_out[i] = _lamp_base[i] if blink or _lamp_blink[i] == 0 else 0.0
+
+	var m: ShaderMaterial = _material
+	m.set_shader_parameter(&"speed_needle", _speed_shown)
+	m.set_shader_parameter(&"rpm_needle", _rpm_shown)
+	m.set_shader_parameter(&"speed_digits", int(roundf(speed_kmh)))
+	m.set_shader_parameter(&"gear_cell", GaugeFace.GLYPHS.find(gear[0]))
+	m.set_shader_parameter(&"gear_second", second)
+	m.set_shader_parameter(&"gear_dim", 1.0 if drivetrain.is_shifting else 0.0)
+	m.set_shader_parameter(&"lamp_count", _lamp_count)
+	m.set_shader_parameter(&"lamp_cell", _lamp_cells)
+	m.set_shader_parameter(&"lamp_level", _lamp_out)
+
+
+func _read_slow() -> void:
+	var vehicle: Vehicle = _vehicle
+	var found: Array[Vector3i] = []
+
+	var moving: bool = vehicle.linear_velocity.length() > PARKED_MPS
+	if vehicle.handbrake_latched or vehicle.handbrake_input > 0.05:
+		found.append(Vector3i(0, 2, 1 if vehicle.handbrake_latched and moving else 0))
+
+	if vehicle.assists != null:
+		var config: AssistsConfig = vehicle.assists_config
+		_assist(found, 2, config.abs_enabled, vehicle.assists.abs_active)
+		_assist(found, 3, config.tcs_enabled, vehicle.assists.tcs_active)
+		_assist(found, 4, config.esc_enabled, vehicle.assists.esc_active)
+
+	for lamp in DashLamps.read(vehicle):
+		if lamp.level != DashLamps.Level.OFF:
+			found.append(Vector3i(LAMP_FOR_KIND[lamp.kind], int(lamp.level), 0))
+
+	found.sort_custom(
+		func(a: Vector3i, b: Vector3i) -> bool: return a.y > b.y or (a.y == b.y and a.x < b.x),
+	)
+
+	_lamp_count = mini(found.size(), LAMP_COUNT)
+	for i in range(_lamp_count):
+		_lamp_cells[i] = float(found[i].x)
+		_lamp_base[i] = float(found[i].y)
+		_lamp_blink[i] = found[i].z
+
+
+func _assist(found: Array[Vector3i], cell: int, enabled: bool, active: bool) -> void:
+	if enabled:
+		_equipped[cell - 2] = 1
+
+	if active:
+		found.append(Vector3i(cell, 1, 1))
+	elif not enabled and _equipped[cell - 2] == 1:
+		found.append(Vector3i(cell, 1, 0))

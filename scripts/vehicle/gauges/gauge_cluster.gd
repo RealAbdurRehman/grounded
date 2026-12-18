@@ -48,6 +48,8 @@ var _car: String = ""
 
 var _spot: GaugeSpot
 var _hud: GaugeHud
+var _status: StatusHud
+var _status_data: CarStatus
 var _camera: GameCamera
 
 var _material: ShaderMaterial
@@ -111,6 +113,8 @@ func setup(vehicle: Vehicle, car: String, anchor: Transform3D) -> void:
 
 	_hud = GaugeHud.new()
 	add_child(_hud)
+
+	_status_data = CarStatus.new(vehicle)
 
 	_lamp_cells.resize(LAMP_COUNT)
 	_lamp_base.resize(LAMP_COUNT)
@@ -233,6 +237,9 @@ func _process(delta: float) -> void:
 	if _hud.visible:
 		_push_hud(speed_kmh, gear, second, drivetrain.is_shifting, shift_light)
 
+	if _status != null:
+		_status.step(delta)
+
 
 func _push_hud(
 	speed_kmh: float,
@@ -285,10 +292,31 @@ func _update_hud() -> void:
 	if not is_instance_valid(_camera):
 		_camera = get_tree().get_first_node_in_group("game_camera") as GameCamera
 
+	var driven: bool = _camera != null and _camera.target_vehicle == _vehicle
+
 	_hud.visible = (
-		_camera != null and _camera.current_mode == GameCamera.CameraMode.FOLLOW
-		and not _camera.is_inside() and _camera.target_vehicle == _vehicle
+		driven and _camera.current_mode == GameCamera.CameraMode.FOLLOW and not _camera.is_inside()
 	)
+
+	if not driven:
+		_status_data.hit_pending = false
+
+		if _status != null:
+			_status.clear()
+
+		return
+
+	if _status_data.hit_pending:
+		_status_data.hit_pending = false
+
+		if _status == null:
+			_status = StatusHud.new()
+			add_child(_status)
+
+		if not _status.visible:
+			_status.show_levels(_status_data.read(), true)
+
+		_status.hold()
 
 
 func _read_slow() -> void:
@@ -309,6 +337,9 @@ func _read_slow() -> void:
 	if mechanical != null:
 		_temp_frac = clampf(inverse_lerp(TEMP_COLD_C, TEMP_HOT_C, mechanical.coolant_c), 0.0, 1.0)
 		_oil_frac = clampf(mechanical.oil_pressure, 0.0, 1.0)
+
+	if _status != null and _status.visible:
+		_status.show_levels(_status_data.read())
 
 	for lamp in DashLamps.read(vehicle):
 		if lamp.kind == DashIcons.Icon.TEMPERATURE:

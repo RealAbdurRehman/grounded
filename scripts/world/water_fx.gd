@@ -4,35 +4,47 @@ extends Node
 
 const SURFACE: Shader = preload("res://shaders/world/water_surface.gdshader")
 const WAVES: Shader = preload("res://shaders/world/water_waves.gdshader")
+
 const RIPPLES: Shader = preload("res://shaders/world/water_ripples.gdshader")
 const UNDERWATER: Shader = preload("res://shaders/world/water_underwater.gdshader")
 
 const WIND: Vector2 = Vector2(0.8, 0.6)
+
 const FFT_SIZE: int = 128
+
 const TILE_M: Vector3 = Vector3(37.0, 11.0, 3.5)
 const TILE_TURN: Vector3 = Vector3(0.0, -0.37, 0.61)
+
 const SHORTEST_M: Vector3 = Vector3(2.2, 0.55, 0.11)
 const LONGEST_M: Vector3 = Vector3(9.0, 2.2, 0.55)
+
 const SLOPE_RMS: Vector3 = Vector3(0.05, 0.085, 0.1)
 const ALIGNED: Vector3 = Vector3(6.0, 3.0, 1.0)
 
 const RIPPLE_M: float = 36.0
 const RIPPLE_PIXELS: int = 384
+
 const STEP_S: float = 1.0 / 60.0
 const LONGEST_STEP_S: float = 1.0 / 30.0
+
 const MOST_SOURCES: int = 32
 const MOST_HITS: int = 24
+
 const SETTLE_S: float = 14.0
 const FOLLOW: float = 0.2
+
 const DEPTH_STEP_M: float = 0.045
+
 const STALE_TICKS: int = 8
 const STIR_FROM_MPS: float = 0.2
 const STIR_TO_MPS: float = 1.5
 
 const SEEN_M: float = 160.0
 const FOLLOW_M: float = 30.0
+
 const LENS_M: float = 0.5
 const DIVING_M: float = 0.1
+
 const SHAPE_PARAMETERS: Array[StringName] = [
 	&"water_map",
 	&"map_origin",
@@ -47,15 +59,21 @@ const SHAPE_PARAMETERS: Array[StringName] = [
 	&"ripple_origin",
 	&"ripple_drift",
 	&"ripple_blend",
+	&"absorption",
+	&"water_up",
+	&"water_down",
 ]
+
 const ABSORPTION: Vector3 = Vector3(0.42, 0.09, 0.07)
 
 
 class Source extends RefCounted:
 	var at: Vector2
 	var velocity: Vector2
+
 	var depth: float = 0.0
 	var angle: float = 0.0
+
 	var half: Vector2 = Vector2.ONE
 	var tick: int = 0
 
@@ -66,16 +84,19 @@ class Source extends RefCounted:
 
 static var _instance: WaterFx
 static var _sources: Dictionary[int, Source] = { }
+
 static var _hits: Array[Vector4] = []
 
 var _wave_passes: Array[SubViewport] = []
 var _wave_tiles: Array[SubViewport] = []
 var _wave_start: ShaderMaterial
+
 var _froth: NoiseTexture2D
 var _gusts: NoiseTexture2D
 
 var _buffers: Array[SubViewport] = []
 var _steps: Array[ShaderMaterial] = []
+
 var _front: int = 0
 
 var _origin: Vector2 = Vector2.ZERO
@@ -84,9 +105,12 @@ var _drift: Vector2 = Vector2.ZERO
 var _lag_s: float = 0.0
 var _step_s: float = STEP_S
 var _quiet_s: float = SETTLE_S + 1.0
+
 var _time_s: float = 0.0
+
 var _screen: MeshInstance3D
 var _under: ShaderMaterial
+
 var _lit: bool = false
 
 
@@ -580,4 +604,3 @@ func _dive(camera: Camera3D) -> void:
 
 	_under.set_shader_parameter("surface_y", level)
 	_under.set_shader_parameter("near_m", camera.near)
-	_under.set_shader_parameter("absorption", ABSORPTION * area.murk)

@@ -20,6 +20,7 @@ uniform bool diving = false;
 
 uniform vec3 body_color : source_color = vec3(0.03, 0.2, 0.22);
 uniform vec3 glow_color : source_color = vec3(0.08, 0.55, 0.45);
+uniform vec3 crest_color = vec3(0.004, 0.045, 0.04);
 uniform vec3 foam_color : source_color = vec3(0.9, 0.94, 0.96);
 uniform vec3 sun_light = vec3(2.0, 2.2, 2.45);
 uniform vec3 sky_top : source_color = vec3(0.2, 0.42, 0.76);
@@ -268,7 +269,7 @@ void fragment() {
 
 		vec3 through = exp(-absorption * (path + below * 0.5));
 		vec3 inner = texture(screen_map, bent_uv).rgb * light * through + body_color * (1.0 - through);
-		inner += vec3(0.004, 0.045, 0.04) * clamp(crest * 8.0 - 0.2, 0.0, 1.0);
+		inner += crest_color * clamp(crest * 8.0 - 0.2, 0.0, 1.0);
 
 		float facing = clamp(dot(normal, VIEW), 0.0, 1.0);
 		float mirror = 0.02 + 0.98 * pow(1.0 - facing, 5.0);

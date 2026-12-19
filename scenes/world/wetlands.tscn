@@ -1,0 +1,3325 @@
+[gd_scene format=3 uid="uid://dcx4tjie5uhte"]
+
+[ext_resource type="PackedScene" uid="uid://db4473gxoh8sk" path="res://scenes/ui/telemetry.tscn" id="1_0iwkj"]
+[ext_resource type="Script" uid="uid://dvp5aua86h7p4" path="res://scripts/camera/camera.gd" id="2_ld1cg"]
+[ext_resource type="Script" uid="uid://c0jac54c2jb0v" path="res://scripts/world/sunlight.gd" id="3_sfdad"]
+[ext_resource type="PackedScene" uid="uid://bsjikh70mf7nh" path="res://scenes/vehicles/jeep/wrangler.tscn" id="4_xolye"]
+[ext_resource type="Shader" uid="uid://b2f2mfdk4fp0y" path="res://shaders/world/terrain3d.gdshader" id="5_e4xl0"]
+[ext_resource type="Terrain3DAssets" uid="uid://b827tqhbybq06" path="res://resources/terrain_wetlands/terrain_assets.tres" id="6_5joyd"]
+[ext_resource type="ArrayMesh" uid="uid://c17y7qk54bulh" path="res://assets/models/rocks/rock_moss_set_01/rock_6.res" id="7_0b2uw"]
+[ext_resource type="ArrayMesh" uid="uid://dncw8vcuipec" path="res://assets/models/rocks/rock_moss_set_01/rock_2.res" id="8_jv78p"]
+[ext_resource type="ArrayMesh" uid="uid://ctj5sb6j5ruw3" path="res://assets/models/rocks/rock_moss_set_01/rock_1.res" id="9_uqtjl"]
+[ext_resource type="ArrayMesh" uid="uid://btqc2p8spmfre" path="res://assets/models/rocks/rock_moss_set_01/rock_5.res" id="10_p7o3l"]
+[ext_resource type="ArrayMesh" uid="uid://b3u31fvsdnn6d" path="res://assets/models/rocks/rock_moss_set_01/rock_4.res" id="11_vkvnc"]
+[ext_resource type="ArrayMesh" uid="uid://h57du0l4fprf" path="res://assets/models/rocks/rock_moss_set_01/rock_3.res" id="12_2tttk"]
+[ext_resource type="Script" uid="uid://blnkxqxtc3onj" path="res://scripts/world/water_area.gd" id="13_sdoht"]
+[ext_resource type="ArrayMesh" uid="uid://cu30kgr71teb" path="res://resources/terrain_wetlands/lake_water.res" id="14_7w4ad"]
+[ext_resource type="ArrayMesh" uid="uid://wehtfytv13k8" path="res://resources/terrain_wetlands/marsh_water.res" id="15_x74vn"]
+[ext_resource type="ArrayMesh" uid="uid://dsbbgybgen8ny" path="res://resources/terrain_wetlands/bog_water.res" id="16_rr0xw"]
+[ext_resource type="ArrayMesh" uid="uid://dd303ronugbbc" path="res://resources/terrain_wetlands/spring_water.res" id="17_pawwk"]
+[ext_resource type="ArrayMesh" uid="uid://cosbln01i7jr" path="res://resources/terrain_wetlands/river_water.res" id="18_j0edv"]
+[ext_resource type="Script" uid="uid://bhgsn172bgcop" path="res://scripts/ai/traffic.gd" id="19_ytl2r"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_ncsti"]
+sky_top_color = Color(0.24, 0.46, 0.78, 1)
+sky_horizon_color = Color(0.86, 0.86, 0.82, 1)
+sky_curve = 0.17
+ground_bottom_color = Color(0.36, 0.42, 0.4, 1)
+ground_horizon_color = Color(0.74, 0.78, 0.76, 1)
+
+[sub_resource type="Sky" id="Sky_gccch"]
+sky_material = SubResource("ProceduralSkyMaterial_ncsti")
+
+[sub_resource type="Environment" id="Environment_nlkbg"]
+background_mode = 2
+sky = SubResource("Sky_gccch")
+ambient_light_source = 3
+ambient_light_energy = 1.3
+fog_enabled = true
+fog_light_color = Color(0.72, 0.8, 0.86, 1)
+fog_density = 0.0013
+fog_sky_affect = 0.0
+adjustment_enabled = true
+adjustment_contrast = 1.05
+adjustment_saturation = 1.08
+
+[sub_resource type="Gradient" id="Gradient_xg0hg"]
+offsets = PackedFloat32Array(0.2, 1)
+colors = PackedColorArray(1, 1, 1, 1, 0, 0, 0, 1)
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_1bxk0"]
+noise_type = 2
+frequency = 0.03
+cellular_jitter = 3.0
+cellular_return_type = 0
+domain_warp_enabled = true
+domain_warp_type = 1
+domain_warp_amplitude = 50.0
+domain_warp_fractal_type = 2
+domain_warp_fractal_lacunarity = 1.5
+domain_warp_fractal_gain = 1.0
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_uamam"]
+noise = SubResource("FastNoiseLite_1bxk0")
+color_ramp = SubResource("Gradient_xg0hg")
+seamless = true
+
+[sub_resource type="Terrain3DMaterial" id="Terrain3DMaterial_gvs20"]
+_shader_parameters = {
+&"bias_distance": null,
+&"blend_sharpness": 0.55,
+&"cliff_projection": 1.0,
+&"depth_blur": null,
+&"distant_normal_scale": null,
+&"flat_terrain_normals": null,
+&"general_uniforms": null,
+&"macro_variation": null,
+&"macro_variation1": Color(1, 1, 0.94, 1),
+&"macro_variation2": Color(0.92, 0.96, 0.9, 1),
+&"macro_variation_slope": null,
+&"mipmap_bias": null,
+&"mipmaps": null,
+&"noise1_angle": null,
+&"noise1_offset": null,
+&"noise1_scale": null,
+&"noise2_scale": null,
+&"noise_texture": SubResource("NoiseTexture2D_uamam"),
+&"private": null,
+&"rut_body": null,
+&"rut_cut": null
+}
+world_background = 0
+macro_variation_enabled = true
+shader_override_enabled = true
+shader_override = ExtResource("5_e4xl0")
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_jpq7e"]
+height = 12.0
+radius = 0.32
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_1a5ox"]
+height = 12.0
+radius = 0.38
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_cdh8j"]
+height = 12.0
+radius = 0.44
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_6u8ki"]
+height = 12.0
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_3kmf7"]
+points = PackedVector3Array(0.89586955, 0.07178419, 0.5513261, 0.8186582, -0.011234739, 0.7206796, 0.28230813, -0.38628826, -1.2719414, 0.15135247, 0.72376066, -1.1659722, 0.47612008, 0.5919987, 0.8507542, -0.8737589, 0.41775545, -0.28132376, 0.25842518, -0.4098361, 1.1995478, -1.0654783, -0.33288136, 0.09518633, 0.43282703, -0.4941725, -0.026574671, 0.4554936, -0.05545373, -1.4541112, 0.7695492, -0.29741657, -0.02517, -0.37551662, 0.032157287, 0.90194595, -0.37533012, -0.49222204, -0.18781883, 0.6382527, 0.60039014, 0.33923832, -1.1558741, -0.009724391, -0.025726736, -0.17393121, 0.59916836, -1.0795904, -0.5268447, 0.50646734, 0.08932876, -0.09263584, -0.25689584, 1.2079505, 0.4910278, 0.27945516, 1.1004561, 0.23239411, 0.39750537, 1.0314697, 0.14648823, -0.40737316, -1.1877625, -0.9021133, -0.41306296, 0.17571865, 0.2724663, 0.031666066, -1.4069693, 0.43579793, 0.07227402, -1.4090687, 0.44185832, -0.33928332, -1.1761649, -0.8737589, 0.41775545, -0.15059441, -0.1334683, 0.3868647, 0.7536875, 0.53414375, 0.029420787, 1.1448202, -1.1387614, -0.20877236, 0.09357766, 0.7751424, -0.1347688, -0.1897379, 0.14887826, -0.49266672, -0.4703781, 0.82953954, -0.08768455, 0.61485034)
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_7uanu"]
+points = PackedVector3Array(-0.31177092, 0.50919265, -1.0011194, 1.3083098, -0.2515408, 1.2822002, 1.1958215, -0.19844273, 1.3574709, -1.2139587, -0.41193664, -0.5979311, -0.53453976, 0.732313, 0.038953543, -0.54438746, -0.29203457, -1.3698334, 0.3760978, -0.3876614, 1.5416098, 0.57758206, 0.54915106, -0.053380866, 1.3056511, -0.3876614, 0.81900793, -1.2759159, -0.02629982, -0.2652183, 0.20957488, 0.46442297, 0.94714266, -0.3460997, 0.18015642, -1.4526271, 0.4793815, -0.12952793, 1.6451159, -0.71084106, -0.064170994, -1.5619913, -0.7396854, -0.43855965, -1.1452488, -0.30944708, 0.69535965, -0.7126679, 0.9271842, -0.44336185, 0.9970705, 0.66656244, 0.5003621, 0.4081406, 1.3571615, -0.18107882, 0.8704375, -0.16349964, 0.54575545, 0.63756764, -0.07514672, 0.74600506, -0.5749108, -0.29458925, -0.12952793, -1.3494445, 1.2857038, -0.35765088, 1.4072822, -1.0460662, -0.45036212, -0.82936114, 0.5866198, 0.27240697, 1.1274304, -1.2759159, -0.12952793, -0.2652183, -0.3065235, 0.2242904, 0.6929812, 0.8210288, 0.3194246, 0.7944902, -0.72437024, -0.16681291, -1.5890529, -0.5006934, 0.7453523, -0.19606273, -0.114777565, 0.7222371, -0.14313644, -0.9253205, -0.3889453, -0.10152475)
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_46p2e"]
+points = PackedVector3Array(-0.9378154, -0.02402741, -0.7970859, 1.0971953, -0.12532185, 1.3400902, 1.1031111, -0.22692688, 1.347518, 0.5275899, 0.33979642, -1.4420375, 0.4998989, 0.77697265, 0.79453826, -0.959281, -0.6691524, 0.52246445, 0.6294646, -0.60498977, 0.039831754, -0.53436494, -0.40337905, -1.2826816, -0.16264722, 0.7646553, -1.0171994, -0.959281, -0.084771305, 0.6285908, 0.30204427, -0.02693583, 1.5135891, -0.5875633, 0.12729424, -1.6546228, 1.0584556, -0.45650458, 1.2656816, -0.10944888, -0.40337905, 1.3721406, -1.0654541, -0.6691524, 0.20375273, 0.5481482, 0.52436686, 1.2918565, 0.20884702, 0.60513306, -1.4420375, -0.8085761, -0.2783882, -1.4197046, 0.73756754, 0.5669713, 0.8785877, 0.9045392, -0.2781806, 1.6035362, 0.2932014, 0.1233344, -1.482337, -0.85310787, 0.18041979, -0.75171715, 0.18590468, 0.72595245, 0.456883, 1.1116539, -0.3502535, 1.1595553, -1.0523204, -0.17560719, -0.10846073, -0.052638527, 0.5291208, -1.575278, -0.69373643, -0.45650458, -1.1236584, 0.14747107, 0.1738736, -1.6030108, 0.75150394, 0.22498052, 1.4987139, 0.33120808, 0.54820824, 1.1290388, 0.14663373, 0.025073178, 1.4267578, -0.75609124, -0.42824295, 0.89641416)
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_gqx0o"]
+points = PackedVector3Array(-0.6295407, 0.023957133, 0.84339565, 0.9207621, 0.16615, -0.7998229, -0.74242264, 0.113664225, -0.9737716, 0.59199923, -0.5467081, -0.42203087, 0.20901321, 0.35590142, 1.5239915, 0.022028228, 0.5822904, -0.2808199, -0.32700792, -0.49901494, 0.7151282, -0.21720326, -0.35542503, -1.3215743, -0.6402077, 0.376819, 1.1188816, 0.369293, -0.3672716, 1.0179367, 0.42261693, 0.51488936, -0.9670201, -0.6794094, -0.3702511, -0.28937867, 0.92539275, -0.20213868, -1.072452, -0.15968816, 0.11415483, 1.5933187, 0.3234247, 0.5843403, 0.019517075, -0.15627871, 0.42342618, -1.0941616, 0.49364033, -0.023360018, 1.0494828, 0.8641979, -0.41961405, -0.6942061, -0.8287389, -0.11012174, -0.7457028, 0.42498034, 0.24843636, -1.1984864, -0.37259427, -0.3264759, 1.0246525, -0.45214492, -0.45003536, -0.23905712, 0.37130135, -0.50093234, 0.673361, -0.32700875, 0.4596388, 1.063784, 0.30388892, 0.30846357, 1.4764514, 0.5875372, 0.5028837, -0.5480452, -0.73097026, 0.28938124, 0.36980262, 0.24414216, -0.06524914, 1.4434502, -0.10950578, -0.36982986, 1.1110686, -0.563662, 0.2487229, 1.3176776, -0.7302081, 0.023957133, 0.45792344, -0.07488969, -0.40286288, -1.2267915)
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_4gt7i"]
+points = PackedVector3Array(-0.2363382, -0.018048452, 1.0160254, -0.62819755, -0.2792563, -0.85660404, -0.6924182, -0.3437772, -0.8233967, 0.86015165, -0.4712725, -0.36846834, -0.107836805, 1.075445, -0.4952153, 1.1604931, 0.105536625, -0.4218819, -0.86017984, -0.37963572, 0.5066727, -0.38750422, 0.912901, 0.35170826, 0.7227864, -0.29849476, 0.68835604, 0.37467805, -0.6296859, 0.21204378, -0.7584764, -0.63663936, -0.597722, -0.7514397, 0.27129275, -0.43117356, 0.76244414, -0.34155408, -0.7228812, 1.1604931, 0.038139865, 0.04926949, 0.15077381, 0.07166363, 1.09245, -0.6533418, 0.46380726, 0.8218713, 0.6660385, -0.6001193, -0.6589807, -0.61773413, -0.4958726, 0.5627021, -0.46421316, 0.9821198, -0.20712179, 0.8912487, 0.34072688, -0.5902058, 0.016257003, 1.0475199, -0.3210042, -0.9045782, -0.08034209, 0.2750253, 0.59556425, -0.4946767, 0.5939939, -0.71915406, 0.046084717, -0.7851843, -0.8587205, -0.47647244, -0.69751173, -0.36641783, -0.14771199, -0.85175127, -0.10730235, -0.4347155, 0.757148, -0.38750422, 0.6099647, 0.8228597, -0.26896223, -0.40459457, -0.8500752, 1.079794, -0.17783965, -0.012511618, 0.21824305, 0.00444147, 1.09245, 1.09083, -0.020277467, -0.5656551)
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_ut00b"]
+points = PackedVector3Array(-0.3824612, -0.21299027, -1.0009964, -0.37739962, -0.17682652, -0.9887304, 1.0356852, -0.14873041, 0.8036817, 0.8893435, 0.6152557, -0.064957924, -0.9145234, 0.61669874, 0.09293304, -0.97761947, -0.33387983, 0.5365134, 0.63815504, -0.20708793, -0.82543284, 0.5456292, -0.39966926, 0.5708556, -0.9647892, -0.2784467, -0.38958308, -0.93111366, -0.21330245, 0.99740416, 1.02344, 0.55525017, 0.18874745, -0.6802762, 0.32820952, -0.5312412, -0.43399477, -0.36031595, -0.47208577, 0.6982952, 0.07839745, -0.7584213, -0.5795994, 0.6340768, 0.27554873, 0.540789, -0.3629494, -0.41144753, -0.8612981, -0.11503373, -0.73941207, 0.28633752, 0.67247677, -0.064080216, -0.99403095, 0.52762735, 0.22307102, -0.7333208, -0.12626871, 1.0682652, 0.45366398, -0.27610564, 0.8971767, 0.19015391, 0.079853855, -0.833063, 0.35685578, -0.24317813, -0.9635839, 0.96048254, -0.27293962, 0.69921416, 1.0521077, 0.0144949015, 0.50590533, -0.8406691, 0.36057392, 0.6246471, -0.6138884, 0.66769296, -0.0015033496, -0.02465444, 0.4465611, -0.42872134, 1.002092, 0.5275823, -0.034284454, -0.9903812, -0.08318537, 0.9602163, -0.7207544, -0.36326694, -0.34868047, -0.46789673, -0.29975176, -0.82122225)
+
+[node name="Wetlands" type="Node3D" unique_id=1694039487]
+
+[node name="Telemetry" parent="." unique_id=2120995710 instance=ExtResource("1_0iwkj")]
+
+[node name="UI" parent="Telemetry" index="0" unique_id=876139709 node_paths=PackedStringArray("vehicle", "telemetry", "weight_transfer")]
+vehicle = NodePath("../../Vehicle")
+telemetry = NodePath("../TelemetryData")
+weight_transfer = NodePath("../WeightTransferData")
+
+[node name="TelemetryData" parent="Telemetry" index="1" unique_id=729844822 node_paths=PackedStringArray("vehicle")]
+vehicle = NodePath("../../Vehicle")
+
+[node name="WeightTransferData" parent="Telemetry" index="2" unique_id=1291449246 node_paths=PackedStringArray("vehicle")]
+vehicle = NodePath("../../Vehicle")
+
+[node name="Logger" parent="Telemetry" index="3" unique_id=1576021814 node_paths=PackedStringArray("telemetry")]
+telemetry = NodePath("../TelemetryData")
+
+[node name="Camera" type="Camera3D" parent="." unique_id=1861627728 node_paths=PackedStringArray("target_vehicle")]
+transform = Transform3D(0.92578447, 0, -0.3780517, 0, 1, 0, 0.3780517, 0, 0.92578447, 304.05966, 5.3351536, 208.99475)
+current = true
+script = ExtResource("2_ld1cg")
+target_vehicle = NodePath("../Vehicle")
+
+[node name="Environment" type="Node3D" parent="." unique_id=2046574109]
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="Environment" unique_id=1868460916]
+transform = Transform3D(0.6, 0.5458546, -0.58484423, 0, 0.7310553, 0.6823183, 0.8, -0.409391, 0.43863317, 0, 0, 0)
+light_color = Color(1, 0.92, 0.8, 1)
+light_energy = 2.3
+shadow_enabled = true
+directional_shadow_max_distance = 240.0
+script = ExtResource("3_sfdad")
+compatibility_color = Color(1, 0.95, 0.88, 1)
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="Environment" unique_id=1268186463]
+environment = SubResource("Environment_nlkbg")
+
+[node name="Vehicle" parent="." unique_id=429220544 instance=ExtResource("4_xolye")]
+transform = Transform3D(0.92578447, 0, -0.3780517, 0, 1, 0, 0.3780517, 0, 0.92578447, 306.32797, 3.3351538, 203.44005)
+
+[node name="Terrain3D" type="Terrain3D" parent="." unique_id=1107305600 groups=["surface_grass"]]
+data_directory = "res://resources/terrain_wetlands"
+material = SubResource("Terrain3DMaterial_gvs20")
+assets = ExtResource("6_5joyd")
+collision_mode = 3
+displacement_sharpness = 0.5
+free_editor_textures = false
+top_level = true
+metadata/_edit_lock_ = true
+
+[node name="TreeTrunks" type="StaticBody3D" parent="." unique_id=835658502 groups=["surface_dirt"]]
+
+[node name="Trunk" type="CollisionShape3D" parent="TreeTrunks" unique_id=1427331769]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 151.5097, 21.00729, -240.66963)
+shape = SubResource("CylinderShape3D_jpq7e")
+
+[node name="Trunk2" type="CollisionShape3D" parent="TreeTrunks" unique_id=573089684]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 141.05232, 20.913088, -232.58388)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk3" type="CollisionShape3D" parent="TreeTrunks" unique_id=822531730]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 151.76288, 21.238548, -237.00919)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk4" type="CollisionShape3D" parent="TreeTrunks" unique_id=78816835]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 160.14009, 21.719854, -236.63454)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk5" type="CollisionShape3D" parent="TreeTrunks" unique_id=1829561010]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 171.39088, 22.986784, -233.41963)
+shape = SubResource("CylinderShape3D_cdh8j")
+
+[node name="Trunk6" type="CollisionShape3D" parent="TreeTrunks" unique_id=1929227176]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 118.24286, 19.746786, -227.0169)
+shape = SubResource("CylinderShape3D_cdh8j")
+
+[node name="Trunk7" type="CollisionShape3D" parent="TreeTrunks" unique_id=1091643998]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 131.41087, 20.627064, -228.83064)
+shape = SubResource("CylinderShape3D_cdh8j")
+
+[node name="Trunk8" type="CollisionShape3D" parent="TreeTrunks" unique_id=1691738163]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 132.937, 20.930752, -226.23923)
+shape = SubResource("CylinderShape3D_jpq7e")
+
+[node name="Trunk9" type="CollisionShape3D" parent="TreeTrunks" unique_id=221465982]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 140.90585, 21.71626, -226.35455)
+shape = SubResource("CylinderShape3D_jpq7e")
+
+[node name="Trunk10" type="CollisionShape3D" parent="TreeTrunks" unique_id=208904143]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 146.33089, 21.279646, -230.57745)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk11" type="CollisionShape3D" parent="TreeTrunks" unique_id=1550124084]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 158.28763, 22.155825, -231.73521)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk12" type="CollisionShape3D" parent="TreeTrunks" unique_id=225103906]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 167.97539, 23.032076, -231.56477)
+shape = SubResource("CylinderShape3D_cdh8j")
+
+[node name="Trunk13" type="CollisionShape3D" parent="TreeTrunks" unique_id=906114811]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 270.95273, 23.253702, -230.47885)
+shape = SubResource("CylinderShape3D_cdh8j")
+
+[node name="Trunk14" type="CollisionShape3D" parent="TreeTrunks" unique_id=1818659159]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 280.5083, 24.035103, -226.25948)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk15" type="CollisionShape3D" parent="TreeTrunks" unique_id=295996393]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 287.13263, 23.769724, -228.91135)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk16" type="CollisionShape3D" parent="TreeTrunks" unique_id=1788354391]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 290.9451, 23.442165, -232.13344)
+shape = SubResource("CylinderShape3D_cdh8j")
+
+[node name="Trunk17" type="CollisionShape3D" parent="TreeTrunks" unique_id=542760840]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -55.33963, 7.3537464, -224.45003)
+shape = SubResource("CylinderShape3D_jpq7e")
+
+[node name="Trunk18" type="CollisionShape3D" parent="TreeTrunks" unique_id=2143354656]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -48.76765, 8.653464, -223.65154)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk19" type="CollisionShape3D" parent="TreeTrunks" unique_id=1685515524]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -43.54721, 9.211817, -222.0741)
+shape = SubResource("CylinderShape3D_jpq7e")
+
+[node name="Trunk20" type="CollisionShape3D" parent="TreeTrunks" unique_id=1533825922]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.366594, 9.940997, -225.71771)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk21" type="CollisionShape3D" parent="TreeTrunks" unique_id=1159716956]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 108.28856, 19.545074, -222.09767)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk22" type="CollisionShape3D" parent="TreeTrunks" unique_id=1548935655]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 112.70421, 19.622087, -224.68521)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk23" type="CollisionShape3D" parent="TreeTrunks" unique_id=882049127]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 127.97435, 21.103292, -222.0685)
+shape = SubResource("CylinderShape3D_cdh8j")
+
+[node name="Trunk24" type="CollisionShape3D" parent="TreeTrunks" unique_id=2007647742]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 268.7274, 24.858366, -219.61073)
+shape = SubResource("CylinderShape3D_cdh8j")
+
+[node name="Trunk25" type="CollisionShape3D" parent="TreeTrunks" unique_id=1063815366]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 277.72516, 24.616049, -221.9291)
+shape = SubResource("CylinderShape3D_cdh8j")
+
+[node name="Trunk26" type="CollisionShape3D" parent="TreeTrunks" unique_id=628291494]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -38.00868, 8.799077, -216.04628)
+shape = SubResource("CylinderShape3D_jpq7e")
+
+[node name="Trunk27" type="CollisionShape3D" parent="TreeTrunks" unique_id=132084723]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28.778805, 8.780893, -215.00674)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk28" type="CollisionShape3D" parent="TreeTrunks" unique_id=1758030107]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.22332, 10.731952, -218.4466)
+shape = SubResource("CylinderShape3D_jpq7e")
+
+[node name="Trunk29" type="CollisionShape3D" parent="TreeTrunks" unique_id=1437450795]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.228525, 11.311578, -215.02744)
+shape = SubResource("CylinderShape3D_jpq7e")
+
+[node name="Trunk30" type="CollisionShape3D" parent="TreeTrunks" unique_id=1667350320]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36.859295, 12.053953, -217.7418)
+shape = SubResource("CylinderShape3D_jpq7e")
+
+[node name="Trunk31" type="CollisionShape3D" parent="TreeTrunks" unique_id=1229052818]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 117.584175, 20.266586, -217.75601)
+shape = SubResource("CylinderShape3D_cdh8j")
+
+[node name="Trunk32" type="CollisionShape3D" parent="TreeTrunks" unique_id=1728442349]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 148.12598, 21.426859, -213.38882)
+shape = SubResource("CylinderShape3D_jpq7e")
+
+[node name="Trunk33" type="CollisionShape3D" parent="TreeTrunks" unique_id=206904818]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 158.17526, 22.541056, -216.3111)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk34" type="CollisionShape3D" parent="TreeTrunks" unique_id=286767433]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 166.93219, 23.898098, -213.29834)
+shape = SubResource("CylinderShape3D_cdh8j")
+
+[node name="Trunk35" type="CollisionShape3D" parent="TreeTrunks" unique_id=774371781]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 175.00113, 24.601606, -216.50555)
+shape = SubResource("CylinderShape3D_6u8ki")
+
+[node name="Trunk36" type="CollisionShape3D" parent="TreeTrunks" unique_id=1853150097]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.626472, 11.339906, -209.85022)
+shape = SubResource("CylinderShape3D_jpq7e")
+
+[node name="Trunk37" type="CollisionShape3D" parent="TreeTrunks" unique_id=989729924]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38.798958, 12.556661, -209.04517)
+shape = SubResource("CylinderShape3D_jpq7e")
+
+[node name="Trunk38" type="CollisionShape3D" parent="TreeTrunks" unique_id=854772707]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 43.756386, 13.009308, -210.93869)
+shape = SubResource("CylinderShape3D_jpq7e")
+
+[node name="Trunk39" type="CollisionShape3D" parent="TreeTrunks" unique_id=1734790644]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 146.84224, 20.843946, -209.47343)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk40" type="CollisionShape3D" parent="TreeTrunks" unique_id=1603647602]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 151.65714, 21.217907, -212.94817)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk41" type="CollisionShape3D" parent="TreeTrunks" unique_id=513260650]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 159.73541, 22.728413, -211.95734)
+shape = SubResource("CylinderShape3D_jpq7e")
+
+[node name="Trunk42" type="CollisionShape3D" parent="TreeTrunks" unique_id=1966321450]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 183.39384, 25.561277, -211.34483)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk43" type="CollisionShape3D" parent="TreeTrunks" unique_id=1781921358]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 275.82672, 25.43646, -206.95616)
+shape = SubResource("CylinderShape3D_6u8ki")
+
+[node name="Trunk44" type="CollisionShape3D" parent="TreeTrunks" unique_id=1529554606]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -62.083805, 7.309133, -202.80032)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk45" type="CollisionShape3D" parent="TreeTrunks" unique_id=2137927123]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -54.09325, 8.901136, -201.49829)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk46" type="CollisionShape3D" parent="TreeTrunks" unique_id=1071850396]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44.153194, 13.320821, -205.12637)
+shape = SubResource("CylinderShape3D_jpq7e")
+
+[node name="Trunk47" type="CollisionShape3D" parent="TreeTrunks" unique_id=646440627]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 124.027985, 19.890953, -201.55168)
+shape = SubResource("CylinderShape3D_jpq7e")
+
+[node name="Trunk48" type="CollisionShape3D" parent="TreeTrunks" unique_id=633012530]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 127.341415, 20.942474, -205.381)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk49" type="CollisionShape3D" parent="TreeTrunks" unique_id=1002362566]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 144.72711, 20.55664, -204.15569)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk50" type="CollisionShape3D" parent="TreeTrunks" unique_id=395924532]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 191.95084, 26.768145, -201.64096)
+shape = SubResource("CylinderShape3D_cdh8j")
+
+[node name="Trunk51" type="CollisionShape3D" parent="TreeTrunks" unique_id=2108762691]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 243.46811, 27.772264, -203.19366)
+shape = SubResource("CylinderShape3D_cdh8j")
+
+[node name="Trunk52" type="CollisionShape3D" parent="TreeTrunks" unique_id=499797204]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 274.23093, 25.82916, -203.67473)
+shape = SubResource("CylinderShape3D_jpq7e")
+
+[node name="Trunk53" type="CollisionShape3D" parent="TreeTrunks" unique_id=1799159892]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 288.9114, 24.556593, -200.52985)
+shape = SubResource("CylinderShape3D_cdh8j")
+
+[node name="Trunk54" type="CollisionShape3D" parent="TreeTrunks" unique_id=1617741560]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -64.319824, 7.358833, -198.67505)
+shape = SubResource("CylinderShape3D_jpq7e")
+
+[node name="Trunk55" type="CollisionShape3D" parent="TreeTrunks" unique_id=836329886]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60.74194, 7.706361, -199.30324)
+shape = SubResource("CylinderShape3D_jpq7e")
+
+[node name="Trunk56" type="CollisionShape3D" parent="TreeTrunks" unique_id=1322212691]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -54.036488, 8.970574, -195.56357)
+shape = SubResource("CylinderShape3D_jpq7e")
+
+[node name="Trunk57" type="CollisionShape3D" parent="TreeTrunks" unique_id=558788496]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -49.782036, 8.871501, -195.13579)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk58" type="CollisionShape3D" parent="TreeTrunks" unique_id=177730993]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.877521, 8.591839, -195.03978)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk59" type="CollisionShape3D" parent="TreeTrunks" unique_id=42818185]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.280289, 9.060013, -197.82695)
+shape = SubResource("CylinderShape3D_jpq7e")
+
+[node name="Trunk60" type="CollisionShape3D" parent="TreeTrunks" unique_id=1296371140]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.13743, 9.968359, -194.99522)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk61" type="CollisionShape3D" parent="TreeTrunks" unique_id=293221132]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 108.00591, 18.465261, -194.0106)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk62" type="CollisionShape3D" parent="TreeTrunks" unique_id=1426454876]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 118.074135, 19.300013, -196.21727)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk63" type="CollisionShape3D" parent="TreeTrunks" unique_id=195277122]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 122.64521, 19.182224, -194.65701)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk64" type="CollisionShape3D" parent="TreeTrunks" unique_id=1372769441]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 127.428, 19.159029, -194.16812)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk65" type="CollisionShape3D" parent="TreeTrunks" unique_id=280319275]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 189.05562, 26.02245, -199.67183)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk66" type="CollisionShape3D" parent="TreeTrunks" unique_id=1278421994]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 262.818, 27.213993, -195.96678)
+shape = SubResource("CylinderShape3D_cdh8j")
+
+[node name="Trunk67" type="CollisionShape3D" parent="TreeTrunks" unique_id=911202588]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 268.2089, 26.457962, -195.05695)
+shape = SubResource("CylinderShape3D_cdh8j")
+
+[node name="Trunk68" type="CollisionShape3D" parent="TreeTrunks" unique_id=724687946]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.94006014, 8.399181, -192.4004)
+shape = SubResource("CylinderShape3D_jpq7e")
+
+[node name="Trunk69" type="CollisionShape3D" parent="TreeTrunks" unique_id=306952981]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.936493, 12.40276, -189.82785)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk70" type="CollisionShape3D" parent="TreeTrunks" unique_id=1910234832]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34.233326, 12.943117, -188.48656)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk71" type="CollisionShape3D" parent="TreeTrunks" unique_id=1256989219]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 103.62916, 18.059948, -191.16637)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk72" type="CollisionShape3D" parent="TreeTrunks" unique_id=383709535]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 108.24448, 18.163256, -189.711)
+shape = SubResource("CylinderShape3D_jpq7e")
+
+[node name="Trunk73" type="CollisionShape3D" parent="TreeTrunks" unique_id=1910274231]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 114.50362, 18.701973, -191.89453)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk74" type="CollisionShape3D" parent="TreeTrunks" unique_id=309498721]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 121.19118, 18.942741, -191.48323)
+shape = SubResource("CylinderShape3D_jpq7e")
+
+[node name="Trunk75" type="CollisionShape3D" parent="TreeTrunks" unique_id=364333378]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 224.3893, 29.488142, -190.2508)
+shape = SubResource("CylinderShape3D_cdh8j")
+
+[node name="Trunk76" type="CollisionShape3D" parent="TreeTrunks" unique_id=886594981]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 246.31583, 27.581697, -190.50551)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk77" type="CollisionShape3D" parent="TreeTrunks" unique_id=40472393]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 248.50658, 27.442661, -191.21927)
+shape = SubResource("CylinderShape3D_cdh8j")
+
+[node name="Trunk78" type="CollisionShape3D" parent="TreeTrunks" unique_id=330929779]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 255.53131, 26.940512, -192.82417)
+shape = SubResource("CylinderShape3D_cdh8j")
+
+[node name="Trunk79" type="CollisionShape3D" parent="TreeTrunks" unique_id=1328473598]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 265.3242, 26.593931, -191.66014)
+shape = SubResource("CylinderShape3D_cdh8j")
+
+[node name="Trunk80" type="CollisionShape3D" parent="TreeTrunks" unique_id=924355375]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29.471012, 12.8837805, -180.91309)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk81" type="CollisionShape3D" parent="TreeTrunks" unique_id=1329426629]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37.133144, 13.548352, -185.39217)
+shape = SubResource("CylinderShape3D_jpq7e")
+
+[node name="Trunk82" type="CollisionShape3D" parent="TreeTrunks" unique_id=1462002486]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 43.95253, 14.5056305, -180.61328)
+shape = SubResource("CylinderShape3D_jpq7e")
+
+[node name="Trunk83" type="CollisionShape3D" parent="TreeTrunks" unique_id=1456727994]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 86.38386, 17.441776, -181.94962)
+shape = SubResource("CylinderShape3D_jpq7e")
+
+[node name="Trunk84" type="CollisionShape3D" parent="TreeTrunks" unique_id=2021916899]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 228.19978, 27.703249, -181.98895)
+shape = SubResource("CylinderShape3D_cdh8j")
+
+[node name="Trunk85" type="CollisionShape3D" parent="TreeTrunks" unique_id=385821924]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 240.24767, 27.839905, -186.92487)
+shape = SubResource("CylinderShape3D_cdh8j")
+
+[node name="Trunk86" type="CollisionShape3D" parent="TreeTrunks" unique_id=1906470538]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 247.61668, 25.751478, -180.55228)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk87" type="CollisionShape3D" parent="TreeTrunks" unique_id=1956471661]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.218536, 13.265556, -179.60439)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk88" type="CollisionShape3D" parent="TreeTrunks" unique_id=488763957]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39.565662, 14.510925, -180.02348)
+shape = SubResource("CylinderShape3D_jpq7e")
+
+[node name="Trunk89" type="CollisionShape3D" parent="TreeTrunks" unique_id=296692075]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42.603664, 14.632775, -180.22028)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk90" type="CollisionShape3D" parent="TreeTrunks" unique_id=416901263]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 67.96637, 16.199507, -176.43416)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk91" type="CollisionShape3D" parent="TreeTrunks" unique_id=1504065862]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 78.98116, 17.157124, -176.08076)
+shape = SubResource("CylinderShape3D_jpq7e")
+
+[node name="Trunk92" type="CollisionShape3D" parent="TreeTrunks" unique_id=619470]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80.49313, 17.182028, -175.74956)
+shape = SubResource("CylinderShape3D_cdh8j")
+
+[node name="Trunk93" type="CollisionShape3D" parent="TreeTrunks" unique_id=364019931]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 329.6402, 22.061579, -175.32013)
+shape = SubResource("CylinderShape3D_jpq7e")
+
+[node name="Trunk94" type="CollisionShape3D" parent="TreeTrunks" unique_id=1773449424]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45.20653, 14.682497, -173.93536)
+shape = SubResource("CylinderShape3D_jpq7e")
+
+[node name="Trunk95" type="CollisionShape3D" parent="TreeTrunks" unique_id=624045492]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49.13832, 15.032171, -172.90753)
+shape = SubResource("CylinderShape3D_cdh8j")
+
+[node name="Trunk96" type="CollisionShape3D" parent="TreeTrunks" unique_id=1946377950]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 65.6838, 16.48914, -169.25919)
+shape = SubResource("CylinderShape3D_jpq7e")
+
+[node name="Trunk97" type="CollisionShape3D" parent="TreeTrunks" unique_id=144450074]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 67.726555, 16.571218, -168.69072)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk98" type="CollisionShape3D" parent="TreeTrunks" unique_id=1911532284]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 331.2525, 21.84712, -172.14221)
+shape = SubResource("CylinderShape3D_jpq7e")
+
+[node name="Trunk99" type="CollisionShape3D" parent="TreeTrunks" unique_id=1304870246]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 339.0924, 21.937922, -172.26833)
+shape = SubResource("CylinderShape3D_jpq7e")
+
+[node name="Trunk100" type="CollisionShape3D" parent="TreeTrunks" unique_id=346187264]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 342.42072, 21.765991, -173.63834)
+shape = SubResource("CylinderShape3D_cdh8j")
+
+[node name="Trunk101" type="CollisionShape3D" parent="TreeTrunks" unique_id=1662665566]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 310.5379, 23.778086, -163.12556)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk102" type="CollisionShape3D" parent="TreeTrunks" unique_id=168801654]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 318.07834, 22.402346, -163.78584)
+shape = SubResource("CylinderShape3D_cdh8j")
+
+[node name="Trunk103" type="CollisionShape3D" parent="TreeTrunks" unique_id=1579330515]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 312.49594, 23.239613, -159.0982)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk104" type="CollisionShape3D" parent="TreeTrunks" unique_id=1476124725]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 319.3507, 22.036419, -158.47235)
+shape = SubResource("CylinderShape3D_cdh8j")
+
+[node name="Trunk105" type="CollisionShape3D" parent="TreeTrunks" unique_id=693642648]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 338.60187, 21.226942, -156.30124)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk106" type="CollisionShape3D" parent="TreeTrunks" unique_id=905549990]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 317.89838, 22.016373, -151.31958)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk107" type="CollisionShape3D" parent="TreeTrunks" unique_id=264411614]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 341.75006, 21.21358, -150.73055)
+shape = SubResource("CylinderShape3D_jpq7e")
+
+[node name="Trunk108" type="CollisionShape3D" parent="TreeTrunks" unique_id=421173300]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 320.103, 20.401001, -145.43298)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk109" type="CollisionShape3D" parent="TreeTrunks" unique_id=1236158390]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 344.40744, 20.686802, -144.89374)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk110" type="CollisionShape3D" parent="TreeTrunks" unique_id=1180959521]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 342.14902, 20.220358, -137.9822)
+shape = SubResource("CylinderShape3D_jpq7e")
+
+[node name="Trunk111" type="CollisionShape3D" parent="TreeTrunks" unique_id=1327872737]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 309.8374, 18.896397, -128.87357)
+shape = SubResource("CylinderShape3D_jpq7e")
+
+[node name="Trunk112" type="CollisionShape3D" parent="TreeTrunks" unique_id=187823502]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 315.1313, 19.034527, -133.70454)
+shape = SubResource("CylinderShape3D_jpq7e")
+
+[node name="Trunk113" type="CollisionShape3D" parent="TreeTrunks" unique_id=633896517]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 305.46432, 18.477945, -124.19112)
+shape = SubResource("CylinderShape3D_jpq7e")
+
+[node name="Trunk114" type="CollisionShape3D" parent="TreeTrunks" unique_id=583643954]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 307.50476, 18.229048, -124.649925)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk115" type="CollisionShape3D" parent="TreeTrunks" unique_id=173805725]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 296.6765, 16.962196, -110.38954)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk116" type="CollisionShape3D" parent="TreeTrunks" unique_id=1024123731]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 295.8566, 16.556822, -104.96918)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk117" type="CollisionShape3D" parent="TreeTrunks" unique_id=603401638]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 300.5088, 16.061762, -107.02708)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk118" type="CollisionShape3D" parent="TreeTrunks" unique_id=726987753]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 292.51337, 15.274362, -83.80414)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk119" type="CollisionShape3D" parent="TreeTrunks" unique_id=979893437]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 286.7689, 15.701637, -81.713394)
+shape = SubResource("CylinderShape3D_cdh8j")
+
+[node name="Trunk120" type="CollisionShape3D" parent="TreeTrunks" unique_id=232752357]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 291.47476, 15.373626, -82.4134)
+shape = SubResource("CylinderShape3D_cdh8j")
+
+[node name="Trunk121" type="CollisionShape3D" parent="TreeTrunks" unique_id=1184306897]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 307.13275, 15.556426, -78.072174)
+shape = SubResource("CylinderShape3D_jpq7e")
+
+[node name="Trunk122" type="CollisionShape3D" parent="TreeTrunks" unique_id=1531885081]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -352.8158, 9.559955, -71.91809)
+shape = SubResource("CylinderShape3D_jpq7e")
+
+[node name="Trunk123" type="CollisionShape3D" parent="TreeTrunks" unique_id=945282499]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 291.24585, 15.713308, -73.40619)
+shape = SubResource("CylinderShape3D_jpq7e")
+
+[node name="Trunk124" type="CollisionShape3D" parent="TreeTrunks" unique_id=217992341]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -359.54532, 9.506973, -68.156654)
+shape = SubResource("CylinderShape3D_jpq7e")
+
+[node name="Trunk125" type="CollisionShape3D" parent="TreeTrunks" unique_id=1297367855]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -355.61124, 9.383423, -66.284775)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk126" type="CollisionShape3D" parent="TreeTrunks" unique_id=830514152]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -333.9807, 8.641465, -64.13456)
+shape = SubResource("CylinderShape3D_jpq7e")
+
+[node name="Trunk127" type="CollisionShape3D" parent="TreeTrunks" unique_id=675581808]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 284.02313, 15.860067, -69.10283)
+shape = SubResource("CylinderShape3D_cdh8j")
+
+[node name="Trunk128" type="CollisionShape3D" parent="TreeTrunks" unique_id=1847512800]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -359.25806, 9.068446, -63.24363)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk129" type="CollisionShape3D" parent="TreeTrunks" unique_id=51431934]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -353.1091, 8.538781, -58.984863)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk130" type="CollisionShape3D" parent="TreeTrunks" unique_id=1218041290]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 292.63873, 15.575638, -57.050613)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk131" type="CollisionShape3D" parent="TreeTrunks" unique_id=1013138398]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -364.82245, 8.3959255, -50.8724)
+shape = SubResource("CylinderShape3D_jpq7e")
+
+[node name="Trunk132" type="CollisionShape3D" parent="TreeTrunks" unique_id=481155175]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -357.34048, 8.213998, -54.290718)
+shape = SubResource("CylinderShape3D_jpq7e")
+
+[node name="Trunk133" type="CollisionShape3D" parent="TreeTrunks" unique_id=772973885]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -338.03336, 7.733601, -52.8671)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk134" type="CollisionShape3D" parent="TreeTrunks" unique_id=1381094107]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -335.74725, 7.4288735, -47.645653)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk135" type="CollisionShape3D" parent="TreeTrunks" unique_id=1863991255]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -367.25848, 9.300126, -43.758595)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk136" type="CollisionShape3D" parent="TreeTrunks" unique_id=1846129478]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -361.21353, 8.822036, -40.290054)
+shape = SubResource("CylinderShape3D_jpq7e")
+
+[node name="Trunk137" type="CollisionShape3D" parent="TreeTrunks" unique_id=1578926464]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -330.9207, 7.9141984, -43.648994)
+shape = SubResource("CylinderShape3D_jpq7e")
+
+[node name="Trunk138" type="CollisionShape3D" parent="TreeTrunks" unique_id=1922021248]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -369.21698, 11.228192, -31.716854)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk139" type="CollisionShape3D" parent="TreeTrunks" unique_id=1240290834]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -368.6796, 11.24658, -31.224318)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk140" type="CollisionShape3D" parent="TreeTrunks" unique_id=748741626]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -343.50073, 9.248198, -31.966011)
+shape = SubResource("CylinderShape3D_jpq7e")
+
+[node name="Trunk141" type="CollisionShape3D" parent="TreeTrunks" unique_id=1467515187]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -340.40396, 8.398323, -35.261524)
+shape = SubResource("CylinderShape3D_jpq7e")
+
+[node name="Trunk142" type="CollisionShape3D" parent="TreeTrunks" unique_id=1430973493]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -362.94034, 10.727815, -30.148676)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk143" type="CollisionShape3D" parent="TreeTrunks" unique_id=921389986]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -360.78394, 10.509211, -29.262915)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk144" type="CollisionShape3D" parent="TreeTrunks" unique_id=136740655]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -363.5004, 11.544424, -21.192062)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk145" type="CollisionShape3D" parent="TreeTrunks" unique_id=1944832898]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -362.16574, 11.500184, -20.55081)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk146" type="CollisionShape3D" parent="TreeTrunks" unique_id=1025522176]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -365.86313, 13.256925, -5.95585)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk147" type="CollisionShape3D" parent="TreeTrunks" unique_id=1920806752]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -343.32413, 11.568678, -10.782518)
+shape = SubResource("CylinderShape3D_jpq7e")
+
+[node name="Trunk148" type="CollisionShape3D" parent="TreeTrunks" unique_id=1998465268]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -365.469, 13.385764, -2.562389)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk149" type="CollisionShape3D" parent="TreeTrunks" unique_id=1335341653]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -346.16, 12.803728, -2.19989)
+shape = SubResource("CylinderShape3D_jpq7e")
+
+[node name="Trunk150" type="CollisionShape3D" parent="TreeTrunks" unique_id=879672827]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -343.6386, 13.283395, 7.727942)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk151" type="CollisionShape3D" parent="TreeTrunks" unique_id=377329059]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -341.1612, 12.991656, 4.6844645)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk152" type="CollisionShape3D" parent="TreeTrunks" unique_id=942445883]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -343.32883, 13.340804, 9.03161)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk153" type="CollisionShape3D" parent="TreeTrunks" unique_id=832838147]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -347.1948, 12.880487, 15.1702795)
+shape = SubResource("CylinderShape3D_jpq7e")
+
+[node name="Trunk154" type="CollisionShape3D" parent="TreeTrunks" unique_id=628960944]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -336.19464, 12.986937, 15.270015)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk155" type="CollisionShape3D" parent="TreeTrunks" unique_id=170105386]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 297.21597, 9.497016, 20.473495)
+shape = SubResource("CylinderShape3D_jpq7e")
+
+[node name="Trunk156" type="CollisionShape3D" parent="TreeTrunks" unique_id=1799103381]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -366.53723, 12.736374, 23.072884)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk157" type="CollisionShape3D" parent="TreeTrunks" unique_id=299337992]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 301.19742, 9.367766, 25.859932)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk158" type="CollisionShape3D" parent="TreeTrunks" unique_id=41637565]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 322.29654, 9.459944, 23.659807)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk159" type="CollisionShape3D" parent="TreeTrunks" unique_id=2088051558]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 298.49268, 9.830795, 31.842953)
+shape = SubResource("CylinderShape3D_jpq7e")
+
+[node name="Trunk160" type="CollisionShape3D" parent="TreeTrunks" unique_id=1784322102]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 303.20682, 9.145332, 33.248642)
+shape = SubResource("CylinderShape3D_jpq7e")
+
+[node name="Trunk161" type="CollisionShape3D" parent="TreeTrunks" unique_id=1977548985]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -340.73624, 12.127287, 36.471546)
+shape = SubResource("CylinderShape3D_jpq7e")
+
+[node name="Trunk162" type="CollisionShape3D" parent="TreeTrunks" unique_id=1182772873]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -336.35748, 11.7189455, 35.699863)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk163" type="CollisionShape3D" parent="TreeTrunks" unique_id=156587726]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 299.72626, 9.752904, 37.931637)
+shape = SubResource("CylinderShape3D_jpq7e")
+
+[node name="Trunk164" type="CollisionShape3D" parent="TreeTrunks" unique_id=1437940602]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 319.37167, 9.187214, 38.769146)
+shape = SubResource("CylinderShape3D_jpq7e")
+
+[node name="Trunk165" type="CollisionShape3D" parent="TreeTrunks" unique_id=344710474]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 321.16513, 9.353772, 38.618942)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk166" type="CollisionShape3D" parent="TreeTrunks" unique_id=1640610919]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -361.6271, 11.212472, 41.523964)
+shape = SubResource("CylinderShape3D_jpq7e")
+
+[node name="Trunk167" type="CollisionShape3D" parent="TreeTrunks" unique_id=961637114]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -355.84003, 11.184714, 45.493732)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk168" type="CollisionShape3D" parent="TreeTrunks" unique_id=110869347]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -337.0475, 10.862829, 45.837242)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk169" type="CollisionShape3D" parent="TreeTrunks" unique_id=2098232029]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -334.57166, 10.565362, 46.9339)
+shape = SubResource("CylinderShape3D_jpq7e")
+
+[node name="Trunk170" type="CollisionShape3D" parent="TreeTrunks" unique_id=1766852742]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 293.1031, 10.697612, 45.875797)
+shape = SubResource("CylinderShape3D_jpq7e")
+
+[node name="Trunk171" type="CollisionShape3D" parent="TreeTrunks" unique_id=542509180]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 294.3716, 10.626166, 45.41347)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk172" type="CollisionShape3D" parent="TreeTrunks" unique_id=1106831629]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 301.03284, 9.618621, 45.13713)
+shape = SubResource("CylinderShape3D_jpq7e")
+
+[node name="Trunk173" type="CollisionShape3D" parent="TreeTrunks" unique_id=997133821]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -356.65155, 10.600661, 47.77851)
+shape = SubResource("CylinderShape3D_jpq7e")
+
+[node name="Trunk174" type="CollisionShape3D" parent="TreeTrunks" unique_id=1692286961]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -334.24652, 10.175396, 49.85236)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk175" type="CollisionShape3D" parent="TreeTrunks" unique_id=903915579]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 291.37143, 10.861245, 47.86479)
+shape = SubResource("CylinderShape3D_jpq7e")
+
+[node name="Trunk176" type="CollisionShape3D" parent="TreeTrunks" unique_id=1034120315]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 297.90036, 10.464329, 48.18206)
+shape = SubResource("CylinderShape3D_jpq7e")
+
+[node name="Trunk177" type="CollisionShape3D" parent="TreeTrunks" unique_id=657514094]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -354.12552, 9.930582, 56.39133)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk178" type="CollisionShape3D" parent="TreeTrunks" unique_id=1356457672]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -330.9207, 9.510305, 55.778736)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk179" type="CollisionShape3D" parent="TreeTrunks" unique_id=1529576773]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 317.1916, 10.684077, 53.70417)
+shape = SubResource("CylinderShape3D_jpq7e")
+
+[node name="Trunk180" type="CollisionShape3D" parent="TreeTrunks" unique_id=2100334242]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -357.37335, 10.0569725, 60.501495)
+shape = SubResource("CylinderShape3D_jpq7e")
+
+[node name="Trunk181" type="CollisionShape3D" parent="TreeTrunks" unique_id=1987982510]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -355.3839, 10.078433, 60.74137)
+shape = SubResource("CylinderShape3D_jpq7e")
+
+[node name="Trunk182" type="CollisionShape3D" parent="TreeTrunks" unique_id=1508061086]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -349.0265, 10.27256, 63.164642)
+shape = SubResource("CylinderShape3D_jpq7e")
+
+[node name="Trunk183" type="CollisionShape3D" parent="TreeTrunks" unique_id=1236566278]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 289.40048, 10.968629, 60.92536)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk184" type="CollisionShape3D" parent="TreeTrunks" unique_id=1073794065]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 317.63858, 11.180608, 62.606518)
+shape = SubResource("CylinderShape3D_jpq7e")
+
+[node name="Trunk185" type="CollisionShape3D" parent="TreeTrunks" unique_id=763423669]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -348.21243, 10.187315, 68.17346)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk186" type="CollisionShape3D" parent="TreeTrunks" unique_id=1286854412]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -341.84235, 10.221135, 68.81487)
+shape = SubResource("CylinderShape3D_jpq7e")
+
+[node name="Trunk187" type="CollisionShape3D" parent="TreeTrunks" unique_id=1718548311]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 293.1299, 10.827914, 71.77044)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk188" type="CollisionShape3D" parent="TreeTrunks" unique_id=2108640088]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 295.2827, 10.922398, 69.416214)
+shape = SubResource("CylinderShape3D_jpq7e")
+
+[node name="Trunk189" type="CollisionShape3D" parent="TreeTrunks" unique_id=118058278]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 312.62375, 11.058803, 66.69544)
+shape = SubResource("CylinderShape3D_jpq7e")
+
+[node name="Trunk190" type="CollisionShape3D" parent="TreeTrunks" unique_id=482819467]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 317.56778, 11.5873165, 68.89658)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk191" type="CollisionShape3D" parent="TreeTrunks" unique_id=1742011443]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -339.3657, 9.911282, 74.15569)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk192" type="CollisionShape3D" parent="TreeTrunks" unique_id=373184541]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -313.0438, 10.038993, 76.10266)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk193" type="CollisionShape3D" parent="TreeTrunks" unique_id=1350401146]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 291.9102, 10.6855345, 73.678)
+shape = SubResource("CylinderShape3D_jpq7e")
+
+[node name="Trunk194" type="CollisionShape3D" parent="TreeTrunks" unique_id=1479019015]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 298.80612, 10.965599, 73.19037)
+shape = SubResource("CylinderShape3D_jpq7e")
+
+[node name="Trunk195" type="CollisionShape3D" parent="TreeTrunks" unique_id=1272071773]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -327.4851, 9.901839, 84.11721)
+shape = SubResource("CylinderShape3D_jpq7e")
+
+[node name="Trunk196" type="CollisionShape3D" parent="TreeTrunks" unique_id=565812425]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 317.21875, 10.253604, 85.215416)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk197" type="CollisionShape3D" parent="TreeTrunks" unique_id=1977753588]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -330.03342, 9.709433, 87.49836)
+shape = SubResource("CylinderShape3D_jpq7e")
+
+[node name="Trunk198" type="CollisionShape3D" parent="TreeTrunks" unique_id=738686951]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -328.2981, 9.80832, 89.38135)
+shape = SubResource("CylinderShape3D_jpq7e")
+
+[node name="Trunk199" type="CollisionShape3D" parent="TreeTrunks" unique_id=1216439023]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -319.7213, 10.410039, 91.557434)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk200" type="CollisionShape3D" parent="TreeTrunks" unique_id=1514485048]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 297.61993, 9.59833, 86.18611)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk201" type="CollisionShape3D" parent="TreeTrunks" unique_id=280943874]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -331.63644, 9.573079, 93.26794)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk202" type="CollisionShape3D" parent="TreeTrunks" unique_id=974962867]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -327.43137, 9.702984, 95.0305)
+shape = SubResource("CylinderShape3D_jpq7e")
+
+[node name="Trunk203" type="CollisionShape3D" parent="TreeTrunks" unique_id=1463904182]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -321.55832, 9.806364, 96.99267)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk204" type="CollisionShape3D" parent="TreeTrunks" unique_id=471221627]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 300.14502, 9.044084, 95.56243)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk205" type="CollisionShape3D" parent="TreeTrunks" unique_id=485556185]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 304.83704, 9.327665, 105.23491)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk206" type="CollisionShape3D" parent="TreeTrunks" unique_id=396746977]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 331.29428, 11.062325, 102.7836)
+shape = SubResource("CylinderShape3D_jpq7e")
+
+[node name="Trunk207" type="CollisionShape3D" parent="TreeTrunks" unique_id=540581963]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 330.88934, 9.367275, 120.463066)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk208" type="CollisionShape3D" parent="TreeTrunks" unique_id=1338443493]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 338.76428, 9.776842, 127.50386)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk209" type="CollisionShape3D" parent="TreeTrunks" unique_id=657715515]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 328.8986, 7.6005893, 142.68005)
+shape = SubResource("CylinderShape3D_jpq7e")
+
+[node name="Trunk210" type="CollisionShape3D" parent="TreeTrunks" unique_id=502118956]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -244.92456, 9.185409, 233.36195)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk211" type="CollisionShape3D" parent="TreeTrunks" unique_id=422884467]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -232.63385, 9.166833, 240.04227)
+shape = SubResource("CylinderShape3D_jpq7e")
+
+[node name="Trunk212" type="CollisionShape3D" parent="TreeTrunks" unique_id=1848614477]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -226.0044, 8.854332, 242.62701)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk213" type="CollisionShape3D" parent="TreeTrunks" unique_id=663805682]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -223.77956, 8.8026085, 245.94554)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk214" type="CollisionShape3D" parent="TreeTrunks" unique_id=1620957120]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -216.09052, 8.000273, 245.05466)
+shape = SubResource("CylinderShape3D_jpq7e")
+
+[node name="Trunk215" type="CollisionShape3D" parent="TreeTrunks" unique_id=77436342]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -207.37885, 7.6024146, 244.9385)
+shape = SubResource("CylinderShape3D_jpq7e")
+
+[node name="Trunk216" type="CollisionShape3D" parent="TreeTrunks" unique_id=37460896]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -207.23613, 8.315403, 253.28491)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk217" type="CollisionShape3D" parent="TreeTrunks" unique_id=455215526]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -205.91599, 8.41514, 253.80142)
+shape = SubResource("CylinderShape3D_jpq7e")
+
+[node name="Trunk218" type="CollisionShape3D" parent="TreeTrunks" unique_id=321444489]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -199.26503, 7.86775, 249.11664)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Trunk219" type="CollisionShape3D" parent="TreeTrunks" unique_id=321352799]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -190.99255, 8.293067, 252.11977)
+shape = SubResource("CylinderShape3D_jpq7e")
+
+[node name="Trunk220" type="CollisionShape3D" parent="TreeTrunks" unique_id=1873998281]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -204.83925, 8.694387, 256.02826)
+shape = SubResource("CylinderShape3D_jpq7e")
+
+[node name="Trunk221" type="CollisionShape3D" parent="TreeTrunks" unique_id=1673473702]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -170.3988, 7.95028, 257.61942)
+shape = SubResource("CylinderShape3D_jpq7e")
+
+[node name="Trunk222" type="CollisionShape3D" parent="TreeTrunks" unique_id=1749883374]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -176.93083, 8.823516, 263.5447)
+shape = SubResource("CylinderShape3D_1a5ox")
+
+[node name="Rocks" type="Node3D" parent="." unique_id=1870875097]
+
+[node name="Rock" type="StaticBody3D" parent="Rocks" unique_id=223151575 groups=["surface_gravel"]]
+transform = Transform3D(1.1309427, 0.123454295, -0.3669081, -0.18902236, 1.1648155, -0.19070704, 0.33783582, 0.23844846, 1.1215628, -164.40723, 7.6672254, -405.138)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock" unique_id=1354206653]
+visibility_range_end = 415.0
+mesh = ExtResource("7_0b2uw")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock" unique_id=155228391]
+shape = SubResource("ConvexPolygonShape3D_3kmf7")
+
+[node name="Rock2" type="StaticBody3D" parent="Rocks" unique_id=608487399 groups=["surface_gravel"]]
+transform = Transform3D(-0.14315876, -0.0959111, -1.4753847, -0.23364957, 1.465126, -0.07257284, 1.4599202, 0.22507776, -0.15629, 78.04879, 12.955978, -412.83405)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock2" unique_id=965632923]
+visibility_range_end = 415.0
+mesh = ExtResource("8_jv78p")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock2" unique_id=989245068]
+shape = SubResource("ConvexPolygonShape3D_7uanu")
+
+[node name="Rock3" type="StaticBody3D" parent="Rocks" unique_id=1023227611 groups=["surface_gravel"]]
+transform = Transform3D(1.6217643, 0.08208544, -2.000871, -0.5041409, 2.5085304, -0.30570874, 1.9380566, 0.58384746, 1.5948037, 149.45126, 15.16506, -408.45135)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock3" unique_id=1906966380]
+visibility_range_end = 415.0
+mesh = ExtResource("8_jv78p")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock3" unique_id=2082784566]
+shape = SubResource("ConvexPolygonShape3D_7uanu")
+
+[node name="Rock4" type="StaticBody3D" parent="Rocks" unique_id=1949619520 groups=["surface_gravel"]]
+transform = Transform3D(-2.123848, -0.09681647, -0.26667142, -0.13297603, 2.1188564, 0.28979728, 0.25060818, 0.30379543, -2.1062102, -226.06062, 7.76695, -396.37894)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock4" unique_id=488905957]
+visibility_range_end = 415.0
+mesh = ExtResource("9_uqtjl")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock4" unique_id=382959300]
+shape = SubResource("ConvexPolygonShape3D_46p2e")
+
+[node name="Rock5" type="StaticBody3D" parent="Rocks" unique_id=1634686100 groups=["surface_gravel"]]
+transform = Transform3D(0.0148124825, 0.11582043, -1.3399503, 0.09116442, 1.3368632, 0.11656136, 1.3418533, -0.09210391, 0.006872355, -33.554424, 7.4165163, -394.83163)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock5" unique_id=1129158563]
+visibility_range_end = 415.0
+mesh = ExtResource("8_jv78p")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock5" unique_id=1748042321]
+shape = SubResource("ConvexPolygonShape3D_7uanu")
+
+[node name="Rock6" type="StaticBody3D" parent="Rocks" unique_id=919660357 groups=["surface_gravel"]]
+transform = Transform3D(1.0311769, -0.11204326, 0.4451781, 0.20545019, 1.091504, -0.20117751, -0.41052094, 0.2648178, 1.0175496, 12.168755, 7.7208314, -394.66513)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock6" unique_id=230733190]
+visibility_range_end = 415.0
+mesh = ExtResource("10_p7o3l")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock6" unique_id=884725104]
+shape = SubResource("ConvexPolygonShape3D_gqx0o")
+
+[node name="Rock7" type="StaticBody3D" parent="Rocks" unique_id=57513562 groups=["surface_gravel"]]
+transform = Transform3D(0.7363811, 0.022963729, 0.30306816, 0.01808993, 0.78964293, -0.10378599, -0.30339807, 0.102817535, 0.7293922, 219.10681, 16.5327, -395.59372)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock7" unique_id=1849729419]
+visibility_range_end = 415.0
+mesh = ExtResource("11_vkvnc")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock7" unique_id=936717127]
+shape = SubResource("ConvexPolygonShape3D_4gt7i")
+
+[node name="Rock8" type="StaticBody3D" parent="Rocks" unique_id=1138913958 groups=["surface_gravel"]]
+transform = Transform3D(-1.3045003, -0.0227248, 0.6741653, 0.14227647, 1.4254602, 0.32335246, -0.6593729, 0.35253793, -1.263994, 247.27617, 16.188053, -391.2406)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock8" unique_id=1848702295]
+visibility_range_end = 415.0
+mesh = ExtResource("8_jv78p")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock8" unique_id=237222565]
+shape = SubResource("ConvexPolygonShape3D_7uanu")
+
+[node name="Rock9" type="StaticBody3D" parent="Rocks" unique_id=836206936 groups=["surface_gravel"]]
+transform = Transform3D(-0.5676072, 0.050790958, 0.5665901, 0.13108134, 0.79053485, 0.060450565, -0.55355364, 0.13511796, -0.5666598, -20.366062, 6.8162637, -385.0294)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock9" unique_id=171825247]
+visibility_range_end = 415.0
+mesh = ExtResource("11_vkvnc")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock9" unique_id=1567930916]
+shape = SubResource("ConvexPolygonShape3D_4gt7i")
+
+[node name="Rock10" type="StaticBody3D" parent="Rocks" unique_id=862410098 groups=["surface_gravel"]]
+transform = Transform3D(-1.008906, 0.11262813, 0.72248733, 0.15700538, 1.2358018, 0.026599241, -0.7141585, 0.11257493, -1.0148244, -3.1144333, 6.8149443, -380.92642)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock10" unique_id=1312169246]
+visibility_range_end = 415.0
+mesh = ExtResource("11_vkvnc")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock10" unique_id=320529491]
+shape = SubResource("ConvexPolygonShape3D_4gt7i")
+
+[node name="Rock11" type="StaticBody3D" parent="Rocks" unique_id=910028918 groups=["surface_gravel"]]
+transform = Transform3D(-0.24369358, -0.0122690955, -0.5272131, 0.07355513, 0.57431436, -0.04736458, 0.52220094, -0.08662118, -0.23936099, -5.5921226, 6.838421, -377.7507)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock11" unique_id=1272488395]
+visibility_range_end = 415.0
+mesh = ExtResource("9_uqtjl")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock11" unique_id=2032626042]
+shape = SubResource("ConvexPolygonShape3D_46p2e")
+
+[node name="Rock12" type="StaticBody3D" parent="Rocks" unique_id=859513880 groups=["surface_gravel"]]
+transform = Transform3D(0.46533698, -0.058341574, 0.3433008, 0.054701943, 0.57812154, 0.02410039, -0.3438995, 0.01301509, 0.46836033, -2.9386914, 6.747692, -386.17456)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock12" unique_id=1716811152]
+visibility_range_end = 415.0
+mesh = ExtResource("9_uqtjl")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock12" unique_id=685220393]
+shape = SubResource("ConvexPolygonShape3D_46p2e")
+
+[node name="Rock13" type="StaticBody3D" parent="Rocks" unique_id=1590439571 groups=["surface_gravel"]]
+transform = Transform3D(0.44181636, -0.04219242, 0.22820981, 0.02459195, 0.49649233, 0.04418342, -0.23077078, -0.027870018, 0.44162172, -3.4119563, 6.541428, -386.5675)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock13" unique_id=191806259]
+visibility_range_end = 415.0
+mesh = ExtResource("8_jv78p")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock13" unique_id=571729854]
+shape = SubResource("ConvexPolygonShape3D_7uanu")
+
+[node name="Rock14" type="StaticBody3D" parent="Rocks" unique_id=1611015462 groups=["surface_gravel"]]
+transform = Transform3D(0.6063906, -0.06375154, -0.2386768, -0.020198101, 0.6176932, -0.21630436, 0.24621718, 0.2076807, 0.57007563, -351.9648, 7.265703, -372.4791)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock14" unique_id=1241889909]
+visibility_range_end = 415.0
+mesh = ExtResource("11_vkvnc")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock14" unique_id=1810161965]
+shape = SubResource("ConvexPolygonShape3D_4gt7i")
+
+[node name="Rock15" type="StaticBody3D" parent="Rocks" unique_id=276477188 groups=["surface_gravel"]]
+transform = Transform3D(0.9354678, 0.16372758, -0.62038666, -0.12347576, 1.1222489, 0.10998863, 0.6296348, -0.023174278, 0.94329697, -236.86742, 5.303033, -372.64682)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock15" unique_id=1681606280]
+visibility_range_end = 415.0
+mesh = ExtResource("7_0b2uw")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock15" unique_id=2113391525]
+shape = SubResource("ConvexPolygonShape3D_3kmf7")
+
+[node name="Rock16" type="StaticBody3D" parent="Rocks" unique_id=203993421 groups=["surface_gravel"]]
+transform = Transform3D(-0.61924446, 0.07327202, -0.17912872, 0.0445962, 0.63835186, 0.10694752, 0.18832698, 0.08976528, -0.6143246, -5.377145, 6.9165645, -369.6044)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock16" unique_id=936694133]
+visibility_range_end = 415.0
+mesh = ExtResource("10_p7o3l")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock16" unique_id=858074464]
+shape = SubResource("ConvexPolygonShape3D_gqx0o")
+
+[node name="Rock17" type="StaticBody3D" parent="Rocks" unique_id=319721429 groups=["surface_gravel"]]
+transform = Transform3D(0.4563659, -0.08008556, -1.1987141, -0.07609172, 1.2777857, -0.114337385, 1.1989744, 0.11157639, 0.44901055, 51.734898, 8.327781, -379.0614)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock17" unique_id=590563287]
+visibility_range_end = 415.0
+mesh = ExtResource("8_jv78p")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock17" unique_id=1455419138]
+shape = SubResource("ConvexPolygonShape3D_7uanu")
+
+[node name="Rock18" type="StaticBody3D" parent="Rocks" unique_id=29899295 groups=["surface_gravel"]]
+transform = Transform3D(0.47111082, 0.049925856, -0.58394134, -0.08634001, 0.74695206, -0.0057942364, 0.57967705, 0.07067941, 0.47371346, -252.06381, 5.9346476, -365.81293)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock18" unique_id=1852990428]
+visibility_range_end = 415.0
+mesh = ExtResource("8_jv78p")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock18" unique_id=51958812]
+shape = SubResource("ConvexPolygonShape3D_7uanu")
+
+[node name="Rock19" type="StaticBody3D" parent="Rocks" unique_id=1320364445 groups=["surface_gravel"]]
+transform = Transform3D(-0.092023425, -0.055800375, 0.3510629, -0.058144204, 0.36011463, 0.041997902, -0.35068226, -0.045065403, -0.099086665, -253.45853, 6.211851, -360.74396)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock19" unique_id=2001727111]
+visibility_range_end = 415.0
+mesh = ExtResource("9_uqtjl")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock19" unique_id=1025313637]
+shape = SubResource("ConvexPolygonShape3D_46p2e")
+
+[node name="Rock20" type="StaticBody3D" parent="Rocks" unique_id=1594554791 groups=["surface_gravel"]]
+transform = Transform3D(-0.94875157, 0.05160453, 1.2644801, 0.09419641, 1.5788573, 0.0062419293, -1.2620221, 0.07904997, -0.95013344, 157.79059, 12.27216, -358.48315)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock20" unique_id=570456500]
+visibility_range_end = 415.0
+mesh = ExtResource("7_0b2uw")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock20" unique_id=363152289]
+shape = SubResource("ConvexPolygonShape3D_3kmf7")
+
+[node name="Rock21" type="StaticBody3D" parent="Rocks" unique_id=2139985095 groups=["surface_gravel"]]
+transform = Transform3D(0.8401778, 0.010266464, -0.2821973, -0.0056090564, 0.886209, 0.015540999, 0.2823283, -0.01294542, 0.8400967, -344.60413, 3.3043518, -351.75146)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock21" unique_id=1008653878]
+visibility_range_end = 415.0
+mesh = ExtResource("7_0b2uw")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock21" unique_id=1469488773]
+shape = SubResource("ConvexPolygonShape3D_3kmf7")
+
+[node name="Rock22" type="StaticBody3D" parent="Rocks" unique_id=941142461 groups=["surface_gravel"]]
+transform = Transform3D(0.3076862, -0.03555763, 0.7424372, 0.13255684, 0.7932779, -0.016942618, -0.7313728, 0.1288178, 0.3092703, -348.1679, 3.2718856, -353.32996)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock22" unique_id=451096314]
+visibility_range_end = 415.0
+mesh = ExtResource("10_p7o3l")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock22" unique_id=210555004]
+shape = SubResource("ConvexPolygonShape3D_gqx0o")
+
+[node name="Rock23" type="StaticBody3D" parent="Rocks" unique_id=1512549132 groups=["surface_gravel"]]
+transform = Transform3D(0.38876826, 0.024500052, 0.0048307274, -0.024391014, 0.38871238, -0.008491705, -0.005354144, 0.008171789, 0.38944688, -349.91992, 3.0063648, -350.40384)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock23" unique_id=874739107]
+visibility_range_end = 415.0
+mesh = ExtResource("8_jv78p")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock23" unique_id=99373241]
+shape = SubResource("ConvexPolygonShape3D_7uanu")
+
+[node name="Rock24" type="StaticBody3D" parent="Rocks" unique_id=1087823183 groups=["surface_gravel"]]
+transform = Transform3D(-0.54483306, 0.041867416, 1.1378193, 0.14864875, 1.2531974, 0.025066031, -1.1288441, 0.1448167, -0.5458641, -298.70938, 3.044128, -353.15054)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock24" unique_id=1355305124]
+visibility_range_end = 415.0
+mesh = ExtResource("9_uqtjl")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock24" unique_id=391184796]
+shape = SubResource("ConvexPolygonShape3D_46p2e")
+
+[node name="Rock25" type="StaticBody3D" parent="Rocks" unique_id=39024605 groups=["surface_gravel"]]
+transform = Transform3D(-0.821674, -0.06507626, 0.24556106, -0.070736766, 0.85708123, -0.009557349, -0.24399073, -0.029327674, -0.8241916, -294.04657, 3.398903, -354.36188)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock25" unique_id=1731834140]
+visibility_range_end = 415.0
+mesh = ExtResource("9_uqtjl")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock25" unique_id=2070749812]
+shape = SubResource("ConvexPolygonShape3D_46p2e")
+
+[node name="Rock26" type="StaticBody3D" parent="Rocks" unique_id=1212024481 groups=["surface_gravel"]]
+transform = Transform3D(-0.17499162, -0.06652081, 0.8121133, 0.11080222, 0.82097185, 0.09112173, -0.80726445, 0.12710343, -0.16353567, -301.88977, 2.9255974, -350.3813)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock26" unique_id=143114942]
+visibility_range_end = 415.0
+mesh = ExtResource("9_uqtjl")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock26" unique_id=600033953]
+shape = SubResource("ConvexPolygonShape3D_46p2e")
+
+[node name="Rock27" type="StaticBody3D" parent="Rocks" unique_id=1719692548 groups=["surface_gravel"]]
+transform = Transform3D(-1.7401087, -0.024359997, 0.8814429, -0.015813066, 1.9505764, 0.022689596, -0.8816375, 0.013094328, -1.7401314, -367.2069, 3.5981274, -342.8005)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock27" unique_id=1192964481]
+visibility_range_end = 415.0
+mesh = ExtResource("9_uqtjl")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock27" unique_id=1273569836]
+shape = SubResource("ConvexPolygonShape3D_46p2e")
+
+[node name="Rock28" type="StaticBody3D" parent="Rocks" unique_id=642406497 groups=["surface_gravel"]]
+transform = Transform3D(-0.87385154, 0.10213707, -0.040266458, 0.09376275, 0.8623321, 0.15251788, 0.05711317, 0.14704143, -0.8664795, -366.3076, 2.9535556, -339.31985)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock28" unique_id=1618602372]
+visibility_range_end = 415.0
+mesh = ExtResource("10_p7o3l")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock28" unique_id=1018047885]
+shape = SubResource("ConvexPolygonShape3D_gqx0o")
+
+[node name="Rock29" type="StaticBody3D" parent="Rocks" unique_id=191144469 groups=["surface_gravel"]]
+transform = Transform3D(-0.66951346, 0.07738929, -0.38040835, 0.07376152, 0.7699275, 0.026812766, 0.38112843, -0.013060818, -0.6734379, -364.04916, 3.3219688, -347.2967)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock29" unique_id=1986992684]
+visibility_range_end = 415.0
+mesh = ExtResource("12_2tttk")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock29" unique_id=1403790540]
+shape = SubResource("ConvexPolygonShape3D_ut00b")
+
+[node name="Rock30" type="StaticBody3D" parent="Rocks" unique_id=1158038875 groups=["surface_gravel"]]
+transform = Transform3D(-0.14102714, -0.2565479, -1.5067801, 0.03515881, 1.5122355, -0.2607674, 1.52806, -0.05847193, -0.13306323, -39.696648, 6.5608664, -341.95374)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock30" unique_id=2042945869]
+visibility_range_end = 415.0
+mesh = ExtResource("7_0b2uw")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock30" unique_id=1675071875]
+shape = SubResource("ConvexPolygonShape3D_3kmf7")
+
+[node name="Rock31" type="StaticBody3D" parent="Rocks" unique_id=1950533893 groups=["surface_gravel"]]
+transform = Transform3D(0.52219766, -0.011630921, 0.68535817, -0.03467804, 0.8600329, 0.04101763, -0.68457913, -0.052437905, 0.52071416, -39.49034, 6.7069793, -344.87906)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock31" unique_id=1320859946]
+visibility_range_end = 415.0
+mesh = ExtResource("11_vkvnc")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock31" unique_id=1718834681]
+shape = SubResource("ConvexPolygonShape3D_4gt7i")
+
+[node name="Rock32" type="StaticBody3D" parent="Rocks" unique_id=1613393757 groups=["surface_gravel"]]
+transform = Transform3D(-0.62777865, -0.08205925, -0.13922429, -0.09736374, 0.63777715, 0.06311659, 0.12898612, 0.08203464, -0.629965, -40.41758, 6.555513, -339.2553)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock32" unique_id=2020450076]
+visibility_range_end = 415.0
+mesh = ExtResource("11_vkvnc")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock32" unique_id=1289037189]
+shape = SubResource("ConvexPolygonShape3D_4gt7i")
+
+[node name="Rock33" type="StaticBody3D" parent="Rocks" unique_id=155081070 groups=["surface_gravel"]]
+transform = Transform3D(0.06964752, 0.07405044, 0.7075694, -0.03163148, 0.7105712, -0.07125105, -0.7107302, -0.024367884, 0.07250884, -40.134716, 6.816894, -346.42572)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock33" unique_id=1185377458]
+visibility_range_end = 415.0
+mesh = ExtResource("11_vkvnc")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock33" unique_id=903050687]
+shape = SubResource("ConvexPolygonShape3D_4gt7i")
+
+[node name="Rock34" type="StaticBody3D" parent="Rocks" unique_id=1067310516 groups=["surface_gravel"]]
+transform = Transform3D(0.4878461, -0.08352578, -0.5163331, 0.1126842, 0.70626616, -0.0077835, 0.51076275, -0.07603787, 0.49488366, -280.25073, 3.8995993, -328.08286)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock34" unique_id=609994114]
+visibility_range_end = 415.0
+mesh = ExtResource("7_0b2uw")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock34" unique_id=346814672]
+shape = SubResource("ConvexPolygonShape3D_3kmf7")
+
+[node name="Rock35" type="StaticBody3D" parent="Rocks" unique_id=273830529 groups=["surface_gravel"]]
+transform = Transform3D(0.3478162, -0.024267035, 0.16245937, 0.03464665, 0.3827118, -0.017009698, -0.16056632, 0.030013848, 0.34824654, -277.02176, 4.2186203, -331.2697)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock35" unique_id=359760988]
+visibility_range_end = 415.0
+mesh = ExtResource("9_uqtjl")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock35" unique_id=273253746]
+shape = SubResource("ConvexPolygonShape3D_46p2e")
+
+[node name="Rock36" type="StaticBody3D" parent="Rocks" unique_id=820558382 groups=["surface_gravel"]]
+transform = Transform3D(-0.5305835, -0.04006271, 0.038311224, -0.034545217, 0.5273223, 0.073003106, -0.043352038, 0.070127055, -0.52706206, -286.0526, 3.4570854, -328.28516)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock36" unique_id=1842685349]
+visibility_range_end = 415.0
+mesh = ExtResource("12_2tttk")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock36" unique_id=932587963]
+shape = SubResource("ConvexPolygonShape3D_ut00b")
+
+[node name="Rock37" type="StaticBody3D" parent="Rocks" unique_id=721662717 groups=["surface_gravel"]]
+transform = Transform3D(-1.2942401, 0.13201319, 0.6673186, 0.1843442, 1.4487183, 0.070934266, -0.6547967, 0.14692505, -1.2990202, -29.325787, 6.6456337, -330.65836)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock37" unique_id=372367702]
+visibility_range_end = 415.0
+mesh = ExtResource("9_uqtjl")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock37" unique_id=1333756465]
+shape = SubResource("ConvexPolygonShape3D_46p2e")
+
+[node name="Rock38" type="StaticBody3D" parent="Rocks" unique_id=212435936 groups=["surface_gravel"]]
+transform = Transform3D(0.94175714, 0.15599824, 0.8133678, -0.19269589, 1.2391393, -0.014545462, -0.8054633, -0.11405184, 0.9544792, 5.926852, 6.609281, -332.34244)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock38" unique_id=2104111290]
+visibility_range_end = 415.0
+mesh = ExtResource("11_vkvnc")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock38" unique_id=186146682]
+shape = SubResource("ConvexPolygonShape3D_4gt7i")
+
+[node name="Rock39" type="StaticBody3D" parent="Rocks" unique_id=468227505 groups=["surface_gravel"]]
+transform = Transform3D(0.08813388, 0.023635224, -0.41293225, -0.01932387, 0.42197707, 0.020028554, 0.4131564, 0.014694597, 0.089022815, 2.2355664, 6.844303, -333.83334)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock39" unique_id=1038942415]
+visibility_range_end = 415.0
+mesh = ExtResource("11_vkvnc")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock39" unique_id=203711877]
+shape = SubResource("ConvexPolygonShape3D_4gt7i")
+
+[node name="Rock40" type="StaticBody3D" parent="Rocks" unique_id=1414455294 groups=["surface_gravel"]]
+transform = Transform3D(2.3743653, -0.03422809, 0.9180571, -0.07654203, 2.5279174, 0.29220897, -0.9155008, -0.300122, 2.3565643, -323.89316, 1.6099191, -292.89383)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock40" unique_id=809288059]
+visibility_range_end = 415.0
+mesh = ExtResource("7_0b2uw")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock40" unique_id=2042309107]
+shape = SubResource("ConvexPolygonShape3D_3kmf7")
+
+[node name="Rock41" type="StaticBody3D" parent="Rocks" unique_id=1358028468 groups=["surface_gravel"]]
+transform = Transform3D(-0.70399016, -0.15082325, -0.5700762, -0.009228862, 0.89049774, -0.22419937, 0.589618, -0.16614114, -0.6841671, -325.80252, 1.7798176, -289.00214)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock41" unique_id=414205131]
+visibility_range_end = 415.0
+mesh = ExtResource("10_p7o3l")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock41" unique_id=1153739404]
+shape = SubResource("ConvexPolygonShape3D_gqx0o")
+
+[node name="Rock42" type="StaticBody3D" parent="Rocks" unique_id=1771234885 groups=["surface_gravel"]]
+transform = Transform3D(0.26613152, 0.015752498, 0.4135311, -0.012351252, 0.49174514, -0.010783123, -0.41364667, -0.0045484025, 0.26637915, -326.5885, 1.4121763, -295.68823)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock42" unique_id=2121135938]
+visibility_range_end = 415.0
+mesh = ExtResource("9_uqtjl")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock42" unique_id=1137364088]
+shape = SubResource("ConvexPolygonShape3D_46p2e")
+
+[node name="Rock43" type="StaticBody3D" parent="Rocks" unique_id=2117443912 groups=["surface_gravel"]]
+transform = Transform3D(0.41841787, -0.02463742, -0.42014202, -0.011716888, 0.5915349, -0.046356823, 0.42070064, 0.040978506, 0.41657114, -325.23602, 1.8685156, -287.86108)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock43" unique_id=958449982]
+visibility_range_end = 415.0
+mesh = ExtResource("9_uqtjl")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock43" unique_id=1968882285]
+shape = SubResource("ConvexPolygonShape3D_46p2e")
+
+[node name="Rock44" type="StaticBody3D" parent="Rocks" unique_id=308655635 groups=["surface_gravel"]]
+transform = Transform3D(1.9396515, 0.1276754, 1.6913706, -0.12591356, 2.5731196, -0.04983868, -1.6915028, -0.04513436, 1.94321, -239.47624, 4.46921, -298.35913)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock44" unique_id=1056395223]
+visibility_range_end = 415.0
+mesh = ExtResource("7_0b2uw")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock44" unique_id=896313917]
+shape = SubResource("ConvexPolygonShape3D_3kmf7")
+
+[node name="Rock45" type="StaticBody3D" parent="Rocks" unique_id=1278784854 groups=["surface_gravel"]]
+transform = Transform3D(0.7777885, -0.14889455, 1.3286518, 0.036407735, 1.5389185, 0.15114497, -1.3364729, -0.044729628, 0.77735436, -214.92604, 5.443277, -301.98105)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock45" unique_id=1583747072]
+visibility_range_end = 415.0
+mesh = ExtResource("10_p7o3l")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock45" unique_id=1629524114]
+shape = SubResource("ConvexPolygonShape3D_gqx0o")
+
+[node name="Rock46" type="StaticBody3D" parent="Rocks" unique_id=624422577 groups=["surface_gravel"]]
+transform = Transform3D(-0.31843585, -0.01901911, -0.53912973, 0.016090618, 0.62543464, -0.031567615, 0.53922504, -0.029894747, -0.31743753, -212.1445, 5.216408, -305.63303)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock46" unique_id=526718457]
+visibility_range_end = 415.0
+mesh = ExtResource("10_p7o3l")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock46" unique_id=1168712775]
+shape = SubResource("ConvexPolygonShape3D_gqx0o")
+
+[node name="Rock47" type="StaticBody3D" parent="Rocks" unique_id=1755942432 groups=["surface_gravel"]]
+transform = Transform3D(-0.70912504, -0.027214384, -0.1374422, -0.035562176, 0.72080755, 0.040756766, 0.13552235, 0.04674569, -0.70847577, -212.4954, 5.2806716, -303.2414)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock47" unique_id=754940938]
+visibility_range_end = 415.0
+mesh = ExtResource("11_vkvnc")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock47" unique_id=830332634]
+shape = SubResource("ConvexPolygonShape3D_4gt7i")
+
+[node name="Rock48" type="StaticBody3D" parent="Rocks" unique_id=1910759960 groups=["surface_gravel"]]
+transform = Transform3D(-0.8344127, -0.17024975, -1.0817358, -0.10857363, 1.3661493, -0.1312625, 1.0896556, 0.0057534175, -0.84142715, 384.60812, 16.480799, -298.36566)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock48" unique_id=554430775]
+visibility_range_end = 415.0
+mesh = ExtResource("8_jv78p")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock48" unique_id=1876398356]
+shape = SubResource("ConvexPolygonShape3D_7uanu")
+
+[node name="Rock49" type="StaticBody3D" parent="Rocks" unique_id=1262287248 groups=["surface_gravel"]]
+transform = Transform3D(-0.06806914, -0.12062394, -0.43457308, 0.006910035, 0.43916434, -0.12298068, 0.45095026, -0.024937136, -0.0637126, 381.6078, 15.746401, -299.5733)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock49" unique_id=230708836]
+visibility_range_end = 415.0
+mesh = ExtResource("7_0b2uw")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock49" unique_id=1603014133]
+shape = SubResource("ConvexPolygonShape3D_3kmf7")
+
+[node name="Rock50" type="StaticBody3D" parent="Rocks" unique_id=1096227976 groups=["surface_gravel"]]
+transform = Transform3D(-0.29386112, 0.036070433, 0.7811321, 0.066898465, 0.8325689, -0.013278502, -0.77909744, 0.057884775, -0.29576865, 382.88025, 16.211926, -295.01004)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock50" unique_id=1779743792]
+visibility_range_end = 415.0
+mesh = ExtResource("10_p7o3l")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock50" unique_id=2072380704]
+shape = SubResource("ConvexPolygonShape3D_gqx0o")
+
+[node name="Rock51" type="StaticBody3D" parent="Rocks" unique_id=79960128 groups=["surface_gravel"]]
+transform = Transform3D(0.9861195, 0.11595856, 0.35213193, 0.0022075414, 0.9987921, -0.33508858, -0.37072685, 0.31439283, 0.9346623, -219.62769, 1.2605246, -283.1578)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock51" unique_id=1769526420]
+visibility_range_end = 415.0
+mesh = ExtResource("7_0b2uw")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock51" unique_id=1196177158]
+shape = SubResource("ConvexPolygonShape3D_3kmf7")
+
+[node name="Rock52" type="StaticBody3D" parent="Rocks" unique_id=289316992 groups=["surface_gravel"]]
+transform = Transform3D(0.25286368, 0.010751117, 0.7130583, 0.06737643, 0.75281215, -0.035243433, -0.70994943, 0.07527348, 0.2506263, -217.03825, 1.1737945, -284.00293)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock52" unique_id=1476272896]
+visibility_range_end = 415.0
+mesh = ExtResource("8_jv78p")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock52" unique_id=555263269]
+shape = SubResource("ConvexPolygonShape3D_7uanu")
+
+[node name="Rock53" type="StaticBody3D" parent="Rocks" unique_id=1870614793 groups=["surface_gravel"]]
+transform = Transform3D(0.19871579, -0.106453516, 0.6691222, 0.015531972, 0.69784, 0.10640966, -0.67735934, -0.015228492, 0.19873928, -181.18575, 0.36140338, -281.59592)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock53" unique_id=2006992058]
+visibility_range_end = 415.0
+mesh = ExtResource("12_2tttk")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock53" unique_id=1555464482]
+shape = SubResource("ConvexPolygonShape3D_ut00b")
+
+[node name="Rock54" type="StaticBody3D" parent="Rocks" unique_id=796030125 groups=["surface_gravel"]]
+transform = Transform3D(-0.19082786, 0.034916822, -0.8604026, -0.09481517, 0.8750659, 0.05654085, 0.85587496, 0.104726315, -0.18557368, -278.5032, 2.538912, -272.9269)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock54" unique_id=539018698]
+visibility_range_end = 415.0
+mesh = ExtResource("7_0b2uw")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock54" unique_id=1124480298]
+shape = SubResource("ConvexPolygonShape3D_3kmf7")
+
+[node name="Rock55" type="StaticBody3D" parent="Rocks" unique_id=1810725931 groups=["surface_gravel"]]
+transform = Transform3D(-0.10192722, -0.0848321, -0.7572176, 0.0036031578, 0.7639004, -0.0860658, 0.76194614, -0.014960577, -0.10088768, -166.64816, 0.37822652, -275.63953)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock55" unique_id=1482468066]
+visibility_range_end = 415.0
+mesh = ExtResource("8_jv78p")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock55" unique_id=316423770]
+shape = SubResource("ConvexPolygonShape3D_7uanu")
+
+[node name="Rock56" type="StaticBody3D" parent="Rocks" unique_id=75850694 groups=["surface_gravel"]]
+transform = Transform3D(1.1004198, 0.22661513, -2.234943, 0.06815857, 2.4841747, 0.28544557, 2.2453682, -0.1864681, 1.0866457, -13.329417, 6.7448945, -278.51)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock56" unique_id=1408347366]
+visibility_range_end = 415.0
+mesh = ExtResource("11_vkvnc")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock56" unique_id=1081110351]
+shape = SubResource("ConvexPolygonShape3D_4gt7i")
+
+[node name="Rock57" type="StaticBody3D" parent="Rocks" unique_id=1246153823 groups=["surface_gravel"]]
+transform = Transform3D(0.16419819, 0.08021522, 0.74220103, -0.11970881, 0.75293726, -0.054892223, -0.73686266, -0.10444555, 0.1743054, 308.31818, 14.055488, -279.6671)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock57" unique_id=449977172]
+visibility_range_end = 415.0
+mesh = ExtResource("8_jv78p")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock57" unique_id=1102589983]
+shape = SubResource("ConvexPolygonShape3D_7uanu")
+
+[node name="Rock58" type="StaticBody3D" parent="Rocks" unique_id=1562122149 groups=["surface_gravel"]]
+transform = Transform3D(-0.26694345, -0.1846221, 1.2659662, -0.12566702, 1.2907604, 0.16173963, -1.2731705, -0.08869382, -0.28139722, 380.27133, 15.377458, -277.2118)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock58" unique_id=181038713]
+visibility_range_end = 415.0
+mesh = ExtResource("12_2tttk")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock58" unique_id=1114415341]
+shape = SubResource("ConvexPolygonShape3D_ut00b")
+
+[node name="Rock59" type="StaticBody3D" parent="Rocks" unique_id=574199598 groups=["surface_gravel"]]
+transform = Transform3D(0.2994025, 0.020173753, 0.6966463, -0.02146512, 0.7581175, -0.012728645, -0.6966077, -0.014689777, 0.29981127, 377.49054, 14.864163, -274.70782)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock59" unique_id=1153960384]
+visibility_range_end = 415.0
+mesh = ExtResource("10_p7o3l")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock59" unique_id=1020453005]
+shape = SubResource("ConvexPolygonShape3D_gqx0o")
+
+[node name="Rock60" type="StaticBody3D" parent="Rocks" unique_id=2058022261 groups=["surface_gravel"]]
+transform = Transform3D(-0.1408703, -0.22649756, -0.71958065, 0.08154987, 0.72315717, -0.24358812, 0.7499647, -0.121179245, -0.10867571, 384.919, 16.83927, -279.61722)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock60" unique_id=1015706661]
+visibility_range_end = 415.0
+mesh = ExtResource("9_uqtjl")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock60" unique_id=1858114607]
+shape = SubResource("ConvexPolygonShape3D_46p2e")
+
+[node name="Rock61" type="StaticBody3D" parent="Rocks" unique_id=422682125 groups=["surface_gravel"]]
+transform = Transform3D(0.1686304, -0.35088187, 0.75525886, 0.033334747, 0.77281326, 0.35159457, -0.8321196, -0.040147856, 0.16713937, -55.67988, 3.8767335, -261.04776)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock61" unique_id=1125794896]
+visibility_range_end = 415.0
+mesh = ExtResource("12_2tttk")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock61" unique_id=1596448237]
+shape = SubResource("ConvexPolygonShape3D_ut00b")
+
+[node name="Rock62" type="StaticBody3D" parent="Rocks" unique_id=1976751883 groups=["surface_gravel"]]
+transform = Transform3D(0.66711986, -0.27286932, -0.11858527, 0.2452799, 0.6691902, -0.15997264, 0.16839805, 0.106281705, 0.7027911, -54.048313, 5.175189, -262.27432)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock62" unique_id=292667556]
+visibility_range_end = 415.0
+mesh = ExtResource("11_vkvnc")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock62" unique_id=1492911893]
+shape = SubResource("ConvexPolygonShape3D_4gt7i")
+
+[node name="Rock63" type="StaticBody3D" parent="Rocks" unique_id=1723678750 groups=["surface_gravel"]]
+transform = Transform3D(-1.2790502, -0.38312307, 1.539769, -0.046682213, 1.985976, 0.45536977, -1.5860307, 0.25051463, -1.2551457, 19.363764, 5.133352, -269.5358)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock63" unique_id=1009943504]
+visibility_range_end = 415.0
+mesh = ExtResource("7_0b2uw")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock63" unique_id=1980654489]
+shape = SubResource("ConvexPolygonShape3D_3kmf7")
+
+[node name="Rock64" type="StaticBody3D" parent="Rocks" unique_id=586077080 groups=["surface_gravel"]]
+transform = Transform3D(0.8310014, 0.1545237, -0.27495956, -0.13503915, 0.8745615, 0.08336777, 0.2850347, -0.03616881, 0.8411246, -378.97763, 4.6075964, -250.36293)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock64" unique_id=1424161905]
+visibility_range_end = 415.0
+mesh = ExtResource("10_p7o3l")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock64" unique_id=1277844758]
+shape = SubResource("ConvexPolygonShape3D_gqx0o")
+
+[node name="Rock65" type="StaticBody3D" parent="Rocks" unique_id=2027569947 groups=["surface_gravel"]]
+transform = Transform3D(-0.47460946, 0.04618734, -0.6096783, 0.12957096, 0.76186913, -0.043148797, 0.59753853, -0.12851918, -0.47489542, -381.31522, 4.869499, -248.37207)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock65" unique_id=264965507]
+visibility_range_end = 415.0
+mesh = ExtResource("11_vkvnc")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock65" unique_id=1462603207]
+shape = SubResource("ConvexPolygonShape3D_4gt7i")
+
+[node name="Rock66" type="StaticBody3D" parent="Rocks" unique_id=969712979 groups=["surface_gravel"]]
+transform = Transform3D(-0.5495322, -0.007212842, 0.48625267, -0.09621691, 0.72083884, -0.09804572, -0.47669277, -0.13718101, -0.5407631, -381.73615, 4.8539014, -250.02684)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock66" unique_id=1154951525]
+visibility_range_end = 415.0
+mesh = ExtResource("9_uqtjl")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock66" unique_id=772437749]
+shape = SubResource("ConvexPolygonShape3D_46p2e")
+
+[node name="Rock67" type="StaticBody3D" parent="Rocks" unique_id=1274683403 groups=["surface_gravel"]]
+transform = Transform3D(-0.10928201, 0.042778008, 1.1143874, -0.034147818, 1.1190716, -0.046306517, -1.1146853, -0.038476083, -0.10783424, -189.89288, 0.7705923, -252.28015)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock67" unique_id=233925715]
+visibility_range_end = 415.0
+mesh = ExtResource("10_p7o3l")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock67" unique_id=1192177389]
+shape = SubResource("ConvexPolygonShape3D_gqx0o")
+
+[node name="Rock68" type="StaticBody3D" parent="Rocks" unique_id=1041131923 groups=["surface_gravel"]]
+transform = Transform3D(0.014132742, 0.024042716, 0.63642067, -0.012182876, 0.6364711, -0.02377408, -0.6367581, -0.011643761, 0.014580109, -138.85637, 1.1218613, -257.24152)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock68" unique_id=1666065340]
+visibility_range_end = 415.0
+mesh = ExtResource("12_2tttk")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock68" unique_id=307617103]
+shape = SubResource("ConvexPolygonShape3D_ut00b")
+
+[node name="Rock69" type="StaticBody3D" parent="Rocks" unique_id=718003918 groups=["surface_gravel"]]
+transform = Transform3D(-0.798563, -0.021969708, -0.5952881, 0.032971993, 0.99243546, -0.08085787, 0.5947802, -0.08451319, -0.79476243, -91.14472, 0.5617495, -255.03223)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock69" unique_id=1739439422]
+visibility_range_end = 415.0
+mesh = ExtResource("8_jv78p")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock69" unique_id=1666008843]
+shape = SubResource("ConvexPolygonShape3D_7uanu")
+
+[node name="Rock70" type="StaticBody3D" parent="Rocks" unique_id=1700909549 groups=["surface_gravel"]]
+transform = Transform3D(0.7548698, -0.24090466, 0.6073943, 0.116488524, 0.9628116, 0.23709826, -0.64295673, -0.10839789, 0.756074, 382.62564, 15.696492, -256.30417)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock70" unique_id=1572585987]
+visibility_range_end = 415.0
+mesh = ExtResource("7_0b2uw")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock70" unique_id=737495010]
+shape = SubResource("ConvexPolygonShape3D_3kmf7")
+
+[node name="Rock71" type="StaticBody3D" parent="Rocks" unique_id=541797223 groups=["surface_gravel"]]
+transform = Transform3D(-0.60190487, 0.04159542, 0.9277836, -0.07078068, 1.100327, -0.09525045, -0.9260144, -0.111141235, -0.59577423, -158.54008, 0.7306664, -238.4648)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock71" unique_id=1685078672]
+visibility_range_end = 415.0
+mesh = ExtResource("8_jv78p")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock71" unique_id=928128838]
+shape = SubResource("ConvexPolygonShape3D_7uanu")
+
+[node name="Rock72" type="StaticBody3D" parent="Rocks" unique_id=1497801608 groups=["surface_gravel"]]
+transform = Transform3D(1.2825516, -0.035919104, -0.33515602, 0.050231464, 1.3241996, 0.050306078, 0.33331147, -0.061349165, 1.2820679, -97.63186, 0.8379799, -247.32253)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock72" unique_id=1033873511]
+visibility_range_end = 415.0
+mesh = ExtResource("10_p7o3l")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock72" unique_id=695159830]
+shape = SubResource("ConvexPolygonShape3D_gqx0o")
+
+[node name="Rock73" type="StaticBody3D" parent="Rocks" unique_id=559449051 groups=["surface_gravel"]]
+transform = Transform3D(1.4069766, 0.07661173, 0.16350572, -0.10481089, 1.3924708, 0.24945235, -0.14703113, -0.25950423, 1.3868043, 216.32693, 20.7738, -230.60541)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock73" unique_id=299605883]
+visibility_range_end = 415.0
+mesh = ExtResource("7_0b2uw")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock73" unique_id=168625171]
+shape = SubResource("ConvexPolygonShape3D_3kmf7")
+
+[node name="Rock74" type="StaticBody3D" parent="Rocks" unique_id=215748522 groups=["surface_gravel"]]
+transform = Transform3D(0.378503, 0.02055295, 0.39449945, -0.0055473424, 0.5465802, -0.023153769, -0.39499554, 0.012018581, 0.3783528, 215.11768, 21.022482, -226.47876)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock74" unique_id=782894021]
+visibility_range_end = 415.0
+mesh = ExtResource("12_2tttk")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock74" unique_id=1012339415]
+shape = SubResource("ConvexPolygonShape3D_ut00b")
+
+[node name="Rock75" type="StaticBody3D" parent="Rocks" unique_id=499372539 groups=["surface_gravel"]]
+transform = Transform3D(0.08077538, 0.066779815, -0.66215867, -0.033159383, 0.66659343, 0.063182026, 0.66469103, 0.025138993, 0.08361961, 214.33513, 20.818274, -228.77997)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock75" unique_id=986286054]
+visibility_range_end = 415.0
+mesh = ExtResource("7_0b2uw")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock75" unique_id=1446889514]
+shape = SubResource("ConvexPolygonShape3D_3kmf7")
+
+[node name="Rock76" type="StaticBody3D" parent="Rocks" unique_id=986634174 groups=["surface_gravel"]]
+transform = Transform3D(0.41256896, 0.043876525, -0.19027658, -0.0410629, 0.45432353, 0.01572901, 0.19090351, 0.0029006815, 0.41459724, 215.22716, 20.214464, -232.97276)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock76" unique_id=975064410]
+visibility_range_end = 415.0
+mesh = ExtResource("12_2tttk")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock76" unique_id=1515883178]
+shape = SubResource("ConvexPolygonShape3D_ut00b")
+
+[node name="Rock77" type="StaticBody3D" parent="Rocks" unique_id=1017971140 groups=["surface_gravel"]]
+transform = Transform3D(0.54049146, 0.02240787, -0.8633866, -0.0061214925, 1.0185878, 0.022603745, 0.8636557, -0.0068036215, 0.5404834, 329.31653, 14.316843, -233.21793)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock77" unique_id=850179606]
+visibility_range_end = 415.0
+mesh = ExtResource("12_2tttk")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock77" unique_id=815987437]
+shape = SubResource("ConvexPolygonShape3D_ut00b")
+
+[node name="Rock78" type="StaticBody3D" parent="Rocks" unique_id=794087809 groups=["surface_gravel"]]
+transform = Transform3D(-0.2560396, -0.029307619, 0.608098, -0.088257335, 0.6545055, -0.005616481, -0.60237265, -0.08343838, -0.25765026, 327.56802, 14.222986, -235.27538)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock78" unique_id=224593685]
+visibility_range_end = 415.0
+mesh = ExtResource("11_vkvnc")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock78" unique_id=1035593399]
+shape = SubResource("ConvexPolygonShape3D_4gt7i")
+
+[node name="Rock79" type="StaticBody3D" parent="Rocks" unique_id=1431147478 groups=["surface_gravel"]]
+transform = Transform3D(0.82257336, 0.0065737707, 0.1854608, -0.026135232, 0.8384227, 0.08619905, -0.18372774, -0.0898338, 0.8180708, 332.98514, 14.364345, -232.69695)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock79" unique_id=1531047360]
+visibility_range_end = 415.0
+mesh = ExtResource("8_jv78p")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock79" unique_id=1484589395]
+shape = SubResource("ConvexPolygonShape3D_7uanu")
+
+[node name="Rock80" type="StaticBody3D" parent="Rocks" unique_id=957882311 groups=["surface_gravel"]]
+transform = Transform3D(-0.22537893, 0.025151934, 0.6055146, 0.05881948, 0.6438889, -0.0048526963, -0.6031756, 0.053391572, -0.22672611, 326.67175, 14.159424, -234.93591)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock80" unique_id=1235725368]
+visibility_range_end = 415.0
+mesh = ExtResource("12_2tttk")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock80" unique_id=1006894090]
+shape = SubResource("ConvexPolygonShape3D_ut00b")
+
+[node name="Rock81" type="StaticBody3D" parent="Rocks" unique_id=1851858088 groups=["surface_gravel"]]
+transform = Transform3D(-0.76091564, -0.0868009, 0.47002137, -0.048436087, 0.8930932, 0.08651847, -0.47550854, 0.0479281, -0.76094776, -113.2472, 0.26899463, -219.64207)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock81" unique_id=583319861]
+visibility_range_end = 415.0
+mesh = ExtResource("8_jv78p")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock81" unique_id=284975835]
+shape = SubResource("ConvexPolygonShape3D_7uanu")
+
+[node name="Rock82" type="StaticBody3D" parent="Rocks" unique_id=1125412611 groups=["surface_gravel"]]
+transform = Transform3D(-0.6358522, -0.061412882, -0.18437564, -0.057127114, 0.66201097, -0.023493333, 0.18574823, -0.006625853, -0.6383789, -108.57603, 0.40138996, -222.26306)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock82" unique_id=854757746]
+visibility_range_end = 415.0
+mesh = ExtResource("9_uqtjl")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock82" unique_id=2014116004]
+shape = SubResource("ConvexPolygonShape3D_46p2e")
+
+[node name="Rock83" type="StaticBody3D" parent="Rocks" unique_id=904945914 groups=["surface_gravel"]]
+transform = Transform3D(-0.7307216, 0.03756706, 0.21988037, 0.055580076, 0.7600093, 0.054858208, -0.21603131, 0.06846374, -0.72962725, -110.57549, 0.3534233, -216.54744)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock83" unique_id=1601932723]
+visibility_range_end = 415.0
+mesh = ExtResource("7_0b2uw")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock83" unique_id=1940737410]
+shape = SubResource("ConvexPolygonShape3D_3kmf7")
+
+[node name="Rock84" type="StaticBody3D" parent="Rocks" unique_id=38677077 groups=["surface_gravel"]]
+transform = Transform3D(-0.58954245, -0.039994773, -0.0041471194, -0.039689176, 0.5885846, -0.034205116, 0.0064458884, -0.03384729, -0.58990663, 7.7400684, 3.4329875, -221.24072)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock84" unique_id=844025460]
+visibility_range_end = 415.0
+mesh = ExtResource("10_p7o3l")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock84" unique_id=1883055605]
+shape = SubResource("ConvexPolygonShape3D_gqx0o")
+
+[node name="Rock85" type="StaticBody3D" parent="Rocks" unique_id=1106092912 groups=["surface_gravel"]]
+transform = Transform3D(-0.7225334, -0.000542724, -0.93676025, 0.15122053, 1.1674521, -0.11731442, 0.92447424, -0.19138972, -0.7129461, 315.16058, 14.744128, -221.69817)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock85" unique_id=1980816919]
+visibility_range_end = 415.0
+mesh = ExtResource("8_jv78p")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock85" unique_id=684893433]
+shape = SubResource("ConvexPolygonShape3D_7uanu")
+
+[node name="Rock86" type="StaticBody3D" parent="Rocks" unique_id=423406250 groups=["surface_gravel"]]
+transform = Transform3D(-0.33179772, -0.013078699, -0.3088206, 0.03684848, 0.4481548, -0.058569677, 0.30689317, -0.06794973, -0.3268492, 319.90955, 14.684673, -218.8795)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock86" unique_id=1294476706]
+visibility_range_end = 415.0
+mesh = ExtResource("10_p7o3l")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock86" unique_id=453151824]
+shape = SubResource("ConvexPolygonShape3D_gqx0o")
+
+[node name="Rock87" type="StaticBody3D" parent="Rocks" unique_id=1266354012 groups=["surface_gravel"]]
+transform = Transform3D(-0.60548633, 0.12146764, 0.6788312, 0.13820842, 0.9064018, -0.038912725, -0.6756217, 0.07655965, -0.61632293, -358.57806, 2.8237367, -213.79982)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock87" unique_id=1596213707]
+visibility_range_end = 415.0
+mesh = ExtResource("7_0b2uw")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock87" unique_id=1107994056]
+shape = SubResource("ConvexPolygonShape3D_3kmf7")
+
+[node name="Rock88" type="StaticBody3D" parent="Rocks" unique_id=309749342 groups=["surface_gravel"]]
+transform = Transform3D(0.5710529, -0.0036326807, -0.73382354, -0.05098516, 0.92739016, -0.044266965, 0.7320592, 0.06742295, 0.56934625, -357.04166, 2.4696615, -211.21318)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock88" unique_id=540889169]
+visibility_range_end = 415.0
+mesh = ExtResource("12_2tttk")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock88" unique_id=659571671]
+shape = SubResource("ConvexPolygonShape3D_ut00b")
+
+[node name="Rock89" type="StaticBody3D" parent="Rocks" unique_id=1242226806 groups=["surface_gravel"]]
+transform = Transform3D(-0.6555796, -0.06923136, 0.8199248, 0.03973103, 1.0444549, 0.11995721, -0.8218826, 0.105713315, -0.64821905, 363.08524, 14.588333, -208.37173)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock89" unique_id=32140414]
+visibility_range_end = 415.0
+mesh = ExtResource("9_uqtjl")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock89" unique_id=605049122]
+shape = SubResource("ConvexPolygonShape3D_46p2e")
+
+[node name="Rock90" type="StaticBody3D" parent="Rocks" unique_id=1304373391 groups=["surface_gravel"]]
+transform = Transform3D(-0.39982936, -0.124054104, -1.3933325, -0.034258924, 1.4495652, -0.119229816, 1.3984246, 4.2953106e-05, -0.40129444, -185.03268, 0.6698634, -199.07474)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock90" unique_id=623304288]
+visibility_range_end = 415.0
+mesh = ExtResource("7_0b2uw")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock90" unique_id=1403847921]
+shape = SubResource("ConvexPolygonShape3D_3kmf7")
+
+[node name="Rock91" type="StaticBody3D" parent="Rocks" unique_id=1665309651 groups=["surface_gravel"]]
+transform = Transform3D(0.64782697, -0.17484659, 1.1307428, 0.19639271, 1.2971146, 0.08805503, -1.1272002, 0.12550879, 0.66520476, 5.394612, 2.713045, -199.99138)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock91" unique_id=1424615715]
+visibility_range_end = 415.0
+mesh = ExtResource("12_2tttk")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock91" unique_id=789810576]
+shape = SubResource("ConvexPolygonShape3D_ut00b")
+
+[node name="Rock92" type="StaticBody3D" parent="Rocks" unique_id=1588621534 groups=["surface_gravel"]]
+transform = Transform3D(0.29576585, -0.078189164, 1.0226604, -0.116288416, 1.0549127, 0.11428709, -1.0190313, -0.14307687, 0.28377712, 304.182, 17.483051, -194.03822)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock92" unique_id=345549367]
+visibility_range_end = 415.0
+mesh = ExtResource("9_uqtjl")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock92" unique_id=753792463]
+shape = SubResource("ConvexPolygonShape3D_46p2e")
+
+[node name="Rock93" type="StaticBody3D" parent="Rocks" unique_id=1291452641 groups=["surface_gravel"]]
+transform = Transform3D(-0.12468258, 0.092265666, 0.8182813, -0.14813654, 0.81159323, -0.11408331, -0.8100326, -0.16262375, -0.105089016, 306.74112, 17.68827, -190.72984)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock93" unique_id=976623227]
+visibility_range_end = 415.0
+mesh = ExtResource("7_0b2uw")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock93" unique_id=1615846653]
+shape = SubResource("ConvexPolygonShape3D_3kmf7")
+
+[node name="Rock94" type="StaticBody3D" parent="Rocks" unique_id=1977431268 groups=["surface_gravel"]]
+transform = Transform3D(0.40293017, 0.09332374, -0.45074958, -0.009689268, 0.60063154, 0.11569413, 0.46020722, -0.069062956, 0.39708552, 302.72156, 17.346441, -196.33305)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock94" unique_id=1570497532]
+visibility_range_end = 415.0
+mesh = ExtResource("8_jv78p")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock94" unique_id=958648473]
+shape = SubResource("ConvexPolygonShape3D_7uanu")
+
+[node name="Rock95" type="StaticBody3D" parent="Rocks" unique_id=381541000 groups=["surface_gravel"]]
+transform = Transform3D(-0.62292296, 0.029049724, -0.13540936, 0.018928975, 0.63593924, 0.049350858, 0.13719064, 0.04415798, -0.6216441, 305.8007, 17.660557, -192.08575)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock95" unique_id=266981561]
+visibility_range_end = 415.0
+mesh = ExtResource("11_vkvnc")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock95" unique_id=1076794388]
+shape = SubResource("ConvexPolygonShape3D_4gt7i")
+
+[node name="Rock96" type="StaticBody3D" parent="Rocks" unique_id=1332377568 groups=["surface_gravel"]]
+transform = Transform3D(-0.66105837, 0.04136428, -0.31851888, 0.03611306, 0.73378843, 0.020343494, 0.3191569, 0.0026471552, -0.6620388, 324.1115, 15.406292, -203.00418)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock96" unique_id=214263355]
+visibility_range_end = 415.0
+mesh = ExtResource("9_uqtjl")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock96" unique_id=567502347]
+shape = SubResource("ConvexPolygonShape3D_46p2e")
+
+[node name="Rock97" type="StaticBody3D" parent="Rocks" unique_id=1183868052 groups=["surface_gravel"]]
+transform = Transform3D(0.03032221, 0.1290609, 1.517042, 0.06444312, 1.5158741, -0.13024962, -1.5211575, 0.06679195, 0.024722246, -399.01694, 6.7930603, -185.15001)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock97" unique_id=1945705507]
+visibility_range_end = 415.0
+mesh = ExtResource("8_jv78p")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock97" unique_id=1850199971]
+shape = SubResource("ConvexPolygonShape3D_7uanu")
+
+[node name="Rock98" type="StaticBody3D" parent="Rocks" unique_id=641460318 groups=["surface_gravel"]]
+transform = Transform3D(0.49330273, 0.051797718, 0.13656455, -0.05344979, 0.511686, -0.0010049508, -0.13592646, -0.013224458, 0.49601373, -404.25232, 8.883346, -184.46823)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock98" unique_id=2087142410]
+visibility_range_end = 415.0
+mesh = ExtResource("11_vkvnc")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock98" unique_id=1445842109]
+shape = SubResource("ConvexPolygonShape3D_4gt7i")
+
+[node name="Rock99" type="StaticBody3D" parent="Rocks" unique_id=1872499157 groups=["surface_gravel"]]
+transform = Transform3D(-0.419336, 0.18743914, -0.58673584, 0.15224569, 0.7193183, 0.12098515, 0.59683627, -0.051794995, -0.44310123, -397.66473, 6.367472, -180.01389)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock99" unique_id=151807923]
+visibility_range_end = 415.0
+mesh = ExtResource("10_p7o3l")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock99" unique_id=1970758794]
+shape = SubResource("ConvexPolygonShape3D_gqx0o")
+
+[node name="Rock100" type="StaticBody3D" parent="Rocks" unique_id=1336943808 groups=["surface_gravel"]]
+transform = Transform3D(0.35400322, 0.1404931, 0.20536987, -0.14632012, 0.4063967, -0.025798019, -0.20125982, -0.048340496, 0.37998822, -399.9137, 7.043774, -187.57904)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock100" unique_id=1142063818]
+visibility_range_end = 415.0
+mesh = ExtResource("10_p7o3l")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock100" unique_id=1530515345]
+shape = SubResource("ConvexPolygonShape3D_gqx0o")
+
+[node name="Rock101" type="StaticBody3D" parent="Rocks" unique_id=516514770 groups=["surface_gravel"]]
+transform = Transform3D(0.7656878, -0.018448986, 0.47903332, -0.025073014, 0.89993167, 0.074735776, -0.47873232, -0.07664025, 0.762255, -364.07947, 3.290265, -191.33722)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock101" unique_id=153394220]
+visibility_range_end = 415.0
+mesh = ExtResource("12_2tttk")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock101" unique_id=433718815]
+shape = SubResource("ConvexPolygonShape3D_ut00b")
+
+[node name="Rock102" type="StaticBody3D" parent="Rocks" unique_id=1769606589 groups=["surface_gravel"]]
+transform = Transform3D(0.6129465, 0.037967205, 0.19276436, -0.013357832, 0.6381227, -0.08321091, -0.1960132, 0.07523947, 0.6084578, -361.34186, 2.9624467, -194.25636)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock102" unique_id=1978968425]
+visibility_range_end = 415.0
+mesh = ExtResource("10_p7o3l")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock102" unique_id=82315358]
+shape = SubResource("ConvexPolygonShape3D_gqx0o")
+
+[node name="Rock103" type="StaticBody3D" parent="Rocks" unique_id=759786830 groups=["surface_gravel"]]
+transform = Transform3D(0.5380059, 0.1764755, 0.6398317, -0.072876945, 0.8343603, -0.16885053, -0.65970993, 0.05174886, 0.5404474, -365.43582, 3.6208212, -187.64427)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock103" unique_id=588198767]
+visibility_range_end = 415.0
+mesh = ExtResource("8_jv78p")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock103" unique_id=1106871994]
+shape = SubResource("ConvexPolygonShape3D_7uanu")
+
+[node name="Rock104" type="StaticBody3D" parent="Rocks" unique_id=1592201488 groups=["surface_gravel"]]
+transform = Transform3D(0.24986653, 0.043112434, 0.5381425, 0.023352074, 0.591568, -0.058235202, -0.5393615, 0.045584824, 0.24678053, -366.80215, 3.812672, -188.72556)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock104" unique_id=1699358831]
+visibility_range_end = 415.0
+mesh = ExtResource("10_p7o3l")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock104" unique_id=1393488747]
+shape = SubResource("ConvexPolygonShape3D_gqx0o")
+
+[node name="Rock105" type="StaticBody3D" parent="Rocks" unique_id=1247593099 groups=["surface_gravel"]]
+transform = Transform3D(-0.46460938, 0.03505953, -0.72701275, -0.072725564, 0.8559491, 0.08775383, 0.72421515, 0.108446166, -0.45759183, 100.16504, 12.0081, -191.36607)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock105" unique_id=137372519]
+visibility_range_end = 415.0
+mesh = ExtResource("9_uqtjl")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock105" unique_id=1524371482]
+shape = SubResource("ConvexPolygonShape3D_46p2e")
+
+[node name="Rock106" type="StaticBody3D" parent="Rocks" unique_id=159293504 groups=["surface_gravel"]]
+transform = Transform3D(1.056137, 0.07469664, -0.7725791, -0.19825399, 1.2872837, -0.14655796, 0.7504355, 0.23495592, 1.0485827, 213.27005, 22.408178, -187.10104)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock106" unique_id=1340140535]
+visibility_range_end = 415.0
+mesh = ExtResource("12_2tttk")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock106" unique_id=1717769874]
+shape = SubResource("ConvexPolygonShape3D_ut00b")
+
+[node name="Rock107" type="StaticBody3D" parent="Rocks" unique_id=898533118 groups=["surface_gravel"]]
+transform = Transform3D(0.11359248, 0.119411945, -1.1972215, -0.008961706, 1.2025961, 0.11909772, 1.2031286, -0.00231645, 0.1139219, 341.00964, 14.82749, -190.27594)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock107" unique_id=851240790]
+visibility_range_end = 415.0
+mesh = ExtResource("10_p7o3l")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock107" unique_id=1090568828]
+shape = SubResource("ConvexPolygonShape3D_gqx0o")
+
+[node name="Rock108" type="StaticBody3D" parent="Rocks" unique_id=1808499320 groups=["surface_gravel"]]
+transform = Transform3D(0.45385334, -0.068633065, -0.61616844, 0.10162805, 0.76153094, -0.009968007, 0.6115929, -0.075611666, 0.45890522, 344.3615, 14.654255, -189.72026)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock108" unique_id=1442992768]
+visibility_range_end = 415.0
+mesh = ExtResource("12_2tttk")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock108" unique_id=1686800533]
+shape = SubResource("ConvexPolygonShape3D_ut00b")
+
+[node name="Rock109" type="StaticBody3D" parent="Rocks" unique_id=1738449479 groups=["surface_gravel"]]
+transform = Transform3D(-0.6683307, -0.08414298, -0.000117451724, -0.084025934, 0.6673502, 0.03646139, -0.004438195, 0.036190458, -0.6726192, 397.1945, 15.681417, -183.08073)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock109" unique_id=1170891868]
+visibility_range_end = 415.0
+mesh = ExtResource("10_p7o3l")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock109" unique_id=1207976240]
+shape = SubResource("ConvexPolygonShape3D_gqx0o")
+
+[node name="Rock110" type="StaticBody3D" parent="Rocks" unique_id=1215904586 groups=["surface_gravel"]]
+transform = Transform3D(-0.86207914, 0.14686204, 1.3121595, 0.26031622, 1.5552292, -0.003041519, -1.2944366, 0.21495423, -0.8744939, -43.445923, 3.4674284, -181.83852)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock110" unique_id=50301692]
+visibility_range_end = 415.0
+mesh = ExtResource("7_0b2uw")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock110" unique_id=1788509935]
+shape = SubResource("ConvexPolygonShape3D_3kmf7")
+
+[node name="Rock111" type="StaticBody3D" parent="Rocks" unique_id=1719063263 groups=["surface_gravel"]]
+transform = Transform3D(0.13029267, -0.06872395, -0.87838453, 0.045058433, 0.88729495, -0.062737465, 0.87991595, -0.03526007, 0.13327853, -8.412849, 2.9381614, -173.60954)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock111" unique_id=2073890222]
+visibility_range_end = 415.0
+mesh = ExtResource("10_p7o3l")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock111" unique_id=661335453]
+shape = SubResource("ConvexPolygonShape3D_gqx0o")
+
+[node name="Rock112" type="StaticBody3D" parent="Rocks" unique_id=898810256 groups=["surface_gravel"]]
+transform = Transform3D(-0.721401, 0.003077547, -0.13206126, 0.020430224, 0.72697383, -0.09466129, 0.13050766, -0.09679195, -0.71516997, -7.242888, 2.5519905, -178.1486)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock112" unique_id=51833664]
+visibility_range_end = 415.0
+mesh = ExtResource("8_jv78p")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock112" unique_id=62981568]
+shape = SubResource("ConvexPolygonShape3D_7uanu")
+
+[node name="Rock113" type="StaticBody3D" parent="Rocks" unique_id=1399209822 groups=["surface_gravel"]]
+transform = Transform3D(-0.6642307, 0.28138548, 2.1362472, 0.089573786, 2.237122, -0.2668212, -2.1528368, 0.0062627173, -0.67021394, -92.96568, 4.0923033, -168.18938)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock113" unique_id=677730365]
+visibility_range_end = 415.0
+mesh = ExtResource("11_vkvnc")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock113" unique_id=546191823]
+shape = SubResource("ConvexPolygonShape3D_4gt7i")
+
+[node name="Rock114" type="StaticBody3D" parent="Rocks" unique_id=142445881 groups=["surface_gravel"]]
+transform = Transform3D(-0.9265699, 0.16466908, 0.77017283, -0.0015918199, 1.1887935, -0.2560886, -0.7875783, -0.1961326, -0.9055752, -82.181435, 4.1096272, -168.73064)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock114" unique_id=1378484124]
+visibility_range_end = 415.0
+mesh = ExtResource("7_0b2uw")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock114" unique_id=1497746278]
+shape = SubResource("ConvexPolygonShape3D_3kmf7")
+
+[node name="Rock115" type="StaticBody3D" parent="Rocks" unique_id=247398770 groups=["surface_gravel"]]
+transform = Transform3D(-1.2634572, -0.20075119, 0.7907882, -0.24555781, 1.4837205, -0.015671842, -0.77804124, -0.14227861, -1.2792104, -23.66197, 2.7379818, -163.46797)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock115" unique_id=885125818]
+visibility_range_end = 415.0
+mesh = ExtResource("8_jv78p")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock115" unique_id=1331234188]
+shape = SubResource("ConvexPolygonShape3D_7uanu")
+
+[node name="Rock116" type="StaticBody3D" parent="Rocks" unique_id=1909597929 groups=["surface_gravel"]]
+transform = Transform3D(-0.10665564, 0.020299116, 0.4652231, 0.0480878, 0.47519818, -0.009709894, -0.4631762, 0.044661667, -0.1081351, -20.282686, 2.6204967, -167.7069)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock116" unique_id=1882397488]
+visibility_range_end = 415.0
+mesh = ExtResource("9_uqtjl")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock116" unique_id=1872741663]
+shape = SubResource("ConvexPolygonShape3D_46p2e")
+
+[node name="Rock117" type="StaticBody3D" parent="Rocks" unique_id=1692727086 groups=["surface_gravel"]]
+transform = Transform3D(-0.4893247, 0.024608118, -0.28343013, 0.0025559207, 0.5642545, 0.044577364, 0.28448495, 0.037257407, -0.48791093, -23.179623, 2.9932177, -157.51347)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock117" unique_id=409615687]
+visibility_range_end = 415.0
+mesh = ExtResource("9_uqtjl")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock117" unique_id=558913215]
+shape = SubResource("ConvexPolygonShape3D_46p2e")
+
+[node name="Rock118" type="StaticBody3D" parent="Rocks" unique_id=545081163 groups=["surface_gravel"]]
+transform = Transform3D(-0.56774455, -0.08525986, 0.89146274, -0.1485177, 1.0498654, 0.0058233067, -0.8831294, -0.12174636, -0.5740812, -331.20557, 2.9723108, -159.95769)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock118" unique_id=1534546489]
+visibility_range_end = 415.0
+mesh = ExtResource("7_0b2uw")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock118" unique_id=2069876919]
+shape = SubResource("ConvexPolygonShape3D_3kmf7")
+
+[node name="Rock119" type="StaticBody3D" parent="Rocks" unique_id=1941008761 groups=["surface_gravel"]]
+transform = Transform3D(-1.5486149, -0.2015579, -0.30692005, -0.15332316, 1.5637623, -0.2533236, 0.33364284, -0.21692227, -1.5409935, -156.96078, 3.3829505, -156.0199)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock119" unique_id=284104335]
+visibility_range_end = 415.0
+mesh = ExtResource("12_2tttk")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock119" unique_id=557646933]
+shape = SubResource("ConvexPolygonShape3D_ut00b")
+
+[node name="Rock120" type="StaticBody3D" parent="Rocks" unique_id=1584371346 groups=["surface_gravel"]]
+transform = Transform3D(-1.454584, -0.021478243, 0.17439559, -0.011116876, 1.4625075, 0.08739705, -0.17536117, 0.08544305, -1.4521149, -26.75365, 3.0145571, -156.3655)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock120" unique_id=2087082966]
+visibility_range_end = 415.0
+mesh = ExtResource("9_uqtjl")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock120" unique_id=1083758830]
+shape = SubResource("ConvexPolygonShape3D_46p2e")
+
+[node name="Rock121" type="StaticBody3D" parent="Rocks" unique_id=437131562 groups=["surface_gravel"]]
+transform = Transform3D(-0.98110014, -0.09415407, -0.22610372, -0.0937565, 1.0067774, -0.012417702, 0.22626889, 0.008915739, -0.9855294, 242.2205, 17.898865, -153.56691)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock121" unique_id=1983100384]
+visibility_range_end = 415.0
+mesh = ExtResource("10_p7o3l")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock121" unique_id=1340034627]
+shape = SubResource("ConvexPolygonShape3D_gqx0o")
+
+[node name="Rock122" type="StaticBody3D" parent="Rocks" unique_id=1159475584 groups=["surface_gravel"]]
+transform = Transform3D(1.6113936, -0.20792404, -1.1699699, 0.16921896, 1.9913352, -0.12083059, 1.1761916, -0.0016359603, 1.6202533, -219.57278, 1.3705659, -145.04272)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock122" unique_id=2008881066]
+visibility_range_end = 415.0
+mesh = ExtResource("10_p7o3l")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock122" unique_id=993792640]
+shape = SubResource("ConvexPolygonShape3D_gqx0o")
+
+[node name="Rock123" type="StaticBody3D" parent="Rocks" unique_id=2006834505 groups=["surface_gravel"]]
+transform = Transform3D(0.36032104, 0.03402939, 0.13391201, -0.04251222, 0.38317725, 0.01701683, -0.13146535, -0.030640854, 0.36152413, -220.1539, 1.1187805, -141.71445)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock123" unique_id=1859337763]
+visibility_range_end = 415.0
+mesh = ExtResource("8_jv78p")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock123" unique_id=580970215]
+shape = SubResource("ConvexPolygonShape3D_7uanu")
+
+[node name="Rock124" type="StaticBody3D" parent="Rocks" unique_id=2083001814 groups=["surface_gravel"]]
+transform = Transform3D(0.67709947, -0.06552734, 0.47979575, 0.008819853, 0.8263185, 0.10040634, -0.4841694, -0.07658584, 0.672812, -151.14813, 3.1766279, -139.35449)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock124" unique_id=1839902532]
+visibility_range_end = 415.0
+mesh = ExtResource("7_0b2uw")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock124" unique_id=2098962180]
+shape = SubResource("ConvexPolygonShape3D_3kmf7")
+
+[node name="Rock125" type="StaticBody3D" parent="Rocks" unique_id=1613588798 groups=["surface_gravel"]]
+transform = Transform3D(0.20959546, 0.018594889, -0.38521895, -0.013855798, 0.43851104, 0.013628488, 0.3854185, 0.0056523406, 0.20997687, -148.45189, 3.4017253, -136.37132)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock125" unique_id=1315065157]
+visibility_range_end = 415.0
+mesh = ExtResource("11_vkvnc")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock125" unique_id=1047546665]
+shape = SubResource("ConvexPolygonShape3D_4gt7i")
+
+[node name="Rock126" type="StaticBody3D" parent="Rocks" unique_id=463136880 groups=["surface_gravel"]]
+transform = Transform3D(-0.2934544, 0.01649432, -0.49736792, -0.060400337, 0.57195497, 0.054604955, 0.49396226, 0.079736054, -0.2888007, -151.84755, 3.2934132, -142.78493)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock126" unique_id=1220148920]
+visibility_range_end = 415.0
+mesh = ExtResource("10_p7o3l")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock126" unique_id=2121944194]
+shape = SubResource("ConvexPolygonShape3D_gqx0o")
+
+[node name="Rock127" type="StaticBody3D" parent="Rocks" unique_id=753667485 groups=["surface_gravel"]]
+transform = Transform3D(0.47477865, 0.258298, 0.78754795, -0.22392175, 0.9138323, -0.16472371, -0.79800296, -0.10274718, 0.5147803, -405.60504, 7.829847, -136.84346)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock127" unique_id=601841674]
+visibility_range_end = 415.0
+mesh = ExtResource("9_uqtjl")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock127" unique_id=61876124]
+shape = SubResource("ConvexPolygonShape3D_46p2e")
+
+[node name="Rock128" type="StaticBody3D" parent="Rocks" unique_id=1101608836 groups=["surface_gravel"]]
+transform = Transform3D(0.381608, 0.11835617, 0.25119975, -0.057669435, 0.4514026, -0.12507641, -0.27163166, 0.07043926, 0.37945852, -404.88162, 7.220657, -130.99568)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock128" unique_id=445674766]
+visibility_range_end = 415.0
+mesh = ExtResource("9_uqtjl")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock128" unique_id=589178709]
+shape = SubResource("ConvexPolygonShape3D_46p2e")
+
+[node name="Rock129" type="StaticBody3D" parent="Rocks" unique_id=1835359633 groups=["surface_gravel"]]
+transform = Transform3D(0.62993693, 0.004777714, 0.009371262, -0.0062770913, 0.6211352, 0.10527566, -0.00844069, -0.10535435, 0.6210962, -29.845251, 6.943189, -127.472275)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock129" unique_id=177992891]
+visibility_range_end = 415.0
+mesh = ExtResource("10_p7o3l")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock129" unique_id=773106361]
+shape = SubResource("ConvexPolygonShape3D_gqx0o")
+
+[node name="Rock130" type="StaticBody3D" parent="Rocks" unique_id=1216048035 groups=["surface_gravel"]]
+transform = Transform3D(0.07515765, -0.104474895, 0.9293628, -0.046549458, 0.93078536, 0.108399294, -0.93405735, -0.054792825, 0.06937773, -27.320946, 6.972065, -129.21187)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock130" unique_id=2043816830]
+visibility_range_end = 415.0
+mesh = ExtResource("7_0b2uw")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock130" unique_id=172354651]
+shape = SubResource("ConvexPolygonShape3D_3kmf7")
+
+[node name="Rock131" type="StaticBody3D" parent="Rocks" unique_id=842852432 groups=["surface_gravel"]]
+transform = Transform3D(2.1052155, 0.12315472, 1.1687145, -0.29749098, 2.37549, 0.2855529, -1.136908, -0.39354068, 2.089392, 52.37175, 14.797473, -130.14331)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock131" unique_id=1736964175]
+visibility_range_end = 415.0
+mesh = ExtResource("10_p7o3l")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock131" unique_id=1108963508]
+shape = SubResource("ConvexPolygonShape3D_gqx0o")
+
+[node name="Rock132" type="StaticBody3D" parent="Rocks" unique_id=312949017 groups=["surface_gravel"]]
+transform = Transform3D(-0.8631748, -0.18785648, -0.0004906376, -0.18714358, 0.8596924, 0.07916743, -0.016357977, 0.077460565, -0.87982583, 404.38104, 12.172472, -137.4004)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock132" unique_id=725326209]
+visibility_range_end = 415.0
+mesh = ExtResource("10_p7o3l")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock132" unique_id=375321717]
+shape = SubResource("ConvexPolygonShape3D_gqx0o")
+
+[node name="Rock133" type="StaticBody3D" parent="Rocks" unique_id=592048270 groups=["surface_gravel"]]
+transform = Transform3D(-0.8599229, 0.037483007, -2.0241783, -0.16766793, 2.1903334, 0.11178945, 2.0175703, 0.19800112, -0.85344905, -348.98618, 4.7436895, -117.08881)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock133" unique_id=851484163]
+visibility_range_end = 415.0
+mesh = ExtResource("12_2tttk")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock133" unique_id=956899716]
+shape = SubResource("ConvexPolygonShape3D_ut00b")
+
+[node name="Rock134" type="StaticBody3D" parent="Rocks" unique_id=1887759782 groups=["surface_gravel"]]
+transform = Transform3D(-0.663128, -0.06851237, -0.33000198, -0.07151893, 0.7403507, -0.0099907955, 0.32936347, 0.022821654, -0.666583, -352.58896, 4.8762536, -112.65738)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock134" unique_id=2034788398]
+visibility_range_end = 415.0
+mesh = ExtResource("10_p7o3l")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock134" unique_id=850857296]
+shape = SubResource("ConvexPolygonShape3D_gqx0o")
+
+[node name="Rock135" type="StaticBody3D" parent="Rocks" unique_id=2025673997 groups=["surface_gravel"]]
+transform = Transform3D(1.1852148, 0.13016385, -0.59534055, -0.0625244, 1.3210543, 0.16435747, 0.6061879, -0.118237264, 1.1809587, -25.19488, 8.787072, -124.53294)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock135" unique_id=952340195]
+visibility_range_end = 415.0
+mesh = ExtResource("10_p7o3l")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock135" unique_id=614626972]
+shape = SubResource("ConvexPolygonShape3D_gqx0o")
+
+[node name="Rock136" type="StaticBody3D" parent="Rocks" unique_id=131471879 groups=["surface_gravel"]]
+transform = Transform3D(1.0932919, -0.031158278, 0.22943175, 0.031808615, 1.1170878, 0.00013263994, -0.22934249, 0.0064005656, 1.0937358, -319.47235, 5.5524845, -112.42528)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock136" unique_id=1599516612]
+visibility_range_end = 415.0
+mesh = ExtResource("8_jv78p")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock136" unique_id=1736315128]
+shape = SubResource("ConvexPolygonShape3D_7uanu")
+
+[node name="Rock137" type="StaticBody3D" parent="Rocks" unique_id=430309186 groups=["surface_gravel"]]
+transform = Transform3D(-0.744864, 0.11859752, -0.26010394, 0.09895991, 0.7880263, 0.0759169, 0.2681909, 0.03861435, -0.75041616, -321.21313, 5.2162933, -108.391045)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock137" unique_id=1107064745]
+visibility_range_end = 415.0
+mesh = ExtResource("10_p7o3l")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock137" unique_id=1805008161]
+shape = SubResource("ConvexPolygonShape3D_gqx0o")
+
+[node name="Rock138" type="StaticBody3D" parent="Rocks" unique_id=1310327957 groups=["surface_gravel"]]
+transform = Transform3D(-0.5108896, -0.10417762, 0.60237974, -0.10255023, 0.7885214, 0.049394827, -0.60265887, -0.045863084, -0.5190581, -240.97714, 2.401704, -111.9642)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock138" unique_id=1754399939]
+visibility_range_end = 415.0
+mesh = ExtResource("11_vkvnc")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock138" unique_id=1187035924]
+shape = SubResource("ConvexPolygonShape3D_4gt7i")
+
+[node name="Rock139" type="StaticBody3D" parent="Rocks" unique_id=1473722187 groups=["surface_gravel"]]
+transform = Transform3D(-0.7604834, 0.036681376, 0.64445907, 0.1123283, 0.9882146, 0.076303884, -0.6356537, 0.13074557, -0.7575344, -83.88914, 2.3486645, -114.23786)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock139" unique_id=349445987]
+visibility_range_end = 415.0
+mesh = ExtResource("8_jv78p")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock139" unique_id=1146345482]
+shape = SubResource("ConvexPolygonShape3D_7uanu")
+
+[node name="Rock140" type="StaticBody3D" parent="Rocks" unique_id=28030234 groups=["surface_gravel"]]
+transform = Transform3D(0.8599257, -0.0788923, 0.22253051, 0.11002781, 0.87755245, -0.11406795, -0.20889638, 0.13745406, 0.85596997, 48.433537, 13.77181, -108.25218)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock140" unique_id=1192509092]
+visibility_range_end = 415.0
+mesh = ExtResource("9_uqtjl")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock140" unique_id=695824848]
+shape = SubResource("ConvexPolygonShape3D_46p2e")
+
+[node name="Rock141" type="StaticBody3D" parent="Rocks" unique_id=1002832705 groups=["surface_gravel"]]
+transform = Transform3D(-0.78211343, 0.16788982, 0.6755929, 0.26680627, 1.0108424, 0.05767174, -0.642983, 0.21523158, -0.79784864, -335.63004, 5.067426, -94.908714)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock141" unique_id=443606964]
+visibility_range_end = 415.0
+mesh = ExtResource("7_0b2uw")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock141" unique_id=1155480052]
+shape = SubResource("ConvexPolygonShape3D_3kmf7")
+
+[node name="Rock142" type="StaticBody3D" parent="Rocks" unique_id=1277328771 groups=["surface_gravel"]]
+transform = Transform3D(-1.288985, -0.388683, 2.0879877, -0.7947594, 2.3532624, -0.05256728, -1.9695493, -0.6952203, -1.3452858, -40.633236, 12.763371, -102.90593)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock142" unique_id=660269841]
+visibility_range_end = 415.0
+mesh = ExtResource("9_uqtjl")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock142" unique_id=1352384827]
+shape = SubResource("ConvexPolygonShape3D_46p2e")
+
+[node name="Rock143" type="StaticBody3D" parent="Rocks" unique_id=899803035 groups=["surface_gravel"]]
+transform = Transform3D(-0.3509493, -0.03718967, -1.1239451, -0.056376487, 1.1765066, -0.021325428, 1.1231462, 0.047434274, -0.35226935, 314.1686, 10.1442795, -89.581566)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock143" unique_id=1207907732]
+visibility_range_end = 415.0
+mesh = ExtResource("9_uqtjl")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock143" unique_id=1564133369]
+shape = SubResource("ConvexPolygonShape3D_46p2e")
+
+[node name="Rock144" type="StaticBody3D" parent="Rocks" unique_id=1980446454 groups=["surface_gravel"]]
+transform = Transform3D(-0.93688136, 0.08016508, 0.24849366, 0.085790224, 0.96873254, 0.010932817, -0.24660817, 0.032450706, -0.9402412, -324.62183, 3.3676808, -78.131165)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock144" unique_id=617801283]
+visibility_range_end = 415.0
+mesh = ExtResource("11_vkvnc")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock144" unique_id=446426948]
+shape = SubResource("ConvexPolygonShape3D_4gt7i")
+
+[node name="Rock145" type="StaticBody3D" parent="Rocks" unique_id=1585070319 groups=["surface_gravel"]]
+transform = Transform3D(0.3164715, 0.11165, -0.88559026, -0.030808004, 0.9404113, 0.107552074, 0.89206886, -0.0071315626, 0.31788754, -320.44376, 3.3187888, -76.77732)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock145" unique_id=38151597]
+visibility_range_end = 415.0
+mesh = ExtResource("7_0b2uw")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock145" unique_id=741258912]
+shape = SubResource("ConvexPolygonShape3D_3kmf7")
+
+[node name="Rock146" type="StaticBody3D" parent="Rocks" unique_id=129243900 groups=["surface_gravel"]]
+transform = Transform3D(-0.63954675, 0.069667995, -0.012856799, 0.06784711, 0.6359254, 0.07095482, 0.020388637, 0.06916782, -0.6394053, -328.83057, 3.3709662, -75.18858)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock146" unique_id=940051807]
+visibility_range_end = 415.0
+mesh = ExtResource("11_vkvnc")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock146" unique_id=187823881]
+shape = SubResource("ConvexPolygonShape3D_4gt7i")
+
+[node name="Rock147" type="StaticBody3D" parent="Rocks" unique_id=566348070 groups=["surface_gravel"]]
+transform = Transform3D(1.4919713, 0.10558847, -0.0125830695, -0.102702, 1.4767389, 0.21442938, 0.027560093, -0.21302286, 1.4802525, -178.15825, 5.1218987, -81.23237)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock147" unique_id=1050873325]
+visibility_range_end = 415.0
+mesh = ExtResource("7_0b2uw")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock147" unique_id=786008360]
+shape = SubResource("ConvexPolygonShape3D_3kmf7")
+
+[node name="Rock148" type="StaticBody3D" parent="Rocks" unique_id=655001236 groups=["surface_gravel"]]
+transform = Transform3D(-0.19884086, 0.00067092554, 0.93721306, 0.11038996, 0.9514218, 0.022739438, -0.9306894, 0.11270571, -0.19753745, -128.47495, 5.114279, -82.316734)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock148" unique_id=350754337]
+visibility_range_end = 415.0
+mesh = ExtResource("10_p7o3l")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock148" unique_id=1315450382]
+shape = SubResource("ConvexPolygonShape3D_gqx0o")
+
+[node name="Rock149" type="StaticBody3D" parent="Rocks" unique_id=1260938082 groups=["surface_gravel"]]
+transform = Transform3D(0.42511693, -0.017487425, -0.76154745, 0.07686392, 0.86864805, 0.022960797, 0.7578603, -0.078290805, 0.42485645, 22.461254, 10.469346, -82.34122)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock149" unique_id=1258866376]
+visibility_range_end = 415.0
+mesh = ExtResource("9_uqtjl")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock149" unique_id=1058332811]
+shape = SubResource("ConvexPolygonShape3D_46p2e")
+
+[node name="Rock150" type="StaticBody3D" parent="Rocks" unique_id=357201817 groups=["surface_gravel"]]
+transform = Transform3D(0.13271931, -0.12988128, -0.8702424, -0.018588122, 0.87947637, -0.13409427, 0.8796849, 0.03817909, 0.12846126, 66.76185, 11.379396, -76.97144)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock150" unique_id=651034462]
+visibility_range_end = 415.0
+mesh = ExtResource("9_uqtjl")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock150" unique_id=333234037]
+shape = SubResource("ConvexPolygonShape3D_46p2e")
+
+[node name="Rock151" type="StaticBody3D" parent="Rocks" unique_id=804571840 groups=["surface_gravel"]]
+transform = Transform3D(-0.79045, 0.16578694, 1.9486132, 0.02654855, 2.1024804, -0.16810854, -1.9554727, -0.038470726, -0.7899594, 118.88585, 10.523158, -81.33569)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock151" unique_id=1390641298]
+visibility_range_end = 415.0
+mesh = ExtResource("7_0b2uw")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock151" unique_id=1662165584]
+shape = SubResource("ConvexPolygonShape3D_3kmf7")
+
+[node name="Rock152" type="StaticBody3D" parent="Rocks" unique_id=1499930272 groups=["surface_gravel"]]
+transform = Transform3D(-0.8878757, 0.20854871, 1.2625613, 0.09586387, 1.5432218, -0.18749322, -1.2760738, -0.029172389, -0.89255947, 179.17921, 10.674026, -80.60305)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock152" unique_id=1272441690]
+visibility_range_end = 415.0
+mesh = ExtResource("11_vkvnc")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock152" unique_id=1407459949]
+shape = SubResource("ConvexPolygonShape3D_4gt7i")
+
+[node name="Rock153" type="StaticBody3D" parent="Rocks" unique_id=925532870 groups=["surface_gravel"]]
+transform = Transform3D(-0.37927794, 0.015588131, 0.26780218, 0.027256038, 0.4636107, 0.011615995, -0.26686713, 0.025195893, -0.37942034, 179.83673, 11.267506, -84.151344)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock153" unique_id=1112570617]
+visibility_range_end = 415.0
+mesh = ExtResource("8_jv78p")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock153" unique_id=768427659]
+shape = SubResource("ConvexPolygonShape3D_7uanu")
+
+[node name="Rock154" type="StaticBody3D" parent="Rocks" unique_id=366945061 groups=["surface_gravel"]]
+transform = Transform3D(0.17285159, 0.07244356, 0.43513653, 0.0016789566, 0.46723822, -0.078454934, -0.4411225, 0.030164992, 0.17020741, 181.08757, 10.5604925, -77.50423)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock154" unique_id=230840218]
+visibility_range_end = 415.0
+mesh = ExtResource("11_vkvnc")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock154" unique_id=282062645]
+shape = SubResource("ConvexPolygonShape3D_4gt7i")
+
+[node name="Rock155" type="StaticBody3D" parent="Rocks" unique_id=811692611 groups=["surface_gravel"]]
+transform = Transform3D(-0.5307209, -0.00951367, 0.35090706, 0.02497261, 0.63344187, 0.054942876, -0.35014656, 0.059597325, -0.52795494, 180.7133, 10.572239, -78.08199)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock155" unique_id=1710036480]
+visibility_range_end = 415.0
+mesh = ExtResource("11_vkvnc")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock155" unique_id=38734562]
+shape = SubResource("ConvexPolygonShape3D_4gt7i")
+
+[node name="Rock156" type="StaticBody3D" parent="Rocks" unique_id=1087965544 groups=["surface_gravel"]]
+transform = Transform3D(1.1733634, 0.27416837, 1.0365627, -0.16056935, 1.5642306, -0.23197472, -1.060117, 0.06653194, 1.1824288, 272.92142, 11.239988, -74.296974)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock156" unique_id=820848488]
+visibility_range_end = 415.0
+mesh = ExtResource("9_uqtjl")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock156" unique_id=1888089558]
+shape = SubResource("ConvexPolygonShape3D_46p2e")
+
+[node name="Rock157" type="StaticBody3D" parent="Rocks" unique_id=451588443 groups=["surface_gravel"]]
+transform = Transform3D(0.90974134, 0.007768032, 0.11366691, -0.009135043, 0.91674256, 0.010462503, -0.11356524, -0.011513934, 0.9097144, 331.6131, 11.150518, -79.26187)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock157" unique_id=649060745]
+visibility_range_end = 415.0
+mesh = ExtResource("9_uqtjl")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock157" unique_id=5311299]
+shape = SubResource("ConvexPolygonShape3D_46p2e")
+
+[node name="Rock158" type="StaticBody3D" parent="Rocks" unique_id=1477515669 groups=["surface_gravel"]]
+transform = Transform3D(0.11991605, 0.03276713, 1.2586675, -0.037730392, 1.2638887, -0.0293084, -1.2585284, -0.03476895, 0.12080797, -226.18747, 5.8105707, -52.175087)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock158" unique_id=499007663]
+visibility_range_end = 415.0
+mesh = ExtResource("10_p7o3l")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock158" unique_id=1314205950]
+shape = SubResource("ConvexPolygonShape3D_gqx0o")
+
+[node name="Rock159" type="StaticBody3D" parent="Rocks" unique_id=205281916 groups=["surface_gravel"]]
+transform = Transform3D(0.41663256, 0.05161351, -0.68566084, -0.21987744, 0.76961356, -0.075672455, 0.65149724, 0.22673433, 0.41294104, -27.107435, 8.019025, -52.463223)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock159" unique_id=172452265]
+visibility_range_end = 415.0
+mesh = ExtResource("11_vkvnc")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock159" unique_id=1541195012]
+shape = SubResource("ConvexPolygonShape3D_4gt7i")
+
+[node name="Rock160" type="StaticBody3D" parent="Rocks" unique_id=1369563085 groups=["surface_gravel"]]
+transform = Transform3D(0.41251564, 0.12669511, 1.1249171, 0.041766886, 1.19476, -0.14987747, -1.1312584, 0.09031103, 0.4046696, 243.27591, 14.129598, -51.664852)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock160" unique_id=795520610]
+visibility_range_end = 415.0
+mesh = ExtResource("12_2tttk")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock160" unique_id=1224907417]
+shape = SubResource("ConvexPolygonShape3D_ut00b")
+
+[node name="Rock161" type="StaticBody3D" parent="Rocks" unique_id=861258680 groups=["surface_gravel"]]
+transform = Transform3D(-1.4926126, -0.0448354, 1.206322, -0.09471956, 1.9167763, -0.045958035, -1.2034329, -0.09525609, -1.4925785, -323.97366, 2.477304, -43.872055)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock161" unique_id=205687618]
+visibility_range_end = 415.0
+mesh = ExtResource("7_0b2uw")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock161" unique_id=2021729788]
+shape = SubResource("ConvexPolygonShape3D_3kmf7")
+
+[node name="Rock162" type="StaticBody3D" parent="Rocks" unique_id=1152446381 groups=["surface_gravel"]]
+transform = Transform3D(-1.528902, 0.10748164, -0.0890128, 0.10578685, 1.5312752, 0.03197586, 0.0910205, 0.025710057, -1.5323417, -235.16814, 3.4524524, -39.853096)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock162" unique_id=187551885]
+visibility_range_end = 415.0
+mesh = ExtResource("12_2tttk")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock162" unique_id=424046227]
+shape = SubResource("ConvexPolygonShape3D_ut00b")
+
+[node name="Rock163" type="StaticBody3D" parent="Rocks" unique_id=264032443 groups=["surface_gravel"]]
+transform = Transform3D(-0.40437213, 0.06493835, 0.86310035, 0.049664885, 0.9528194, -0.048420127, -0.86411375, 0.024374576, -0.40668082, -235.88489, 4.093925, -42.540436)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock163" unique_id=1125236945]
+visibility_range_end = 415.0
+mesh = ExtResource("12_2tttk")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock163" unique_id=2119037270]
+shape = SubResource("ConvexPolygonShape3D_ut00b")
+
+[node name="Rock164" type="StaticBody3D" parent="Rocks" unique_id=1027580534 groups=["surface_gravel"]]
+transform = Transform3D(-0.36275396, 0.029008487, -0.68960017, 0.05184642, 0.7779862, 0.0054534674, 0.68826, -0.043316264, -0.3638711, -232.09306, 3.2666197, -39.63605)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock164" unique_id=534752590]
+visibility_range_end = 415.0
+mesh = ExtResource("7_0b2uw")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock164" unique_id=398925464]
+shape = SubResource("ConvexPolygonShape3D_3kmf7")
+
+[node name="Rock165" type="StaticBody3D" parent="Rocks" unique_id=1304579112 groups=["surface_gravel"]]
+transform = Transform3D(-0.42696074, -0.006141093, 0.11918461, -0.0052608093, 0.44327703, 0.003994194, -0.119226694, 0.0024324218, -0.42698625, -238.63179, 4.4226003, -42.806248)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock165" unique_id=605641068]
+visibility_range_end = 415.0
+mesh = ExtResource("10_p7o3l")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock165" unique_id=1614821461]
+shape = SubResource("ConvexPolygonShape3D_gqx0o")
+
+[node name="Rock166" type="StaticBody3D" parent="Rocks" unique_id=1550964154 groups=["surface_gravel"]]
+transform = Transform3D(1.1451522, 0.1171781, 0.65890247, -0.038119182, 1.3151809, -0.16763957, -0.6681543, 0.12579902, 1.1388597, 208.54076, 12.000825, -44.131477)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock166" unique_id=1405889595]
+visibility_range_end = 415.0
+mesh = ExtResource("9_uqtjl")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock166" unique_id=1521451815]
+shape = SubResource("ConvexPolygonShape3D_46p2e")
+
+[node name="Rock167" type="StaticBody3D" parent="Rocks" unique_id=824909539 groups=["surface_gravel"]]
+transform = Transform3D(2.4931061, 0.29724774, 0.25382724, -0.2843203, 2.503622, -0.13928893, -0.26822835, 0.10901016, 2.506897, 335.97415, 8.506108, -44.476868)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock167" unique_id=193414709]
+visibility_range_end = 415.0
+mesh = ExtResource("8_jv78p")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock167" unique_id=1406974367]
+shape = SubResource("ConvexPolygonShape3D_7uanu")
+
+[node name="Rock168" type="StaticBody3D" parent="Rocks" unique_id=1026299664 groups=["surface_gravel"]]
+transform = Transform3D(0.6957666, 0.007076479, 0.43825385, -0.03694597, 0.82023203, 0.045410715, -0.43675104, -0.05811249, 0.6943192, 338.56882, 8.6822605, -46.498337)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock168" unique_id=2143577525]
+visibility_range_end = 415.0
+mesh = ExtResource("7_0b2uw")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock168" unique_id=1940729078]
+shape = SubResource("ConvexPolygonShape3D_3kmf7")
+
+[node name="Rock169" type="StaticBody3D" parent="Rocks" unique_id=1963640089 groups=["surface_gravel"]]
+transform = Transform3D(0.6357977, 0.13457751, -1.166735, -0.17715736, 1.3225348, 0.05600863, 1.1610326, 0.12810381, 0.6474665, 359.4824, 8.939431, -48.944485)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock169" unique_id=427549138]
+visibility_range_end = 415.0
+mesh = ExtResource("12_2tttk")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock169" unique_id=1482324274]
+shape = SubResource("ConvexPolygonShape3D_ut00b")
+
+[node name="Rock170" type="StaticBody3D" parent="Rocks" unique_id=683934957 groups=["surface_gravel"]]
+transform = Transform3D(-0.5049811, 0.27403045, 0.6429815, 0.075779684, 0.8100317, -0.28570962, -0.69482046, -0.1108146, -0.49846628, -409.43625, 7.4765987, -37.433605)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock170" unique_id=509547774]
+visibility_range_end = 415.0
+mesh = ExtResource("9_uqtjl")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock170" unique_id=789781308]
+shape = SubResource("ConvexPolygonShape3D_46p2e")
+
+[node name="Rock171" type="StaticBody3D" parent="Rocks" unique_id=411766363 groups=["surface_gravel"]]
+transform = Transform3D(0.5814054, 0.04570198, -1.3322222, 0.03640767, 1.4523407, 0.0657116, 1.3325086, -0.059622668, 0.579485, -372.3769, 6.1199384, -30.418392)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock171" unique_id=625088747]
+visibility_range_end = 415.0
+mesh = ExtResource("10_p7o3l")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock171" unique_id=1020999014]
+shape = SubResource("ConvexPolygonShape3D_gqx0o")
+
+[node name="Rock172" type="StaticBody3D" parent="Rocks" unique_id=925657283 groups=["surface_gravel"]]
+transform = Transform3D(-0.054160032, 0.0614285, 0.40686336, -0.017827632, 0.409637, -0.064220406, -0.4110881, -0.025857786, -0.050818395, -373.18045, 6.285071, -26.474855)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock172" unique_id=1431393035]
+visibility_range_end = 415.0
+mesh = ExtResource("11_vkvnc")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock172" unique_id=2016563557]
+shape = SubResource("ConvexPolygonShape3D_4gt7i")
+
+[node name="Rock173" type="StaticBody3D" parent="Rocks" unique_id=11128625 groups=["surface_gravel"]]
+transform = Transform3D(0.10645745, 0.060148884, 0.3931577, -0.10111115, 0.3977191, -0.033468306, -0.38466534, -0.08789599, 0.11760506, -369.99353, 5.281631, -32.109043)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock173" unique_id=1715623355]
+visibility_range_end = 415.0
+mesh = ExtResource("7_0b2uw")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock173" unique_id=1346208880]
+shape = SubResource("ConvexPolygonShape3D_3kmf7")
+
+[node name="Rock174" type="StaticBody3D" parent="Rocks" unique_id=1625453000 groups=["surface_gravel"]]
+transform = Transform3D(-0.9260948, 0.31362474, -1.2502389, 0.14958633, 1.5552202, 0.27932614, 1.280266, 0.04515196, -0.93701065, -367.3251, 5.2522554, -30.678253)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock174" unique_id=1073422595]
+visibility_range_end = 415.0
+mesh = ExtResource("11_vkvnc")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock174" unique_id=1281709177]
+shape = SubResource("ConvexPolygonShape3D_4gt7i")
+
+[node name="Rock175" type="StaticBody3D" parent="Rocks" unique_id=411550504 groups=["surface_gravel"]]
+transform = Transform3D(0.50213975, 0.1102922, 0.14713837, -0.09424032, 0.5217732, -0.069497205, -0.15790133, 0.039328493, 0.5093907, -371.005, 5.970331, -27.043741)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock175" unique_id=443796927]
+visibility_range_end = 415.0
+mesh = ExtResource("12_2tttk")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock175" unique_id=316516840]
+shape = SubResource("ConvexPolygonShape3D_ut00b")
+
+[node name="Rock176" type="StaticBody3D" parent="Rocks" unique_id=1691943574 groups=["surface_gravel"]]
+transform = Transform3D(-0.57273024, -0.18315955, 1.0221127, -0.024076302, 1.1693027, 0.19604462, -1.0381148, 0.073930666, -0.5684486, -333.55, 2.8628795, -33.91781)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock176" unique_id=1960817403]
+visibility_range_end = 415.0
+mesh = ExtResource("7_0b2uw")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock176" unique_id=916934167]
+shape = SubResource("ConvexPolygonShape3D_3kmf7")
+
+[node name="Rock177" type="StaticBody3D" parent="Rocks" unique_id=1929050007 groups=["surface_gravel"]]
+transform = Transform3D(0.48371702, -0.021153858, 0.45416263, 0.07707887, 0.6573449, -0.051477123, -0.44807366, 0.090241686, 0.4814351, -189.65947, 2.385743, -30.111235)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock177" unique_id=1851710882]
+visibility_range_end = 415.0
+mesh = ExtResource("11_vkvnc")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock177" unique_id=1628459289]
+shape = SubResource("ConvexPolygonShape3D_4gt7i")
+
+[node name="Rock178" type="StaticBody3D" parent="Rocks" unique_id=107367222 groups=["surface_gravel"]]
+transform = Transform3D(-0.47568744, 0.0327735, 0.49815974, 0.022065785, 0.6887968, -0.024244964, -0.49874872, -0.00078416226, -0.4761983, -192.70992, 2.3125634, -29.691492)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock178" unique_id=570725588]
+visibility_range_end = 415.0
+mesh = ExtResource("11_vkvnc")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock178" unique_id=531364804]
+shape = SubResource("ConvexPolygonShape3D_4gt7i")
+
+[node name="Rock179" type="StaticBody3D" parent="Rocks" unique_id=321751485 groups=["surface_gravel"]]
+transform = Transform3D(0.064195506, 0.09222727, 0.71830076, -0.01101152, 0.72115827, -0.091610044, -0.72411364, -0.0027902708, 0.06507327, -191.2854, 1.8296399, -26.20128)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock179" unique_id=1321446135]
+visibility_range_end = 415.0
+mesh = ExtResource("9_uqtjl")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock179" unique_id=1051322469]
+shape = SubResource("ConvexPolygonShape3D_46p2e")
+
+[node name="Rock180" type="StaticBody3D" parent="Rocks" unique_id=1363731891 groups=["surface_gravel"]]
+transform = Transform3D(-0.22367051, -0.08633103, -1.0442966, 0.07721085, 1.0635617, -0.1044609, 1.0450104, -0.09705951, -0.2157996, 102.07359, 9.498906, -36.169624)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock180" unique_id=1281921660]
+visibility_range_end = 415.0
+mesh = ExtResource("9_uqtjl")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock180" unique_id=931007784]
+shape = SubResource("ConvexPolygonShape3D_46p2e")
+
+[node name="Rock181" type="StaticBody3D" parent="Rocks" unique_id=1185986253 groups=["surface_gravel"]]
+transform = Transform3D(1.841347, 0.3317964, 0.7062977, -0.31274846, 1.9721432, -0.11110263, -0.7149361, -0.008158023, 1.8677001, 170.83533, 9.91751, -32.075813)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock181" unique_id=808630616]
+visibility_range_end = 415.0
+mesh = ExtResource("10_p7o3l")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock181" unique_id=918240895]
+shape = SubResource("ConvexPolygonShape3D_gqx0o")
+
+[node name="Rock182" type="StaticBody3D" parent="Rocks" unique_id=1083134120 groups=["surface_gravel"]]
+transform = Transform3D(0.45606843, 0.05965081, 0.78534466, -0.094657734, 0.90508175, -0.013775427, -0.7818979, -0.0747772, 0.45974648, 171.89859, 10.002654, -29.778887)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock182" unique_id=1026711822]
+visibility_range_end = 415.0
+mesh = ExtResource("11_vkvnc")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock182" unique_id=404830410]
+shape = SubResource("ConvexPolygonShape3D_4gt7i")
+
+[node name="Rock183" type="StaticBody3D" parent="Rocks" unique_id=2048314951 groups=["surface_gravel"]]
+transform = Transform3D(-0.30000192, 0.073695034, -0.37791312, 0.08869108, 0.47942826, 0.02308463, 0.37467745, -0.054479815, -0.30805716, 171.49367, 10.148291, -27.667084)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock183" unique_id=835770725]
+visibility_range_end = 415.0
+mesh = ExtResource("7_0b2uw")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock183" unique_id=861488991]
+shape = SubResource("ConvexPolygonShape3D_3kmf7")
+
+[node name="Rock184" type="StaticBody3D" parent="Rocks" unique_id=1943782244 groups=["surface_gravel"]]
+transform = Transform3D(-0.375901, -0.031930093, -0.48374125, -0.110032305, 0.601767, 0.045782283, 0.47214195, 0.11481984, -0.3744664, -246.59193, 2.6033096, -19.14844)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock184" unique_id=245798168]
+visibility_range_end = 415.0
+mesh = ExtResource("7_0b2uw")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock184" unique_id=875639352]
+shape = SubResource("ConvexPolygonShape3D_3kmf7")
+
+[node name="Rock185" type="StaticBody3D" parent="Rocks" unique_id=748560327 groups=["surface_gravel"]]
+transform = Transform3D(1.0742908, -0.10236056, -1.9829645, -0.32137734, 2.2159004, -0.28849408, 1.959424, 0.4195647, 1.0398797, 24.689016, 7.4681168, -27.387177)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock185" unique_id=2134036228]
+visibility_range_end = 415.0
+mesh = ExtResource("12_2tttk")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock185" unique_id=790247750]
+shape = SubResource("ConvexPolygonShape3D_ut00b")
+
+[node name="Rock186" type="StaticBody3D" parent="Rocks" unique_id=244160420 groups=["surface_gravel"]]
+transform = Transform3D(0.39159355, 0.08682598, 1.1219631, -0.110365905, 1.1851898, -0.05319844, -1.1198927, -0.086440474, 0.39756036, 298.10306, 6.026461, -23.78036)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock186" unique_id=502622578]
+visibility_range_end = 415.0
+mesh = ExtResource("12_2tttk")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock186" unique_id=1145452953]
+shape = SubResource("ConvexPolygonShape3D_ut00b")
+
+[node name="Rock187" type="StaticBody3D" parent="Rocks" unique_id=359116407 groups=["surface_gravel"]]
+transform = Transform3D(-0.163664, 0.014792933, -0.55498964, -0.041417606, 0.57666445, 0.027584534, 0.55363965, 0.047513094, -0.16199948, 297.95145, 5.869574, -19.919847)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock187" unique_id=1773535247]
+visibility_range_end = 415.0
+mesh = ExtResource("7_0b2uw")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock187" unique_id=1010653219]
+shape = SubResource("ConvexPolygonShape3D_3kmf7")
+
+[node name="Rock188" type="StaticBody3D" parent="Rocks" unique_id=488419010 groups=["surface_gravel"]]
+transform = Transform3D(0.25961727, -0.0027685806, -0.28547376, -0.017365336, 0.3849951, -0.01952625, 0.28495854, 0.025983922, 0.25889674, 294.5606, 6.310354, -28.180643)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock188" unique_id=964440027]
+visibility_range_end = 415.0
+mesh = ExtResource("9_uqtjl")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock188" unique_id=612596150]
+shape = SubResource("ConvexPolygonShape3D_46p2e")
+
+[node name="Rock189" type="StaticBody3D" parent="Rocks" unique_id=1157898782 groups=["surface_gravel"]]
+transform = Transform3D(0.2226355, 0.13711314, -0.9524711, -0.06595259, 0.9775058, 0.12530093, 0.96002674, 0.035356097, 0.22949128, -407.19928, 7.2144194, -7.3997498)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock189" unique_id=572893245]
+visibility_range_end = 415.0
+mesh = ExtResource("12_2tttk")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock189" unique_id=947697246]
+shape = SubResource("ConvexPolygonShape3D_ut00b")
+
+[node name="Rock190" type="StaticBody3D" parent="Rocks" unique_id=1252302711 groups=["surface_gravel"]]
+transform = Transform3D(-0.6731556, -0.14655259, -0.88151824, -0.06822631, 1.1088493, -0.13224661, 0.8910091, -0.025813438, -0.6761117, -155.79112, 0.5157036, -11.58341)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock190" unique_id=1326812511]
+visibility_range_end = 415.0
+mesh = ExtResource("10_p7o3l")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock190" unique_id=2090974317]
+shape = SubResource("ConvexPolygonShape3D_gqx0o")
+
+[node name="Rock191" type="StaticBody3D" parent="Rocks" unique_id=927328989 groups=["surface_gravel"]]
+transform = Transform3D(-1.351727, -0.20880786, 2.2045774, 0.054966144, 2.5788841, 0.2779628, -2.2137618, 0.19153033, -1.3392172, -74.236176, 2.4419827, -9.5158825)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock191" unique_id=1933210793]
+visibility_range_end = 415.0
+mesh = ExtResource("10_p7o3l")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock191" unique_id=2004591187]
+shape = SubResource("ConvexPolygonShape3D_gqx0o")
+
+[node name="Rock192" type="StaticBody3D" parent="Rocks" unique_id=597972367 groups=["surface_gravel"]]
+transform = Transform3D(0.07357792, 0.09021742, -0.8921548, -0.20543024, 0.8730417, 0.07134236, 0.8728561, 0.19786899, 0.09199544, -72.697266, 1.6240886, -5.429633)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock192" unique_id=543101493]
+visibility_range_end = 415.0
+mesh = ExtResource("12_2tttk")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock192" unique_id=382717001]
+shape = SubResource("ConvexPolygonShape3D_ut00b")
+
+[node name="Rock193" type="StaticBody3D" parent="Rocks" unique_id=228267664 groups=["surface_gravel"]]
+transform = Transform3D(0.47583416, -0.07722298, -0.060497675, 0.07515311, 0.47953352, -0.021002285, 0.0630505, 0.011211518, 0.48160192, -71.84506, 2.0954964, -11.129303)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock193" unique_id=1693988281]
+visibility_range_end = 415.0
+mesh = ExtResource("8_jv78p")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock193" unique_id=61857955]
+shape = SubResource("ConvexPolygonShape3D_7uanu")
+
+[node name="Rock194" type="StaticBody3D" parent="Rocks" unique_id=1720331032 groups=["surface_gravel"]]
+transform = Transform3D(0.020891853, -0.046620205, 0.5912812, 0.084708355, 0.58581734, 0.04319638, -0.58703613, 0.08287334, 0.027276095, -73.09243, 2.2990868, -13.322836)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock194" unique_id=1864149347]
+visibility_range_end = 415.0
+mesh = ExtResource("7_0b2uw")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock194" unique_id=248006201]
+shape = SubResource("ConvexPolygonShape3D_3kmf7")
+
+[node name="Rock195" type="StaticBody3D" parent="Rocks" unique_id=1264198651 groups=["surface_gravel"]]
+transform = Transform3D(-1.9141958, 0.019165535, 0.0072254315, 0.017621607, 1.8851956, -0.33210182, -0.010440481, -0.33201632, -1.8852643, 125.52652, 11.247247, -9.044428)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock195" unique_id=1896263676]
+visibility_range_end = 415.0
+mesh = ExtResource("7_0b2uw")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock195" unique_id=395830970]
+shape = SubResource("ConvexPolygonShape3D_3kmf7")
+
+[node name="Rock196" type="StaticBody3D" parent="Rocks" unique_id=1986907303 groups=["surface_gravel"]]
+transform = Transform3D(0.2623912, 0.03367728, 0.9348076, -0.099443935, 0.96639115, -0.0069021774, -0.930113, -0.09382205, 0.26445353, 205.30716, 10.015292, -6.636165)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock196" unique_id=386967802]
+visibility_range_end = 415.0
+mesh = ExtResource("7_0b2uw")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock196" unique_id=1498042060]
+shape = SubResource("ConvexPolygonShape3D_3kmf7")
+
+[node name="Rock197" type="StaticBody3D" parent="Rocks" unique_id=63376772 groups=["surface_gravel"]]
+transform = Transform3D(0.3242375, -0.07554283, 0.73475474, 0.11893067, 0.7972998, 0.029490793, -0.72899014, 0.09647534, 0.33161268, -150.87228, 0.29090205, 0.89643455)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock197" unique_id=254090144]
+visibility_range_end = 415.0
+mesh = ExtResource("11_vkvnc")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock197" unique_id=1094631102]
+shape = SubResource("ConvexPolygonShape3D_4gt7i")
+
+[node name="Rock198" type="StaticBody3D" parent="Rocks" unique_id=170585304 groups=["surface_gravel"]]
+transform = Transform3D(2.392163, 0.23366153, -0.4026261, -0.29913476, 2.3865917, -0.39223614, 0.35668463, 0.43443424, 2.3713274, 283.3431, 5.049501, -2.9924543)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock198" unique_id=1745040365]
+visibility_range_end = 415.0
+mesh = ExtResource("7_0b2uw")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock198" unique_id=340639463]
+shape = SubResource("ConvexPolygonShape3D_3kmf7")
+
+[node name="Rock199" type="StaticBody3D" parent="Rocks" unique_id=387340095 groups=["surface_gravel"]]
+transform = Transform3D(-0.065863185, 0.09601499, -0.76137793, 0.007414394, 0.76422095, 0.09573213, 0.7673724, 0.0008569732, -0.06627366, -409.9616, 8.168152, 15.25586)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock199" unique_id=1355050147]
+visibility_range_end = 415.0
+mesh = ExtResource("10_p7o3l")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock199" unique_id=631312346]
+shape = SubResource("ConvexPolygonShape3D_gqx0o")
+
+[node name="Rock200" type="StaticBody3D" parent="Rocks" unique_id=1433812495 groups=["surface_gravel"]]
+transform = Transform3D(0.29804185, 0.17778596, -0.82461053, -0.061903816, 0.8768175, 0.1666677, 0.8412836, 0.0015341965, 0.30439886, -409.40176, 7.620693, 18.64804)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock200" unique_id=821097630]
+visibility_range_end = 415.0
+mesh = ExtResource("7_0b2uw")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock200" unique_id=2047215874]
+shape = SubResource("ConvexPolygonShape3D_3kmf7")
+
+[node name="Rock201" type="StaticBody3D" parent="Rocks" unique_id=1957804590 groups=["surface_gravel"]]
+transform = Transform3D(0.3189428, 8.80047e-05, -0.29020452, -0.044358496, 0.4261589, -0.048621975, 0.28679436, 0.06581615, 0.31521487, -410.25998, 7.5317283, 20.642704)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock201" unique_id=1543445812]
+visibility_range_end = 415.0
+mesh = ExtResource("10_p7o3l")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock201" unique_id=53803850]
+shape = SubResource("ConvexPolygonShape3D_gqx0o")
+
+[node name="Rock202" type="StaticBody3D" parent="Rocks" unique_id=14423832 groups=["surface_gravel"]]
+transform = Transform3D(-0.82868713, 0.07216242, -0.27808526, 0.08865224, 0.87175727, -0.03796266, 0.27327573, -0.06397632, -0.8309564, -413.02295, 8.7775545, 15.629106)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock202" unique_id=1482152679]
+visibility_range_end = 415.0
+mesh = ExtResource("7_0b2uw")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock202" unique_id=218535337]
+shape = SubResource("ConvexPolygonShape3D_3kmf7")
+
+[node name="Rock203" type="StaticBody3D" parent="Rocks" unique_id=2019446408 groups=["surface_gravel"]]
+transform = Transform3D(0.69177073, -0.01226426, -1.4013181, -2.6808933e-05, 1.5627546, -0.013690379, 1.4013717, 0.006084005, 0.691744, 61.679024, 6.8594537, 13.071879)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock203" unique_id=299223767]
+visibility_range_end = 415.0
+mesh = ExtResource("8_jv78p")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock203" unique_id=1376505648]
+shape = SubResource("ConvexPolygonShape3D_7uanu")
+
+[node name="Rock204" type="StaticBody3D" parent="Rocks" unique_id=917060344 groups=["surface_gravel"]]
+transform = Transform3D(-2.048397, 0.19450189, 0.27823418, 0.19305287, 2.0672057, -0.023816125, -0.27924153, 0.0023739059, -2.0574727, 215.6183, 9.033355, 12.248869)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock204" unique_id=475064337]
+visibility_range_end = 415.0
+mesh = ExtResource("10_p7o3l")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock204" unique_id=350792249]
+shape = SubResource("ConvexPolygonShape3D_gqx0o")
+
+[node name="Rock205" type="StaticBody3D" parent="Rocks" unique_id=548552306 groups=["surface_gravel"]]
+transform = Transform3D(-0.17262392, 0.027297487, -0.9180031, -0.0461996, 0.93263763, 0.03642016, 0.9172461, 0.052112173, -0.17093197, 218.48344, 8.534003, 13.036512)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock205" unique_id=1863805027]
+visibility_range_end = 415.0
+mesh = ExtResource("10_p7o3l")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock205" unique_id=1311265702]
+shape = SubResource("ConvexPolygonShape3D_gqx0o")
+
+[node name="Rock206" type="StaticBody3D" parent="Rocks" unique_id=1017730631 groups=["surface_gravel"]]
+transform = Transform3D(-0.39400524, 0.0025314507, 0.11906083, 0.010362908, 0.41068384, 0.025561841, -0.11863599, 0.02746615, -0.3931833, 214.11256, 9.263371, 17.02612)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock206" unique_id=1582747367]
+visibility_range_end = 415.0
+mesh = ExtResource("12_2tttk")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock206" unique_id=1260043924]
+shape = SubResource("ConvexPolygonShape3D_ut00b")
+
+[node name="Rock207" type="StaticBody3D" parent="Rocks" unique_id=1603172700 groups=["surface_gravel"]]
+transform = Transform3D(-1.3842783, -0.19509198, -0.67061764, -0.09647146, 1.5279101, -0.24535541, 0.691724, -0.17732777, -1.3762587, 343.89322, 6.329913, 10.593339)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock207" unique_id=264959828]
+visibility_range_end = 415.0
+mesh = ExtResource("10_p7o3l")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock207" unique_id=976199969]
+shape = SubResource("ConvexPolygonShape3D_gqx0o")
+
+[node name="Rock208" type="StaticBody3D" parent="Rocks" unique_id=1960728264 groups=["surface_gravel"]]
+transform = Transform3D(0.25434405, 0.033558108, -0.62854, -0.049069025, 0.6769096, 0.016284391, 0.6275196, 0.039329432, 0.25603098, 372.0445, 4.374661, 11.991185)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock208" unique_id=2086560585]
+visibility_range_end = 415.0
+mesh = ExtResource("9_uqtjl")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock208" unique_id=1918497346]
+shape = SubResource("ConvexPolygonShape3D_46p2e")
+
+[node name="Rock209" type="StaticBody3D" parent="Rocks" unique_id=1118941344 groups=["surface_gravel"]]
+transform = Transform3D(-0.108078144, 0.25996965, 1.8862513, -0.019255908, 1.8890415, -0.26145753, -1.9039845, -0.03386175, -0.104427285, -272.9627, 2.9031863, 25.249384)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock209" unique_id=902197042]
+visibility_range_end = 415.0
+mesh = ExtResource("12_2tttk")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock209" unique_id=944202680]
+shape = SubResource("ConvexPolygonShape3D_ut00b")
+
+[node name="Rock210" type="StaticBody3D" parent="Rocks" unique_id=877137566 groups=["surface_gravel"]]
+transform = Transform3D(1.1257294, -0.06828827, -0.20451945, 0.09237943, 1.135104, 0.12947407, 0.19482693, -0.14364612, 1.1203423, -39.513622, 2.1707468, 23.854664)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock210" unique_id=1511314979]
+visibility_range_end = 415.0
+mesh = ExtResource("7_0b2uw")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock210" unique_id=1772727903]
+shape = SubResource("ConvexPolygonShape3D_3kmf7")
+
+[node name="Rock211" type="StaticBody3D" parent="Rocks" unique_id=1259017271 groups=["surface_gravel"]]
+transform = Transform3D(1.1599658, -0.18141307, -0.62753654, 0.08373348, 1.3096284, -0.22382078, 0.6478437, 0.15555172, 1.1525344, 119.77572, 11.682106, 18.537098)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock211" unique_id=1449864220]
+visibility_range_end = 415.0
+mesh = ExtResource("12_2tttk")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock211" unique_id=1115946772]
+shape = SubResource("ConvexPolygonShape3D_ut00b")
+
+[node name="Rock212" type="StaticBody3D" parent="Rocks" unique_id=1724672092 groups=["surface_gravel"]]
+transform = Transform3D(0.54709107, -0.29219875, -1.1661756, 0.2872518, 1.2759075, -0.18493412, 1.1674039, -0.17701449, 0.5920204, 400.37897, 5.4650874, 25.821774)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock212" unique_id=308080798]
+visibility_range_end = 415.0
+mesh = ExtResource("9_uqtjl")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock212" unique_id=1852329282]
+shape = SubResource("ConvexPolygonShape3D_46p2e")
+
+[node name="Rock213" type="StaticBody3D" parent="Rocks" unique_id=1061978505 groups=["surface_gravel"]]
+transform = Transform3D(0.5971106, -0.44000164, -1.4174024, 0.10378228, 1.5364585, -0.43323958, 1.4804932, 0.069755465, 0.6020349, 408.13135, 7.342904, 20.552008)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock213" unique_id=28564706]
+visibility_range_end = 415.0
+mesh = ExtResource("10_p7o3l")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock213" unique_id=1321797576]
+shape = SubResource("ConvexPolygonShape3D_gqx0o")
+
+[node name="Rock214" type="StaticBody3D" parent="Rocks" unique_id=331261882 groups=["surface_gravel"]]
+transform = Transform3D(0.7106069, -0.20976463, 0.8144432, 0.09646483, 1.0795317, 0.19387354, -0.835472, -0.05377003, 0.7151058, 415.87177, 9.888002, 18.765892)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock214" unique_id=377380017]
+visibility_range_end = 415.0
+mesh = ExtResource("12_2tttk")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock214" unique_id=2136734147]
+shape = SubResource("ConvexPolygonShape3D_ut00b")
+
+[node name="Rock215" type="StaticBody3D" parent="Rocks" unique_id=259436830 groups=["surface_gravel"]]
+transform = Transform3D(0.28899524, 0.013738174, 0.7109063, 0.12993886, 0.75343895, -0.06738241, -0.6990654, 0.14572494, 0.28136554, -357.01593, 6.868189, 35.942776)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock215" unique_id=200688853]
+visibility_range_end = 415.0
+mesh = ExtResource("12_2tttk")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock215" unique_id=420785118]
+shape = SubResource("ConvexPolygonShape3D_ut00b")
+
+[node name="Rock216" type="StaticBody3D" parent="Rocks" unique_id=112149208 groups=["surface_gravel"]]
+transform = Transform3D(0.9119569, 0.24666186, 1.2720844, -0.20281751, 1.5635464, -0.15777759, -1.2798069, -0.07201837, 0.9314579, -338.02087, 6.3800673, 29.792881)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock216" unique_id=1262810844]
+visibility_range_end = 415.0
+mesh = ExtResource("8_jv78p")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock216" unique_id=1352391250]
+shape = SubResource("ConvexPolygonShape3D_7uanu")
+
+[node name="Rock217" type="StaticBody3D" parent="Rocks" unique_id=1777778652 groups=["surface_gravel"]]
+transform = Transform3D(-0.4006997, 0.03239494, 0.4641613, 0.07902278, 0.60839736, 0.025757011, -0.45853084, 0.07654144, -0.40118107, -340.96677, 6.727078, 30.563318)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock217" unique_id=1785161921]
+visibility_range_end = 415.0
+mesh = ExtResource("9_uqtjl")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock217" unique_id=478182528]
+shape = SubResource("ConvexPolygonShape3D_46p2e")
+
+[node name="Rock218" type="StaticBody3D" parent="Rocks" unique_id=442213401 groups=["surface_gravel"]]
+transform = Transform3D(-0.18238044, 0.025376268, -0.408737, 0.023413511, 0.44735232, 0.017326463, 0.40885413, -0.014298386, -0.18332039, -337.58862, 6.7683697, 26.38918)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock218" unique_id=592091839]
+visibility_range_end = 415.0
+mesh = ExtResource("7_0b2uw")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock218" unique_id=233543252]
+shape = SubResource("ConvexPolygonShape3D_3kmf7")
+
+[node name="Rock219" type="StaticBody3D" parent="Rocks" unique_id=1309688568 groups=["surface_gravel"]]
+transform = Transform3D(1.52428, 0.033898603, -0.41463488, -0.067116655, 1.5741866, -0.11803599, 0.41056865, 0.13148393, 1.5200808, 35.80588, 5.1540318, 29.939032)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock219" unique_id=1087942288]
+visibility_range_end = 415.0
+mesh = ExtResource("12_2tttk")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock219" unique_id=1994734832]
+shape = SubResource("ConvexPolygonShape3D_ut00b")
+
+[node name="Rock220" type="StaticBody3D" parent="Rocks" unique_id=2136365298 groups=["surface_gravel"]]
+transform = Transform3D(0.8830528, -0.32681704, 2.390122, 0.11155747, 2.5480313, 0.307193, -2.409782, -0.0018029853, 0.8900697, 411.16293, 8.914066, 40.93848)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock220" unique_id=1419693895]
+visibility_range_end = 415.0
+mesh = ExtResource("10_p7o3l")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock220" unique_id=307380095]
+shape = SubResource("ConvexPolygonShape3D_gqx0o")
+
+[node name="Rock221" type="StaticBody3D" parent="Rocks" unique_id=1814472065 groups=["surface_gravel"]]
+transform = Transform3D(0.69761306, -0.2031346, 0.19927955, 0.20432042, 0.72480196, 0.023563677, -0.19806351, 0.032224502, 0.7262041, 411.83215, 8.962763, 37.0152)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock221" unique_id=436538922]
+visibility_range_end = 415.0
+mesh = ExtResource("10_p7o3l")
+
+[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock221" unique_id=113865871]
+shape = SubResource("ConvexPolygonShape3D_gqx0o")
+
+[node name="Lake" type="Node3D" parent="." unique_id=1483616981]
+script = ExtResource("13_sdoht")
+shape = ExtResource("14_7w4ad")
+wave_height = 0.5
+ripple_scale = 0.5
+murk = 2.2
+
+[node name="Marsh" type="Node3D" parent="." unique_id=1251493887]
+script = ExtResource("13_sdoht")
+shape = ExtResource("15_x74vn")
+wave_height = 0.3
+ripple_scale = 0.5
+murk = 8.0
+color = Color(0.12, 0.15, 0.065, 1)
+
+[node name="Bog" type="Node3D" parent="." unique_id=2134131909]
+script = ExtResource("13_sdoht")
+shape = ExtResource("16_rr0xw")
+wave_height = 0.3
+ripple_scale = 0.5
+murk = 14.0
+color = Color(0.3, 0.22, 0.1, 1)
+
+[node name="Spring" type="Node3D" parent="." unique_id=168761664]
+script = ExtResource("13_sdoht")
+shape = ExtResource("17_pawwk")
+wave_height = 0.3
+ripple_scale = 0.5
+murk = 1.1
+color = Color(0.03, 0.22, 0.2, 1)
+
+[node name="River" type="Node3D" parent="." unique_id=910461396]
+script = ExtResource("13_sdoht")
+shape = ExtResource("18_j0edv")
+flow_speed_mps = 0.8
+wave_height = 1.2
+ripple_scale = 0.5
+murk = 2.6
+
+[node name="Traffic" type="Node3D" parent="." unique_id=512733066]
+script = ExtResource("19_ytl2r")
+car_count = 0
+
+[editable path="Telemetry"]

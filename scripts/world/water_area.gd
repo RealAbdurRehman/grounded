@@ -14,29 +14,50 @@ const NEAR_M: float = 9.0
 const MIDDLE_M: float = 30.0
 const MARGIN_M: float = 1.0
 
+const CLEAR_COLOR := Vector3(0.03, 0.2, 0.22)
+const CLEAR_GLOW := Vector3(0.08, 0.55, 0.45)
+
+const CLEAR_UP := Vector3(0.14, 0.6, 0.58)
+const CLEAR_DOWN := Vector3(0.025, 0.24, 0.28)
+
+const CLEAR_CREST := Vector3(0.004, 0.045, 0.04)
+
+const LEAST_TONE: float = 0.15
+const MOST_TONE: float = 8.0
+
 @export var shape: Mesh:
 	set(value):
 		shape = value
 		_rebuild()
+
 @export var flow_speed_mps: float = 0.0:
 	set(value):
 		flow_speed_mps = value
 		restyle()
+
 @export var wave_height: float = 1.0:
 	set(value):
 		wave_height = value
 		restyle()
+
 @export_range(0.0, 2.0, 0.05) var wind: float = 1.0:
 	set(value):
 		wind = value
 		restyle()
+
 @export_range(0.0, 2.0, 0.05) var ripple_scale: float = 0.65:
 	set(value):
 		ripple_scale = value
 		restyle()
+
 @export var murk: float = 1.0:
 	set(value):
 		murk = value
+		restyle()
+
+@export_color_no_alpha var color: Color = Color(0.03, 0.2, 0.22):
+	set(value):
+		color = value
 		restyle()
 
 static var areas: Array[WaterArea] = []
@@ -143,7 +164,34 @@ func restyle() -> void:
 		material.set_shader_parameter("patchy", 1.0 if still else 0.4)
 		material.set_shader_parameter("ripple_scale", ripple_scale)
 		material.set_shader_parameter("flow_mps", flow_speed_mps)
-		material.set_shader_parameter("absorption", WaterFx.ABSORPTION * murk)
+		material.set_shader_parameter("absorption", absorption())
+		material.set_shader_parameter("body_color", color)
+		material.set_shader_parameter("glow_color", _toned(CLEAR_GLOW))
+		material.set_shader_parameter("water_up", _toned(CLEAR_UP))
+		material.set_shader_parameter("water_down", _toned(CLEAR_DOWN))
+		material.set_shader_parameter("crest_color", CLEAR_CREST * tone())
+
+
+func tone() -> Vector3:
+	var shade := Vector3(color.r, color.g, color.b) / CLEAR_COLOR
+
+	return shade.clamp(Vector3.ONE * LEAST_TONE, Vector3.ONE * MOST_TONE)
+
+
+func absorption() -> Vector3:
+	return WaterFx.ABSORPTION * murk / tone()
+
+
+func _toned(base: Vector3) -> Color:
+	var shade: Vector3 = tone()
+	var spread: float = maxf(shade.x, maxf(shade.y, shade.z)) / minf(shade.x, minf(shade.y, shade.z))
+	var shaded: Vector3 = (base * shade).clamp(Vector3.ZERO, Vector3.ONE)
+	var grey: float = shaded.dot(Vector3(0.2126, 0.7152, 0.0722))
+	var dull: float = clampf((spread - 1.0) * 0.05, 0.0, 0.5)
+
+	shaded = shaded.lerp(Vector3.ONE * grey, dull) * (1.0 - dull * 0.5)
+
+	return Color(shaded.x, shaded.y, shaded.z)
 
 
 func follow(focus: Vector2) -> void:
@@ -301,7 +349,7 @@ func _build_map() -> void:
 						from = other
 
 			var source: int = i if inside else from
-			var level: float = heights[source] if heights[source] != INF else 0.0
+			var level: float = heights[source] if heights[source] != INF else -DEEPEST_M
 			var shore: float = -1.0
 			if inside:
 				shore = 0.0 if ring == 1 else (0.5 if ring == 2 else 1.0)
@@ -346,9 +394,10 @@ func _build_layers() -> void:
 		for splits in SPLITS:
 			_grids.append(_grid(splits))
 
+	var floor_y: float = minf(_bounds.end.y - 6.0, _bounds.position.y + DEEPEST_M - 2.0)
 	var box := AABB(
-		Vector3(map_origin.x, _bounds.end.y - 6.0, map_origin.y),
-		Vector3(map_size.x, 8.0, map_size.y),
+		Vector3(map_origin.x, floor_y, map_origin.y),
+		Vector3(map_size.x, _bounds.end.y + 2.0 - floor_y, map_size.y),
 	)
 
 	for i in range(SPLITS.size()):

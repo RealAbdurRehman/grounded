@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://dq0inm4uyihb2"]
+
+[ext_resource type="ArrayMesh" uid="uid://cfx6ikarpd3qv" path="res://resources/terrain_canyon/props/stone.res" id="1_07nnr"]
+
+[node name="Stone" type="MeshInstance3D" unique_id=1988450329]
+mesh = ExtResource("1_07nnr")

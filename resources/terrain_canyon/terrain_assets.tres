@@ -1,0 +1,113 @@
+[gd_resource type="Terrain3DAssets" format=3 uid="uid://cxelskjx5yfya"]
+
+[ext_resource type="Material" uid="uid://b6jpqif8vga0b" path="res://resources/terrain_canyon/props/sorrel_faded.tres" id="1_wj4u1"]
+[ext_resource type="PackedScene" uid="uid://cviur4rkiacu5" path="res://assets/models/plants/shrub_sorrel_01/shrub_sorrel_01_1k.gltf" id="2_72f2j"]
+[ext_resource type="PackedScene" uid="uid://dq0inm4uyihb2" path="res://resources/terrain_canyon/props/stone.tscn" id="3_yyifd"]
+[ext_resource type="Texture2D" uid="uid://bs0ebaj5nhs02" path="res://assets/textures/terrain/dirt_alb_ht.webp" id="4_obxos"]
+[ext_resource type="Texture2D" uid="uid://b3crdfywjihyy" path="res://assets/textures/terrain/dirt_nrm_rgh.webp" id="5_a77mn"]
+[ext_resource type="Texture2D" uid="uid://cs4v7modg1kj4" path="res://assets/textures/terrain/sand_alb_ht.webp" id="6_12c42"]
+[ext_resource type="Texture2D" uid="uid://bh8mv77qwn8cm" path="res://assets/textures/terrain/sand_nrm_rgh.webp" id="7_hxr0x"]
+[ext_resource type="Texture2D" uid="uid://sqnmx4slq72h" path="res://assets/textures/terrain/gravel_alb_ht.webp" id="8_rw5f1"]
+[ext_resource type="Texture2D" uid="uid://po040xrqj1gn" path="res://assets/textures/terrain/gravel_nrm_rgh.webp" id="9_dindp"]
+[ext_resource type="Texture2D" uid="uid://dwsun77tcppbp" path="res://assets/textures/terrain/rock_alb_ht.webp" id="10_0jn8t"]
+[ext_resource type="Texture2D" uid="uid://dsguj0vbtnjvt" path="res://assets/textures/terrain/rock_nrm_rgh.webp" id="11_vqrqp"]
+
+[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_wj4u1"]
+name = "sorrel"
+scene_file = ExtResource("2_72f2j")
+density = 10.0
+cast_shadows = 0
+material_override = ExtResource("1_wj4u1")
+last_lod = 0
+last_shadow_lod = 0
+lod0_range = 62.0
+
+[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_72f2j"]
+name = "stone"
+id = 1
+scene_file = ExtResource("3_yyifd")
+density = 2.0737698
+cast_shadows = 0
+last_lod = 0
+last_shadow_lod = 0
+lod0_range = 70.0
+
+[sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_yyifd"]
+name = "Dirt"
+albedo_color = Color(0.93, 0.8, 0.68, 1)
+albedo_texture = ExtResource("4_obxos")
+normal_texture = ExtResource("5_a77mn")
+ao_strength = 0.6
+uv_scale = 0.14
+detiling_rotation = 0.2
+detiling_shift = 0.2
+
+[sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_obxos"]
+name = "Sand"
+id = 1
+albedo_color = Color(0.97, 0.91, 0.8, 1)
+albedo_texture = ExtResource("6_12c42")
+normal_texture = ExtResource("7_hxr0x")
+ao_strength = 0.6
+uv_scale = 0.12
+detiling_rotation = 0.15
+detiling_shift = 0.15
+
+[sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_a77mn"]
+name = "Gravel"
+id = 2
+albedo_color = Color(0.94, 0.88, 0.78, 1)
+albedo_texture = ExtResource("8_rw5f1")
+normal_texture = ExtResource("9_dindp")
+ao_strength = 0.6
+uv_scale = 0.2
+detiling_rotation = 0.2
+detiling_shift = 0.2
+
+[sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_12c42"]
+name = "Rock Red"
+id = 3
+albedo_color = Color(0.92, 0.74, 0.64, 1)
+albedo_texture = ExtResource("10_0jn8t")
+normal_texture = ExtResource("11_vqrqp")
+ao_strength = 0.6
+uv_scale = 0.06
+detiling_rotation = 0.1
+detiling_shift = 0.1
+
+[sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_hxr0x"]
+name = "Rock Cream"
+id = 4
+albedo_color = Color(1, 0.94, 0.84, 1)
+albedo_texture = ExtResource("10_0jn8t")
+normal_texture = ExtResource("11_vqrqp")
+ao_strength = 0.6
+uv_scale = 0.06
+detiling_rotation = 0.1
+detiling_shift = 0.1
+
+[sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_rw5f1"]
+name = "Rock Dark"
+id = 5
+albedo_color = Color(0.62, 0.5, 0.44, 1)
+albedo_texture = ExtResource("10_0jn8t")
+normal_texture = ExtResource("11_vqrqp")
+ao_strength = 0.6
+uv_scale = 0.06
+detiling_rotation = 0.1
+detiling_shift = 0.1
+
+[sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_dindp"]
+name = "Scrub"
+id = 6
+albedo_color = Color(0.92, 0.84, 0.62, 1)
+albedo_texture = ExtResource("4_obxos")
+normal_texture = ExtResource("5_a77mn")
+ao_strength = 0.6
+uv_scale = 0.16
+detiling_rotation = 0.2
+detiling_shift = 0.2
+
+[resource]
+mesh_list = Array[Terrain3DMeshAsset]([SubResource("Terrain3DMeshAsset_wj4u1"), SubResource("Terrain3DMeshAsset_72f2j")])
+texture_list = Array[Terrain3DTextureAsset]([SubResource("Terrain3DTextureAsset_yyifd"), SubResource("Terrain3DTextureAsset_obxos"), SubResource("Terrain3DTextureAsset_a77mn"), SubResource("Terrain3DTextureAsset_12c42"), SubResource("Terrain3DTextureAsset_hxr0x"), SubResource("Terrain3DTextureAsset_rw5f1"), SubResource("Terrain3DTextureAsset_dindp")])

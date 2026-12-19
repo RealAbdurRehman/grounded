@@ -1,0 +1,16 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://boovnexfbcxfv"]
+
+[ext_resource type="Shader" uid="uid://0wi7kvhae4rt" path="res://shaders/world/faded_prop.gdshader" id="1_w8ucp"]
+[ext_resource type="Texture2D" uid="uid://c6534k13ak5yj" path="res://assets/models/rocks/rock_moss_set_01/textures/rock_moss_set_01_diff_1k.jpg" id="2_2i2j1"]
+[ext_resource type="Texture2D" uid="uid://cijnb7to1vnuo" path="res://assets/models/rocks/rock_moss_set_01/textures/rock_moss_set_01_nor_gl_1k.jpg" id="3_1kvj4"]
+[ext_resource type="Texture2D" uid="uid://dv703l6v702xc" path="res://assets/models/rocks/rock_moss_set_01/textures/rock_moss_set_01_rough_1k.jpg" id="4_rk7k0"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_w8ucp")
+shader_parameter/albedo_texture = ExtResource("2_2i2j1")
+shader_parameter/normal_texture = ExtResource("3_1kvj4")
+shader_parameter/roughness_texture = ExtResource("4_rk7k0")
+shader_parameter/alpha_scissor_threshold = 0.0
+shader_parameter/fade_m = Vector2(36, 44)
+shader_parameter/tint = null

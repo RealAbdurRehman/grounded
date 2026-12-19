@@ -1,0 +1,16 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://b6jpqif8vga0b"]
+
+[ext_resource type="Shader" uid="uid://0wi7kvhae4rt" path="res://shaders/world/faded_prop.gdshader" id="1_1keub"]
+[ext_resource type="Texture2D" uid="uid://hxik4n2ejum2" path="res://assets/models/plants/shrub_sorrel_01/textures/shrub_sorrel_01_diff_1k.jpg" id="2_gwe67"]
+[ext_resource type="Texture2D" uid="uid://br1iaomrren75" path="res://assets/models/plants/shrub_sorrel_01/textures/shrub_sorrel_01_nor_gl_1k.jpg" id="3_68cdf"]
+[ext_resource type="Texture2D" uid="uid://cskf1ymaq3hjg" path="res://assets/models/plants/shrub_sorrel_01/textures/shrub_sorrel_01_arm_1k.jpg" id="4_pbjlb"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_1keub")
+shader_parameter/albedo_texture = ExtResource("2_gwe67")
+shader_parameter/normal_texture = ExtResource("3_68cdf")
+shader_parameter/roughness_texture = ExtResource("4_pbjlb")
+shader_parameter/alpha_scissor_threshold = 0.5
+shader_parameter/fade_m = Vector2(30, 36)
+shader_parameter/tint = null

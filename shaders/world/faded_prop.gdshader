@@ -8,6 +8,7 @@ uniform sampler2D normal_texture : hint_roughness_normal, filter_linear_mipmap, 
 uniform sampler2D roughness_texture : hint_roughness_g, filter_linear_mipmap, repeat_enable;
 uniform float alpha_scissor_threshold : hint_range(0.0, 1.0) = 0.5;
 uniform vec2 fade_m = vec2(40.0, 50.0);
+uniform vec3 tint : source_color = vec3(1.0);
 
 varying flat float shown;
 
@@ -24,7 +25,7 @@ void fragment() {
 	}
 
 	vec4 tex = texture(albedo_texture, UV);
-	ALBEDO = tex.rgb;
+	ALBEDO = tex.rgb * tint;
 	ALPHA = tex.a;
 	ALPHA_SCISSOR_THRESHOLD = alpha_scissor_threshold;
 	NORMAL_MAP = texture(normal_texture, UV).rgb;

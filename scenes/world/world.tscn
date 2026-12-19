@@ -243,7 +243,7 @@ next_mag = 5.560746536254883
 lane_width = 3.75
 shoulder_width_l = 1.0
 shoulder_width_r = 1.0
-gutter_profile = Vector2(4, -0.45)
+gutter_profile = Vector2(1.5, -0.45)
 prior_pt_init = NodePath("../Loop_48")
 next_pt_init = NodePath("../Loop_01")
 
@@ -257,7 +257,7 @@ next_mag = 5.381982078552246
 lane_width = 3.75
 shoulder_width_l = 1.0
 shoulder_width_r = 1.0
-gutter_profile = Vector2(4, -0.45)
+gutter_profile = Vector2(1.5, -0.45)
 prior_pt_init = NodePath("../Loop_00")
 next_pt_init = NodePath("../Loop_02")
 
@@ -271,7 +271,7 @@ next_mag = 5.6661126327514655
 lane_width = 3.75
 shoulder_width_l = 1.0
 shoulder_width_r = 1.0
-gutter_profile = Vector2(4, -0.45)
+gutter_profile = Vector2(1.5, -0.45)
 prior_pt_init = NodePath("../Loop_01")
 next_pt_init = NodePath("../Loop_03")
 
@@ -285,7 +285,7 @@ next_mag = 5.572959709167481
 lane_width = 3.75
 shoulder_width_l = 1.0
 shoulder_width_r = 1.0
-gutter_profile = Vector2(4, -0.45)
+gutter_profile = Vector2(1.5, -0.45)
 prior_pt_init = NodePath("../Loop_02")
 next_pt_init = NodePath("../Loop_04")
 
@@ -299,7 +299,7 @@ next_mag = 5.383448009490968
 lane_width = 3.75
 shoulder_width_l = 1.0
 shoulder_width_r = 1.0
-gutter_profile = Vector2(4, -0.45)
+gutter_profile = Vector2(1.5, -0.45)
 prior_pt_init = NodePath("../Loop_03")
 next_pt_init = NodePath("../Loop_05")
 
@@ -313,7 +313,7 @@ next_mag = 5.671576881408692
 lane_width = 3.75
 shoulder_width_l = 1.0
 shoulder_width_r = 1.0
-gutter_profile = Vector2(4, -0.45)
+gutter_profile = Vector2(1.5, -0.45)
 prior_pt_init = NodePath("../Loop_04")
 next_pt_init = NodePath("../Loop_06")
 
@@ -327,7 +327,7 @@ next_mag = 5.366502742767334
 lane_width = 3.75
 shoulder_width_l = 1.0
 shoulder_width_r = 1.0
-gutter_profile = Vector2(4, -0.45)
+gutter_profile = Vector2(1.5, -0.45)
 prior_pt_init = NodePath("../Loop_05")
 next_pt_init = NodePath("../Loop_07")
 
@@ -341,7 +341,7 @@ next_mag = 5.792998504638672
 lane_width = 3.75
 shoulder_width_l = 1.0
 shoulder_width_r = 1.0
-gutter_profile = Vector2(4, -0.45)
+gutter_profile = Vector2(1.5, -0.45)
 prior_pt_init = NodePath("../Loop_06")
 next_pt_init = NodePath("../Loop_08")
 
@@ -355,7 +355,7 @@ next_mag = 5.355778846740723
 lane_width = 3.75
 shoulder_width_l = 1.0
 shoulder_width_r = 1.0
-gutter_profile = Vector2(4, -0.45)
+gutter_profile = Vector2(1.5, -0.45)
 prior_pt_init = NodePath("../Loop_07")
 next_pt_init = NodePath("../Loop_09")
 
@@ -369,7 +369,7 @@ next_mag = 5.4483559036254885
 lane_width = 3.75
 shoulder_width_l = 1.0
 shoulder_width_r = 1.0
-gutter_profile = Vector2(4, -0.45)
+gutter_profile = Vector2(1.5, -0.45)
 prior_pt_init = NodePath("../Loop_08")
 next_pt_init = NodePath("../Loop_10")
 
@@ -383,7 +383,7 @@ next_mag = 5.267874221801758
 lane_width = 3.75
 shoulder_width_l = 1.0
 shoulder_width_r = 1.0
-gutter_profile = Vector2(4, -0.45)
+gutter_profile = Vector2(1.5, -0.45)
 prior_pt_init = NodePath("../Loop_09")
 next_pt_init = NodePath("../Loop_11")
 
@@ -397,7 +397,7 @@ next_mag = 5.464345283508301
 lane_width = 3.75
 shoulder_width_l = 1.0
 shoulder_width_r = 1.0
-gutter_profile = Vector2(4, -0.45)
+gutter_profile = Vector2(1.5, -0.45)
 prior_pt_init = NodePath("../Loop_10")
 next_pt_init = NodePath("../Loop_12")
 
@@ -411,7 +411,7 @@ next_mag = 5.486071281433106
 lane_width = 3.75
 shoulder_width_l = 1.0
 shoulder_width_r = 1.0
-gutter_profile = Vector2(4, -0.45)
+gutter_profile = Vector2(1.5, -0.45)
 prior_pt_init = NodePath("../Loop_11")
 next_pt_init = NodePath("../Loop_13")
 
@@ -425,7 +425,7 @@ next_mag = 5.626381721496583
 lane_width = 3.75
 shoulder_width_l = 1.0
 shoulder_width_r = 1.0
-gutter_profile = Vector2(4, -0.45)
+gutter_profile = Vector2(1.5, -0.45)
 prior_pt_init = NodePath("../Loop_12")
 next_pt_init = NodePath("../Loop_14")
 
@@ -439,7 +439,7 @@ next_mag = 5.595756378173829
 lane_width = 3.75
 shoulder_width_l = 1.0
 shoulder_width_r = 1.0
-gutter_profile = Vector2(4, -0.45)
+gutter_profile = Vector2(1.5, -0.45)
 prior_pt_init = NodePath("../Loop_13")
 next_pt_init = NodePath("../Loop_15")
 
@@ -453,7 +453,7 @@ next_mag = 5.503497734069825
 lane_width = 3.75
 shoulder_width_l = 1.0
 shoulder_width_r = 1.0
-gutter_profile = Vector2(4, -0.45)
+gutter_profile = Vector2(1.5, -0.45)
 prior_pt_init = NodePath("../Loop_14")
 next_pt_init = NodePath("../Loop_16")
 
@@ -467,7 +467,7 @@ next_mag = 5.41629186630249
 lane_width = 3.75
 shoulder_width_l = 1.0
 shoulder_width_r = 1.0
-gutter_profile = Vector2(4, -0.45)
+gutter_profile = Vector2(1.5, -0.45)
 prior_pt_init = NodePath("../Loop_15")
 next_pt_init = NodePath("../Loop_17")
 
@@ -481,7 +481,7 @@ next_mag = 5.4430291366577155
 lane_width = 3.75
 shoulder_width_l = 1.0
 shoulder_width_r = 1.0
-gutter_profile = Vector2(4, -0.45)
+gutter_profile = Vector2(1.5, -0.45)
 prior_pt_init = NodePath("../Loop_16")
 next_pt_init = NodePath("../Loop_18")
 
@@ -495,7 +495,7 @@ next_mag = 5.540909614562989
 lane_width = 3.75
 shoulder_width_l = 1.0
 shoulder_width_r = 1.0
-gutter_profile = Vector2(4, -0.45)
+gutter_profile = Vector2(1.5, -0.45)
 prior_pt_init = NodePath("../Loop_17")
 next_pt_init = NodePath("../Loop_19")
 
@@ -509,7 +509,7 @@ next_mag = 5.505721435546875
 lane_width = 3.75
 shoulder_width_l = 1.0
 shoulder_width_r = 1.0
-gutter_profile = Vector2(4, -0.45)
+gutter_profile = Vector2(1.5, -0.45)
 prior_pt_init = NodePath("../Loop_18")
 next_pt_init = NodePath("../Loop_20")
 
@@ -523,7 +523,7 @@ next_mag = 5.44371524810791
 lane_width = 3.75
 shoulder_width_l = 1.0
 shoulder_width_r = 1.0
-gutter_profile = Vector2(4, -0.45)
+gutter_profile = Vector2(1.5, -0.45)
 prior_pt_init = NodePath("../Loop_19")
 next_pt_init = NodePath("../Loop_21")
 
@@ -537,7 +537,7 @@ next_mag = 5.726456069946289
 lane_width = 3.75
 shoulder_width_l = 1.0
 shoulder_width_r = 1.0
-gutter_profile = Vector2(4, -0.45)
+gutter_profile = Vector2(1.5, -0.45)
 prior_pt_init = NodePath("../Loop_20")
 next_pt_init = NodePath("../Loop_22")
 
@@ -551,7 +551,7 @@ next_mag = 5.348319492340088
 lane_width = 3.75
 shoulder_width_l = 1.0
 shoulder_width_r = 1.0
-gutter_profile = Vector2(4, -0.45)
+gutter_profile = Vector2(1.5, -0.45)
 prior_pt_init = NodePath("../Loop_21")
 next_pt_init = NodePath("../Loop_23")
 
@@ -565,7 +565,7 @@ next_mag = 5.703433074951172
 lane_width = 3.75
 shoulder_width_l = 1.0
 shoulder_width_r = 1.0
-gutter_profile = Vector2(4, -0.45)
+gutter_profile = Vector2(1.5, -0.45)
 prior_pt_init = NodePath("../Loop_22")
 next_pt_init = NodePath("../Loop_24")
 
@@ -579,7 +579,7 @@ next_mag = 5.371384963989258
 lane_width = 3.75
 shoulder_width_l = 1.0
 shoulder_width_r = 1.0
-gutter_profile = Vector2(4, -0.45)
+gutter_profile = Vector2(1.5, -0.45)
 prior_pt_init = NodePath("../Loop_23")
 next_pt_init = NodePath("../Loop_25")
 
@@ -593,7 +593,7 @@ next_mag = 5.245824947357178
 lane_width = 3.75
 shoulder_width_l = 1.0
 shoulder_width_r = 1.0
-gutter_profile = Vector2(4, -0.45)
+gutter_profile = Vector2(1.5, -0.45)
 prior_pt_init = NodePath("../Loop_24")
 next_pt_init = NodePath("../Loop_26")
 
@@ -607,7 +607,7 @@ next_mag = 5.824583625793458
 lane_width = 3.75
 shoulder_width_l = 1.0
 shoulder_width_r = 1.0
-gutter_profile = Vector2(4, -0.45)
+gutter_profile = Vector2(1.5, -0.45)
 prior_pt_init = NodePath("../Loop_25")
 next_pt_init = NodePath("../Loop_27")
 
@@ -621,7 +621,7 @@ next_mag = 5.48102596282959
 lane_width = 3.75
 shoulder_width_l = 1.0
 shoulder_width_r = 1.0
-gutter_profile = Vector2(4, -0.45)
+gutter_profile = Vector2(1.5, -0.45)
 prior_pt_init = NodePath("../Loop_26")
 next_pt_init = NodePath("../Loop_28")
 
@@ -635,7 +635,7 @@ next_mag = 5.567735404968262
 lane_width = 3.75
 shoulder_width_l = 1.0
 shoulder_width_r = 1.0
-gutter_profile = Vector2(4, -0.45)
+gutter_profile = Vector2(1.5, -0.45)
 prior_pt_init = NodePath("../Loop_27")
 next_pt_init = NodePath("../Loop_29")
 
@@ -649,7 +649,7 @@ next_mag = 5.4001192855834965
 lane_width = 3.75
 shoulder_width_l = 1.0
 shoulder_width_r = 1.0
-gutter_profile = Vector2(4, -0.45)
+gutter_profile = Vector2(1.5, -0.45)
 prior_pt_init = NodePath("../Loop_28")
 next_pt_init = NodePath("../Loop_30")
 
@@ -663,7 +663,7 @@ next_mag = 5.606566200256348
 lane_width = 3.75
 shoulder_width_l = 1.0
 shoulder_width_r = 1.0
-gutter_profile = Vector2(4, -0.45)
+gutter_profile = Vector2(1.5, -0.45)
 prior_pt_init = NodePath("../Loop_29")
 next_pt_init = NodePath("../Loop_31")
 
@@ -677,7 +677,7 @@ next_mag = 5.445569305419922
 lane_width = 3.75
 shoulder_width_l = 1.0
 shoulder_width_r = 1.0
-gutter_profile = Vector2(4, -0.45)
+gutter_profile = Vector2(1.5, -0.45)
 prior_pt_init = NodePath("../Loop_30")
 next_pt_init = NodePath("../Loop_32")
 
@@ -691,7 +691,7 @@ next_mag = 5.4391478729248055
 lane_width = 3.75
 shoulder_width_l = 1.0
 shoulder_width_r = 1.0
-gutter_profile = Vector2(4, -0.45)
+gutter_profile = Vector2(1.5, -0.45)
 prior_pt_init = NodePath("../Loop_31")
 next_pt_init = NodePath("../Loop_33")
 
@@ -705,7 +705,7 @@ next_mag = 5.656093978881836
 lane_width = 3.75
 shoulder_width_l = 1.0
 shoulder_width_r = 1.0
-gutter_profile = Vector2(4, -0.45)
+gutter_profile = Vector2(1.5, -0.45)
 prior_pt_init = NodePath("../Loop_32")
 next_pt_init = NodePath("../Loop_34")
 
@@ -719,7 +719,7 @@ next_mag = 5.333854732513428
 lane_width = 3.75
 shoulder_width_l = 1.0
 shoulder_width_r = 1.0
-gutter_profile = Vector2(4, -0.45)
+gutter_profile = Vector2(1.5, -0.45)
 prior_pt_init = NodePath("../Loop_33")
 next_pt_init = NodePath("../Loop_35")
 
@@ -733,7 +733,7 @@ next_mag = 5.472930107116699
 lane_width = 3.75
 shoulder_width_l = 1.0
 shoulder_width_r = 1.0
-gutter_profile = Vector2(4, -0.45)
+gutter_profile = Vector2(1.5, -0.45)
 prior_pt_init = NodePath("../Loop_34")
 next_pt_init = NodePath("../Loop_36")
 
@@ -747,7 +747,7 @@ next_mag = 5.634454879760742
 lane_width = 3.75
 shoulder_width_l = 1.0
 shoulder_width_r = 1.0
-gutter_profile = Vector2(4, -0.45)
+gutter_profile = Vector2(1.5, -0.45)
 prior_pt_init = NodePath("../Loop_35")
 next_pt_init = NodePath("../Loop_37")
 
@@ -761,7 +761,7 @@ next_mag = 5.347769241333008
 lane_width = 3.75
 shoulder_width_l = 1.0
 shoulder_width_r = 1.0
-gutter_profile = Vector2(4, -0.45)
+gutter_profile = Vector2(1.5, -0.45)
 prior_pt_init = NodePath("../Loop_36")
 next_pt_init = NodePath("../Loop_38")
 
@@ -775,7 +775,7 @@ next_mag = 5.5929503250122075
 lane_width = 3.75
 shoulder_width_l = 1.0
 shoulder_width_r = 1.0
-gutter_profile = Vector2(4, -0.45)
+gutter_profile = Vector2(1.5, -0.45)
 prior_pt_init = NodePath("../Loop_37")
 next_pt_init = NodePath("../Loop_39")
 
@@ -789,7 +789,7 @@ next_mag = 5.49237403869629
 lane_width = 3.75
 shoulder_width_l = 1.0
 shoulder_width_r = 1.0
-gutter_profile = Vector2(4, -0.45)
+gutter_profile = Vector2(1.5, -0.45)
 prior_pt_init = NodePath("../Loop_38")
 next_pt_init = NodePath("../Loop_40")
 
@@ -803,7 +803,7 @@ next_mag = 5.443922767639161
 lane_width = 3.75
 shoulder_width_l = 1.0
 shoulder_width_r = 1.0
-gutter_profile = Vector2(4, -0.45)
+gutter_profile = Vector2(1.5, -0.45)
 prior_pt_init = NodePath("../Loop_39")
 next_pt_init = NodePath("../Loop_41")
 
@@ -817,7 +817,7 @@ next_mag = 5.44311149597168
 lane_width = 3.75
 shoulder_width_l = 1.0
 shoulder_width_r = 1.0
-gutter_profile = Vector2(4, -0.45)
+gutter_profile = Vector2(1.5, -0.45)
 prior_pt_init = NodePath("../Loop_40")
 next_pt_init = NodePath("../Loop_42")
 
@@ -831,7 +831,7 @@ next_mag = 5.566723747253419
 lane_width = 3.75
 shoulder_width_l = 1.0
 shoulder_width_r = 1.0
-gutter_profile = Vector2(4, -0.45)
+gutter_profile = Vector2(1.5, -0.45)
 prior_pt_init = NodePath("../Loop_41")
 next_pt_init = NodePath("../Loop_43")
 
@@ -845,7 +845,7 @@ next_mag = 5.746559524536133
 lane_width = 3.75
 shoulder_width_l = 1.0
 shoulder_width_r = 1.0
-gutter_profile = Vector2(4, -0.45)
+gutter_profile = Vector2(1.5, -0.45)
 prior_pt_init = NodePath("../Loop_42")
 next_pt_init = NodePath("../Loop_44")
 
@@ -859,7 +859,7 @@ next_mag = 5.183683547973633
 lane_width = 3.75
 shoulder_width_l = 1.0
 shoulder_width_r = 1.0
-gutter_profile = Vector2(4, -0.45)
+gutter_profile = Vector2(1.5, -0.45)
 prior_pt_init = NodePath("../Loop_43")
 next_pt_init = NodePath("../Loop_45")
 
@@ -873,7 +873,7 @@ next_mag = 5.6462834930419925
 lane_width = 3.75
 shoulder_width_l = 1.0
 shoulder_width_r = 1.0
-gutter_profile = Vector2(4, -0.45)
+gutter_profile = Vector2(1.5, -0.45)
 prior_pt_init = NodePath("../Loop_44")
 next_pt_init = NodePath("../Loop_46")
 
@@ -887,7 +887,7 @@ next_mag = 5.195220012664795
 lane_width = 3.75
 shoulder_width_l = 1.0
 shoulder_width_r = 1.0
-gutter_profile = Vector2(4, -0.45)
+gutter_profile = Vector2(1.5, -0.45)
 prior_pt_init = NodePath("../Loop_45")
 next_pt_init = NodePath("../Loop_47")
 
@@ -901,7 +901,7 @@ next_mag = 5.416037330627442
 lane_width = 3.75
 shoulder_width_l = 1.0
 shoulder_width_r = 1.0
-gutter_profile = Vector2(4, -0.45)
+gutter_profile = Vector2(1.5, -0.45)
 prior_pt_init = NodePath("../Loop_46")
 next_pt_init = NodePath("../Loop_48")
 
@@ -915,7 +915,7 @@ next_mag = 5.005796508789063
 lane_width = 3.75
 shoulder_width_l = 1.0
 shoulder_width_r = 1.0
-gutter_profile = Vector2(4, -0.45)
+gutter_profile = Vector2(1.5, -0.45)
 prior_pt_init = NodePath("../Loop_47")
 next_pt_init = NodePath("../Loop_00")
 

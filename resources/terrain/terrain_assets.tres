@@ -175,6 +175,7 @@ id = 3
 albedo_color = Color(0.92, 0.92, 0.9, 1)
 albedo_texture = ExtResource("17_6c4qm")
 normal_texture = ExtResource("18_angsm")
+normal_depth = 0.0
 ao_strength = 0.6
 uv_scale = 0.2
 detiling_rotation = 0.2

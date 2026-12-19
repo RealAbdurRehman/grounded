@@ -63,6 +63,7 @@ group_uniforms general_uniforms;
 uniform bool flat_terrain_normals = false;
 uniform float distant_normal_scale : hint_range(1.0, 10.0, 0.1) = 2.0;
 uniform float blend_sharpness : hint_range(0, 1) = 0.5;
+uniform float cliff_projection : hint_range(0.0, 1.0) = 0.0;
 group_uniforms;
 
 group_uniforms macro_variation;
@@ -181,10 +182,25 @@ vec2 rotate_vec2(const vec2 v, const vec2 cs) {
 	return vec2(fma(cs.x, v.x,  cs.y * v.y), fma(cs.x, v.y, -cs.y * v.x));
 }
 
-// 2-4 lookups ( 2-6 with dual scaling )
+vec3 projection_weights(vec3 height_normal, vec3 base_ddx, vec3 base_ddy) {
+	if (cliff_projection <= 0.0) return vec3(1.0, 0.0, 0.0);
+
+	vec3 mesh_normal = normalize(cross(base_ddx, base_ddy) + vec3(1e-12));
+	if (dot(mesh_normal, v_camera_pos - v_vertex) < 0.0) mesh_normal = -mesh_normal;
+	vec3 normal = mesh_normal.y < height_normal.y ? mesh_normal : height_normal;
+
+	float steep = (1.0 - smoothstep(0.62, 0.84, normal.y)) * cliff_projection;
+	float x2 = normal.x * normal.x;
+	float z2 = normal.z * normal.z;
+	float along_x = smoothstep(0.3, 0.7, x2 / max(x2 + z2, 1e-5));
+
+	return vec3(1.0 - steep, steep * along_x, steep * (1.0 - along_x));
+}
+
+// 2-4 lookups ( 2-6 with dual scaling ), once per projection with weight
 void accumulate_material(vec3 base_ddx, vec3 base_ddy, const mat3 TNB, const float weight, const ivec3 index,
 			const uint control, const vec2 texture_weight, const ivec2 texture_id, const vec3 i_normal,
-			float h, inout material mat) {
+			float h, const vec3 proj_w, inout material mat) {
 
 	// Applying scaling before projection reduces the number of multiplys ops required.
 	vec3 i_vertex = v_vertex;
@@ -197,115 +213,135 @@ void accumulate_material(vec3 base_ddx, vec3 base_ddy, const mat3 TNB, const flo
 	h *= control_scale;
 
 	// Index position for detiling.
-	vec2 i_pos = fma(_region_locations[index.z], vec2(_region_size), vec2(index.xy));
-	i_pos *= _vertex_spacing * control_scale;
-
-	// Projection
-	vec2 i_uv = i_vertex.xz;
-	vec4 i_dd = vec4(base_ddx.xz, base_ddy.xz);
-	mat2 p_align = mat2(1.);
+	vec2 i_pos_flat = fma(_region_locations[index.z], vec2(_region_size), vec2(index.xy));
+	i_pos_flat *= _vertex_spacing * control_scale;
 
 	// Control map rotation. Must be applied seperatley from detiling to maintain UV continuity.
 	float c_angle = DECODE_ANGLE(control);
 	vec2 c_cs_angle = vec2(cos(c_angle), sin(c_angle));
-	i_uv = rotate_vec2(i_uv, c_cs_angle);
-	i_pos = rotate_vec2(i_pos, c_cs_angle);
 
-	// Blend adjustment of Higher ID from Lower ID normal map in world space.
-	float world_normal = 1.;
 	// mat3 multiply, reduced to 2x fma and 1x mult.
 	#define FAST_WORLD_NORMAL(n) fma(TNB[0], vec3(n.x), fma(TNB[2], vec3(n.z), TNB[1] * vec3(n.y)))
-	
+
 	float blend = DECODE_BLEND(control); // only used for branching.
 	float sharpness = fma(60., blend_sharpness, 4.);
 
+	for (int proj = 0; proj < 3; proj++) {
+		float proj_weight = proj_w[proj];
+		if (proj_weight <= 0.0) continue;
 
-	// 1st Texture Asset ID
-	if (blend < 1.0 
+		// Projection. 0 is the flat top-down mapping, 1 and 2 map steep faces by their height.
+		vec2 i_uv = i_vertex.xz;
+		vec4 i_dd = vec4(base_ddx.xz, base_ddy.xz);
+		vec2 i_pos = i_pos_flat;
+		vec2 proj_cs_angle = c_cs_angle;
+		float detile_on = 1.0;
+		mat2 p_align = mat2(1.);
+
+		if (proj == 0) {
+			i_uv = rotate_vec2(i_uv, c_cs_angle);
+			i_pos = rotate_vec2(i_pos, c_cs_angle);
+		} else {
+			vec3 u_dir = proj == 1 ? vec3(0.0, 0.0, 1.0) : vec3(1.0, 0.0, 0.0);
+			vec3 v_dir = vec3(0.0, 1.0, 0.0);
+			i_uv = proj == 1 ? i_vertex.zy : i_vertex.xy;
+			i_dd = proj == 1 ? vec4(base_ddx.zy, base_ddy.zy) : vec4(base_ddx.xy, base_ddy.xy);
+			i_pos = vec2(0.0);
+			proj_cs_angle = vec2(1.0, 0.0);
+			detile_on = 0.0;
+			p_align = mat2(vec2(dot(u_dir, TNB[0]), dot(-v_dir, TNB[0])), vec2(dot(u_dir, TNB[2]), dot(-v_dir, TNB[2])));
+		}
+
+		// Blend adjustment of Higher ID from Lower ID normal map in world space.
+		float world_normal = 1.;
+
+		// 1st Texture Asset ID
+		if (blend < 1.0 
+				) {
+			int id = texture_id[0];
+			float id_w = texture_weight[0];
+			float id_scale = _texture_uv_scale_array[id];
+			vec4 id_dd = i_dd * id_scale;
+
+			// Detiling and Control map rotation
+			vec2 uv_center = floor(fma(i_pos, vec2(id_scale), vec2(0.5)));
+			vec2 id_detile = fma(random(uv_center), 2.0, -1.0) * _texture_detile_array[id] * TAU * detile_on;
+			vec2 id_cs_angle = vec2(cos(id_detile.x), sin(id_detile.x));
+			// Apply UV rotation and shift around pivot.
+			vec2 id_uv = rotate_vec2(fma(i_uv, vec2(id_scale), -uv_center), id_cs_angle) + uv_center + id_detile.y - 0.5;
+			// Manual transpose to rotate derivatives and normals counter to uv rotation whilst also
+			// including control map rotation. avoids extra matrix op, and sin/cos calls.
+			id_cs_angle = vec2(
+				fma(id_cs_angle.x, proj_cs_angle.x, -id_cs_angle.y * proj_cs_angle.y),
+				fma(id_cs_angle.y, proj_cs_angle.x, id_cs_angle.x * proj_cs_angle.y));
+			// Align derivatives for correct anisotropic filtering
+			id_dd.xy = rotate_vec2(id_dd.xy, id_cs_angle);
+			id_dd.zw = rotate_vec2(id_dd.zw, id_cs_angle);
+
+			vec4 alb = textureGrad(_texture_array_albedo, vec3(id_uv, float(id)), id_dd.xy, id_dd.zw);
+			vec4 nrm = textureGrad(_texture_array_normal, vec3(id_uv, float(id)), id_dd.xy, id_dd.zw);
+			alb.rgb *= _texture_color_array[id].rgb;
+			nrm.a = clamp(nrm.a + _texture_roughness_mod_array[id], 0., 1.);
+			// Unpack and rotate normal map.
+			nrm.xyz = fma(nrm.xzy, vec3(2.0), vec3(-1.0));
+			float ao = length(nrm.xyz) * 2.0 - 1.0;
+			ao = mix(ao * ao * _texture_ao_strength_array[id] + 1.0 - _texture_ao_strength_array[id], 1.0, alb.a * alb.a);
+			nrm.xyz = normalize(nrm.xyz);
+			nrm.xz = rotate_vec2(nrm.xz, id_cs_angle) * p_align;
+
+			world_normal = FAST_WORLD_NORMAL(nrm).y;
+
+			float id_weight = exp2(sharpness * log2(weight + id_w + alb.a)) * weight * proj_weight;
+			mat.albedo_height = fma(alb, vec4(id_weight), mat.albedo_height);
+			mat.normal_rough = fma(nrm, vec4(id_weight), mat.normal_rough);
+			mat.normal_map_depth = fma(_texture_normal_depth_array[id], id_weight, mat.normal_map_depth);
+			mat.ao = fma(ao, id_weight, mat.ao);
+			mat.ao_affect = fma(_texture_ao_affect_array[id], id_weight, mat.ao_affect);
+			mat.total_weight += id_weight;
+		}
+
+		// 2nd Texture Asset ID
+		if (blend > 0.0 && texture_id[1] != texture_id[0]
 			) {
-		int id = texture_id[0];
-		float id_w = texture_weight[0];
-		float id_scale = _texture_uv_scale_array[id];
-		vec4 id_dd = i_dd * id_scale;
+			int id = texture_id[1];
+			float id_w = texture_weight[1];
+			float id_scale = _texture_uv_scale_array[id];
+			vec4 id_dd = i_dd * id_scale;
 
-		// Detiling and Control map rotation
-		vec2 uv_center = floor(fma(i_pos, vec2(id_scale), vec2(0.5)));
-		vec2 id_detile = fma(random(uv_center), 2.0, -1.0) * _texture_detile_array[id] * TAU;
-		vec2 id_cs_angle = vec2(cos(id_detile.x), sin(id_detile.x));
-		// Apply UV rotation and shift around pivot.
-		vec2 id_uv = rotate_vec2(fma(i_uv, vec2(id_scale), -uv_center), id_cs_angle) + uv_center + id_detile.y - 0.5;
-		// Manual transpose to rotate derivatives and normals counter to uv rotation whilst also
-		// including control map rotation. avoids extra matrix op, and sin/cos calls.
-		id_cs_angle = vec2(
-			fma(id_cs_angle.x, c_cs_angle.x, -id_cs_angle.y * c_cs_angle.y),
-			fma(id_cs_angle.y, c_cs_angle.x, id_cs_angle.x * c_cs_angle.y));
-		// Align derivatives for correct anisotropic filtering
-		id_dd.xy = rotate_vec2(id_dd.xy, id_cs_angle);
-		id_dd.zw = rotate_vec2(id_dd.zw, id_cs_angle);
+			// Detiling and Control map rotation
+			vec2 uv_center = floor(fma(i_pos, vec2(id_scale), vec2(0.5)));
+			vec2 id_detile = fma(random(uv_center), 2.0, -1.0) * _texture_detile_array[id] * TAU * detile_on;
+			vec2 id_cs_angle = vec2(cos(id_detile.x), sin(id_detile.x));
+			// Apply UV rotation and shift around pivot.
+			vec2 id_uv = rotate_vec2(fma(i_uv, vec2(id_scale), -uv_center), id_cs_angle) + uv_center + id_detile.y - 0.5;
+			// Manual transpose to rotate derivatives and normals counter to uv rotation whilst also
+			// including control map rotation. avoids extra matrix op, and sin/cos calls.
+			id_cs_angle = vec2(
+				fma(id_cs_angle.x, proj_cs_angle.x, -id_cs_angle.y * proj_cs_angle.y),
+				fma(id_cs_angle.y, proj_cs_angle.x, id_cs_angle.x * proj_cs_angle.y));
+			// Align derivatives for correct anisotropic filtering
+			id_dd.xy = rotate_vec2(id_dd.xy, id_cs_angle);
+			id_dd.zw = rotate_vec2(id_dd.zw, id_cs_angle);
 
-		vec4 alb = textureGrad(_texture_array_albedo, vec3(id_uv, float(id)), id_dd.xy, id_dd.zw);
-		vec4 nrm = textureGrad(_texture_array_normal, vec3(id_uv, float(id)), id_dd.xy, id_dd.zw);
-		alb.rgb *= _texture_color_array[id].rgb;
-		nrm.a = clamp(nrm.a + _texture_roughness_mod_array[id], 0., 1.);
-		// Unpack and rotate normal map.
-		nrm.xyz = fma(nrm.xzy, vec3(2.0), vec3(-1.0));
-		float ao = length(nrm.xyz) * 2.0 - 1.0;
-		ao = mix(ao * ao * _texture_ao_strength_array[id] + 1.0 - _texture_ao_strength_array[id], 1.0, alb.a * alb.a);
-		nrm.xyz = normalize(nrm.xyz);
-		nrm.xz = rotate_vec2(nrm.xz, id_cs_angle) * p_align;
+			vec4 alb = textureGrad(_texture_array_albedo, vec3(id_uv, float(id)), id_dd.xy, id_dd.zw);
+			vec4 nrm = textureGrad(_texture_array_normal, vec3(id_uv, float(id)), id_dd.xy, id_dd.zw);
+			alb.rgb *= _texture_color_array[id].rgb;
+			nrm.a = clamp(nrm.a + _texture_roughness_mod_array[id], 0., 1.);
+			// Unpack and rotate normal map.
+			nrm.xyz = fma(nrm.xzy, vec3(2.0), vec3(-1.0));
+			float ao = length(nrm.xyz) * 2.0 - 1.0;
+			ao = mix(ao * ao * _texture_ao_strength_array[id] + 1.0 - _texture_ao_strength_array[id], 1.0, alb.a * alb.a);
+			nrm.xyz = normalize(nrm.xyz);
+			nrm.xz = rotate_vec2(nrm.xz, id_cs_angle) * p_align;
 
-		world_normal = FAST_WORLD_NORMAL(nrm).y;
-
-		float id_weight = exp2(sharpness * log2(weight + id_w + alb.a)) * weight;
-		mat.albedo_height = fma(alb, vec4(id_weight), mat.albedo_height);
-		mat.normal_rough = fma(nrm, vec4(id_weight), mat.normal_rough);
-		mat.normal_map_depth = fma(_texture_normal_depth_array[id], id_weight, mat.normal_map_depth);
-		mat.ao = fma(ao, id_weight, mat.ao);
-		mat.ao_affect = fma(_texture_ao_affect_array[id], id_weight, mat.ao_affect);
-		mat.total_weight += id_weight;
-	}
-
-	// 2nd Texture Asset ID
-	if (blend > 0.0 && texture_id[1] != texture_id[0]
-		) {
-		int id = texture_id[1];
-		float id_w = texture_weight[1];
-		float id_scale = _texture_uv_scale_array[id];
-		vec4 id_dd = i_dd * id_scale;
-
-		// Detiling and Control map rotation
-		vec2 uv_center = floor(fma(i_pos, vec2(id_scale), vec2(0.5)));
-		vec2 id_detile = fma(random(uv_center), 2.0, -1.0) * _texture_detile_array[id] * TAU;
-		vec2 id_cs_angle = vec2(cos(id_detile.x), sin(id_detile.x));
-		// Apply UV rotation and shift around pivot.
-		vec2 id_uv = rotate_vec2(fma(i_uv, vec2(id_scale), -uv_center), id_cs_angle) + uv_center + id_detile.y - 0.5;
-		// Manual transpose to rotate derivatives and normals counter to uv rotation whilst also
-		// including control map rotation. avoids extra matrix op, and sin/cos calls.
-		id_cs_angle = vec2(
-			fma(id_cs_angle.x, c_cs_angle.x, -id_cs_angle.y * c_cs_angle.y),
-			fma(id_cs_angle.y, c_cs_angle.x, id_cs_angle.x * c_cs_angle.y));
-		// Align derivatives for correct anisotropic filtering
-		id_dd.xy = rotate_vec2(id_dd.xy, id_cs_angle);
-		id_dd.zw = rotate_vec2(id_dd.zw, id_cs_angle);
-
-		vec4 alb = textureGrad(_texture_array_albedo, vec3(id_uv, float(id)), id_dd.xy, id_dd.zw);
-		vec4 nrm = textureGrad(_texture_array_normal, vec3(id_uv, float(id)), id_dd.xy, id_dd.zw);
-		alb.rgb *= _texture_color_array[id].rgb;
-		nrm.a = clamp(nrm.a + _texture_roughness_mod_array[id], 0., 1.);
-		// Unpack and rotate normal map.
-		nrm.xyz = fma(nrm.xzy, vec3(2.0), vec3(-1.0));
-		float ao = length(nrm.xyz) * 2.0 - 1.0;
-		ao = mix(ao * ao * _texture_ao_strength_array[id] + 1.0 - _texture_ao_strength_array[id], 1.0, alb.a * alb.a);
-		nrm.xyz = normalize(nrm.xyz);
-		nrm.xz = rotate_vec2(nrm.xz, id_cs_angle) * p_align;
-
-		float id_weight = exp2(sharpness * log2(weight + id_w + alb.a * clamp(world_normal, 0., 1.))) * weight;
-		mat.albedo_height = fma(alb, vec4(id_weight), mat.albedo_height);
-		mat.normal_rough = fma(nrm, vec4(id_weight), mat.normal_rough);
-		mat.normal_map_depth = fma(_texture_normal_depth_array[id], id_weight, mat.normal_map_depth);
-		mat.ao = fma(ao, id_weight, mat.ao);
-		mat.ao_affect = fma(_texture_ao_affect_array[id], id_weight, mat.ao_affect);
-		mat.total_weight += id_weight;
+			float id_weight = exp2(sharpness * log2(weight + id_w + alb.a * clamp(world_normal, 0., 1.))) * weight * proj_weight;
+			mat.albedo_height = fma(alb, vec4(id_weight), mat.albedo_height);
+			mat.normal_rough = fma(nrm, vec4(id_weight), mat.normal_rough);
+			mat.normal_map_depth = fma(_texture_normal_depth_array[id], id_weight, mat.normal_map_depth);
+			mat.ao = fma(ao, id_weight, mat.ao);
+			mat.ao_affect = fma(_texture_ao_affect_array[id], id_weight, mat.ao_affect);
+			mat.total_weight += id_weight;
+		}
 	}
 }
 
@@ -334,6 +370,31 @@ struct TerrainLook {
 	vec3 binormal;
 	int texture_id;
 };
+
+float cliff_noise(vec2 p) {
+	vec2 cell = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+
+	return mix(
+		mix(random(cell), random(cell + vec2(1.0, 0.0)), f.x),
+		mix(random(cell + vec2(0.0, 1.0)), random(cell + vec2(1.0, 1.0)), f.x),
+		f.y);
+}
+
+vec3 cliff_tint(vec3 pos, vec3 normal) {
+	float amount = (1.0 - smoothstep(0.62, 0.84, normal.y)) * cliff_projection;
+	if (amount <= 0.0) return vec3(1.0);
+
+	float along = pos.x + pos.z;
+	float layers = cliff_noise(vec2(along * 0.06, pos.y * 0.28));
+	float fine = cliff_noise(vec2(along * 0.22, pos.y * 0.9)) * (1.0 - smoothstep(60.0, 200.0, v_vertex_xz_dist));
+	float shade = 1.0 + (layers - 0.5) * 0.5 + (fine - 0.5) * 0.18;
+	float warm = smoothstep(0.6, 0.8, layers);
+	vec3 tint = vec3(shade) * mix(vec3(1.0), vec3(1.06, 0.88, 0.78), warm * 0.55);
+
+	return mix(vec3(1.0), tint, amount);
+}
 
 TerrainLook terrain_look(vec2 uv, vec2 uv2, vec3 base_ddx, vec3 base_ddy) {
 	// Recover UVs
@@ -516,19 +577,20 @@ TerrainLook terrain_look(vec2 uv, vec2 uv2, vec3 base_ddx, vec3 base_ddy) {
 
 	// Struct to accumulate all texture data.
 	material mat = material(vec4(0.0), vec4(0.0), 0., 0., 0., 0.);
+	vec3 proj_w = projection_weights(w_normal, base_ddx, base_ddy);
 
 	// 2 - 4 lookups, 2 - 6 if dual scale texture
 	accumulate_material(base_ddx, base_ddy, TNB, weights[3], index[3], control[3], t_weights[3],
-		texture_ids[3], index_normal[3], h[3], mat);
+		texture_ids[3], index_normal[3], h[3], proj_w, mat);
 
 	// 6 - 12 lookups, 6 - 18 if dual scale texture
 	if (bilerp) {
 		accumulate_material(base_ddx, base_ddy, TNB, weights[2], index[2], control[2], t_weights[2],
-			texture_ids[2], index_normal[2], h[2], mat);
+			texture_ids[2], index_normal[2], h[2], proj_w, mat);
 		accumulate_material(base_ddx, base_ddy, TNB, weights[1], index[1], control[1], t_weights[1],
-			texture_ids[1], index_normal[1], h[1], mat);
+			texture_ids[1], index_normal[1], h[1], proj_w, mat);
 		accumulate_material(base_ddx, base_ddy, TNB, weights[0], index[0], control[0], t_weights[0],
-			texture_ids[0], index_normal[0], h[0], mat);
+			texture_ids[0], index_normal[0], h[0], proj_w, mat);
 	}
 
 	// normalize accumulated values back to 0.0 - 1.0 range.
@@ -563,7 +625,7 @@ TerrainLook terrain_look(vec2 uv, vec2 uv2, vec3 base_ddx, vec3 base_ddy) {
 	specular *= mix(0.0, 1.0, terrain_facing_light);
 	specular = clamp(specular + wetness, 0., 1.);
 
-	look.albedo = mat.albedo_height.rgb * color_map.rgb;
+	look.albedo = mat.albedo_height.rgb * color_map.rgb * cliff_tint(v_vertex, w_normal);
 	look.roughness = roughness;
 	look.specular = specular;
 	look.normal_map = normal_map;

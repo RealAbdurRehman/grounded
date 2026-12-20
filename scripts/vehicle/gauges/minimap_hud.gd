@@ -19,17 +19,33 @@ const FADE_FROM: float = 0.45
 const LINE_SHARE: float = 0.0038
 const MINOR_WIDTH: float = 0.7
 const DOT_SHARE: float = 0.0026
+const TEXT_SHARE: float = 0.018
+const QUIET: float = 0.65
+const QUIET_REACH: Vector2 = Vector2(0.46, 0.24)
+
+const CELL_SHARE: float = 0.0033
+const CELLS: int = 4
+const PIN_REACH: float = 0.8
+
+const TARGET_ALPHA: float = 0.8
+const FAR_ALPHA: float = 0.5
+const OTHER_ALPHA: float = 0.5
+const TARGET_QUIET: float = 0.15
 
 const LINE_COLOR: Color = Color(0.93, 0.94, 0.95)
 const MINOR_COLOR: Color = Color(0.76, 0.78, 0.8)
 const DOT_COLOR: Color = Color(0.95, 0.76, 0.26, 0.92)
+const CELL_DARK: Color = Color(0.16, 0.17, 0.19)
 
 const HEADING_RATE: float = 10.0
+
 const SAMPLE_M: float = 5.0
 const JOIN_M: float = 30.0
 const MET_M: float = 2.0
+
 const MERGE_REACH: float = 2.5
 const MERGE_STEPS: int = 8
+
 const BEND_SHARE: float = 0.55
 
 var _car: Node3D
@@ -38,6 +54,8 @@ var _view: SubViewport
 var _map: Node2D
 var _screen: TextureRect
 var _marker: Node2D
+var _marks: Node2D
+var _readout: LapReadout
 
 var _roads: Array[PackedVector2Array] = []
 var _lanes: PackedInt32Array = PackedInt32Array()
@@ -47,6 +65,14 @@ var _scale: float = 1.0
 var _line_px: float = 1.0
 var _dot_px: float = 1.0
 var _heading: float = 0.0
+
+var _finish: RaceGate
+var _checkpoint: RaceGate
+
+var _size: Vector2 = Vector2.ONE
+var _car_in_map: Vector2 = Vector2.ZERO
+var _cell: float = 1.0
+var _pixel: float = 1.0
 
 
 func _init() -> void:
@@ -68,6 +94,7 @@ func _init() -> void:
 	material.shader = SHADER
 	material.set_shader_parameter(&"opacity", OPACITY)
 	material.set_shader_parameter(&"fade_from", FADE_FROM)
+	material.set_shader_parameter(&"quiet_reach", QUIET_REACH)
 
 	_screen = TextureRect.new()
 	_screen.texture = _view.get_texture()
@@ -76,9 +103,17 @@ func _init() -> void:
 	_screen.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_screen)
 
+	_marks = Node2D.new()
+	_marks.draw.connect(_draw_marks)
+	add_child(_marks)
+
 	_marker = Node2D.new()
 	_marker.draw.connect(_draw_marker)
 	add_child(_marker)
+
+	_readout = LapReadout.new()
+	_readout.hide()
+	add_child(_readout)
 
 
 func _ready() -> void:
@@ -87,6 +122,24 @@ func _ready() -> void:
 	set_process(false)
 
 	_load.call_deferred()
+
+
+func show_race(lap: int, laps: int, time: float) -> void:
+	if not _readout.visible:
+		(_screen.material as ShaderMaterial).set_shader_parameter(&"quiet", QUIET)
+
+	_readout.show_race(lap, laps, time)
+
+
+func hide_race() -> void:
+	(_screen.material as ShaderMaterial).set_shader_parameter(&"quiet", 0.0)
+	_readout.hide()
+
+
+func mark(finish: RaceGate, checkpoint: RaceGate) -> void:
+	_finish = finish
+	_checkpoint = checkpoint
+	_marks.queue_redraw()
 
 
 func _process(delta: float) -> void:
@@ -297,9 +350,18 @@ func _fit() -> void:
 	_line_px = view.y * LINE_SHARE * pixel
 	_dot_px = view.y * DOT_SHARE
 
+	_size = size
+	_car_in_map = car_in_map
+	_pixel = pixel
+	_cell = view.y * CELL_SHARE
+
 	_marker.position = MARGIN_PX + car_in_map
 	_marker.queue_redraw()
 	_map.queue_redraw()
+
+	_readout.position = MARGIN_PX + size * 0.5
+	_readout.unit = view.y * TEXT_SHARE
+	_readout.queue_redraw()
 
 	_place()
 
@@ -317,6 +379,8 @@ func _place() -> void:
 
 	_map.rotation = turn
 	_map.position = _car_px - (at * _scale).rotated(turn)
+
+	_marks.queue_redraw()
 
 
 func _draw_roads() -> void:
@@ -338,6 +402,69 @@ func _draw_roads() -> void:
 				LINE_COLOR if main else MINOR_COLOR,
 				_line_px if main else _line_px * MINOR_WIDTH,
 				true,
+			)
+
+
+func _draw_marks() -> void:
+	if not is_instance_valid(_finish):
+		return
+
+	var next: bool = not is_instance_valid(_checkpoint)
+	_draw_mark(_finish, next, true)
+
+	if not next:
+		_draw_mark(_checkpoint, true, false)
+
+
+func _draw_mark(gate: RaceGate, target: bool, chequered: bool) -> void:
+	var turn: float = -PI / 2.0 - _heading
+	var away := Vector2(
+		gate.centre.x - _car.global_position.x,
+		gate.centre.z - _car.global_position.z,
+	)
+	var offset: Vector2 = (away * _scale / _pixel).rotated(turn)
+
+	if target:
+		var reach: Vector2 = _size * 0.5 * PIN_REACH
+		var from: Vector2 = (_car_in_map - _size * 0.5) / reach
+
+		var edge: float = Geometry2D.segment_intersects_circle(from, from + offset / reach, Vector2.ZERO, 1.0)
+		if edge >= 0.0:
+			offset *= edge
+
+	var share: Vector2 = (_car_in_map + offset) / _size
+	var near: float = 1.0 - smoothstep(FADE_FROM, 1.0, (share * 2.0 - Vector2.ONE).length())
+	var alpha: float = lerpf(FAR_ALPHA, TARGET_ALPHA, near) if target else OTHER_ALPHA * near
+
+	if _readout.visible:
+		var under: float = 1.0 - smoothstep(0.55, 1.0, ((share - Vector2(0.5, 0.5)) / QUIET_REACH).length())
+		alpha *= 1.0 - (TARGET_QUIET if target else QUIET) * under
+
+	_marks.draw_set_transform(
+		MARGIN_PX + _car_in_map + offset,
+		Vector2(gate.across.x, gate.across.z).angle() + turn,
+	)
+
+	if chequered:
+		_draw_chequer(alpha)
+	else:
+		_marks.draw_line(
+			Vector2(-_cell * CELLS * 0.5, 0.0),
+			Vector2(_cell * CELLS * 0.5, 0.0),
+			Color(DOT_COLOR, alpha),
+			_cell * 1.15,
+			true,
+		)
+
+
+func _draw_chequer(alpha: float) -> void:
+	var corner := Vector2(-_cell * CELLS * 0.5, -_cell)
+
+	for x in CELLS:
+		for y in 2:
+			_marks.draw_rect(
+				Rect2(corner + Vector2(x, y) * _cell, Vector2.ONE * _cell),
+				Color(CELL_DARK if (x + y) % 2 else LINE_COLOR, alpha),
 			)
 
 

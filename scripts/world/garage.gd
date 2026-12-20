@@ -35,7 +35,7 @@ static func switch_to(old: Vehicle, scene: PackedScene) -> void:
 		forward = Vector3.FORWARD
 
 	var car := scene.instantiate() as Vehicle
-	var height: float = road - _ground_height(car) + DROP_M
+	var height: float = road - ground_height(car) + DROP_M
 	car.transform = Transform3D(
 		Basis.looking_at(forward.normalized()),
 		Vector3(from.origin.x, height, from.origin.z),
@@ -81,7 +81,7 @@ static func _road_under(car: Vehicle, at: Vector3) -> float:
 	return hit["position"].y
 
 
-static func _ground_height(car: Vehicle) -> float:
+static func ground_height(car: Vehicle) -> float:
 	var wheel := car.get_node(^"Wheels").get_child(0) as Wheel
 	var suspension: SuspensionConfig = wheel.suspension_config
 

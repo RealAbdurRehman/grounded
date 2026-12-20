@@ -59,6 +59,7 @@ class WheelPair extends RefCounted:
 @export_range(0.5, 5.0, 0.05) var mechanical_toughness: float = 1.3
 
 var input_enabled: bool = true
+var held: bool = false
 
 var throttle_input: float = 0.0
 var throttle_demand: float = 0.0
@@ -175,7 +176,15 @@ func _ready() -> void:
 	tire_rut = TireRut.new(self)
 
 	add_child(CarAudio.new(self))
-	add_child(MinimapHud.new())
+
+	var minimap := MinimapHud.new()
+	add_child(minimap)
+
+	var course := RaceCourse.new()
+	course.timed.connect(minimap.show_race)
+	course.ended.connect(minimap.hide_race)
+	course.marked.connect(minimap.mark)
+	add_child(course)
 
 
 func _process(_delta: float) -> void:
@@ -276,6 +285,9 @@ func _action_strength(action: StringName) -> float:
 func _handle_inputs(delta: float) -> void:
 	var throttle_target: float = _action_strength("throttle")
 	var brake_target: float = _action_strength("brake")
+	if held:
+		throttle_target = 0.0
+		brake_target = 1.0
 
 	var pedal_rate: float = config.brake_pedal_rate
 	if brake_target < brake_input:
@@ -284,7 +296,7 @@ func _handle_inputs(delta: float) -> void:
 	brake_input = move_toward(brake_input, brake_target, delta * pedal_rate)
 
 	var handbrake_target: float = _action_strength("handbrake")
-	if handbrake_latched:
+	if handbrake_latched or held:
 		handbrake_target = 1.0
 
 	var handbrake_rate: float = config.handbrake_pull_rate

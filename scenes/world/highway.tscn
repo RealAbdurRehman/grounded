@@ -209,20 +209,14 @@ seamless = true
 
 [sub_resource type="Terrain3DMaterial" id="Terrain3DMaterial_6tr4e"]
 _shader_parameters = {
-&"bias_distance": null,
 &"blend_sharpness": 0.55,
 &"cliff_projection": 1.0,
-&"depth_blur": null,
 &"distant_normal_scale": null,
-&"flat_terrain_normals": null,
 &"general_uniforms": null,
 &"macro_variation": null,
 &"macro_variation1": Color(1, 0.97, 0.88, 1),
 &"macro_variation2": Color(0.95, 0.92, 0.82, 1),
 &"macro_variation_slope": null,
-&"mipmap_bias": null,
-&"mipmaps": null,
-&"noise1_angle": null,
 &"noise1_offset": null,
 &"noise1_scale": null,
 &"noise2_scale": null,
@@ -245,10 +239,8 @@ shader_parameter/normal_tex = ExtResource("14_plfqi")
 shader_parameter/orm_tex = ExtResource("15_1luht")
 shader_parameter/tint = Color(1, 0.99, 0.97, 1)
 shader_parameter/tile_m = 6.0
-shader_parameter/normal_strength = 1.0
 shader_parameter/paint_brightness = 0.85
 shader_parameter/paint_roughness = 0.6
-shader_parameter/verge = true
 shader_parameter/verge_tex = ExtResource("12_fg16t")
 shader_parameter/grass_tex = ExtResource("12_fg16t")
 shader_parameter/grass_normal_tex = ExtResource("10_xv36t")
@@ -257,8 +249,6 @@ shader_parameter/verge_tile_m = 3.0
 shader_parameter/grass_tile_m = 6.0
 shader_parameter/span_discs = PackedVector4Array(267.03476, -395.06805, 15, 0, 248.24904, -404.86163, 15, 0, 228.87448, -413.25302, 15, 0, 207.94469, -420.4365, 15, 0, 186.50928, -425.9047, 15, 0, 165.77803, -429.59937, 15, 0, 144.90367, -431.9992, 15, 0, 123.988914, -433.29205, 15, 0, 103.066185, -433.5718, 15, 0, 82.15907, -432.83237, 15, 0, 61.365635, -431.0995, 15, 0, 40.868324, -428.62003, 15, 0, 44.764565, -399.27756, 15, 0, 64.45634, -401.66132, 15, 0, 83.93294, -403.28555, 15, 0, 103.38412, -403.97354, 15, 0, 122.88322, -403.7127, 15, 0, 142.3344, -402.51093, 15, 0, 161.54018, -400.30432, 15, 0, 180.31653, -396.95975, 15, 0, 199.48604, -392.07083, 15, 0, 218.13687, -385.66928, 15, 0, 235.49617, -378.14978, 15, 0, 252.4556, -369.30743, 15, 0, 201.52818, 378.02188, 15, 0, 199.38757, 362.1657, 15, 0, 197.24695, 346.30957, 15, 0, 195.10632, 330.4534, 15, 0, 192.9657, 314.59723, 15, 0, 190.82507, 298.7411, 15, 0, 188.68446, 282.88492, 15, 0, -409.05652, -209.42522, 15, 0, -424.52975, -213.49698, 15, 0, -440.00296, -217.56874, 15, 0, -455.4762, -221.6405, 15, 0, -470.94943, -225.71227, 15, 0, -486.42264, -229.78403, 15, 0, -501.89587, -233.85579, 15, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
 shader_parameter/shoulder_fade = 1.0
-shader_parameter/wear = 1.0
-shader_parameter/dust_amount = 1.0
 shader_parameter/dust_tint = Color(0.96, 0.84, 0.64, 1)
 
 [sub_resource type="ORMMaterial3D" id="ORMMaterial3D_8lrhg"]

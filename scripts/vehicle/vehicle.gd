@@ -212,6 +212,21 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("parking_brake"):
 		handbrake_latched = not handbrake_latched
 
+	if event.is_action_pressed("repair_car"):
+		damage.reset()
+
+	if assists_config == null:
+		return
+
+	if event.is_action_pressed("toggle_abs"):
+		assists_config.abs_enabled = not assists_config.abs_enabled
+
+	if event.is_action_pressed("toggle_tcs"):
+		assists_config.tcs_enabled = not assists_config.tcs_enabled
+
+	if event.is_action_pressed("toggle_esc"):
+		assists_config.esc_enabled = not assists_config.esc_enabled
+
 
 func corner_wheel(front: bool, right: bool) -> Wheel:
 	var axle: Array = axles[0] if front else axles[-1]

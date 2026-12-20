@@ -12,6 +12,7 @@ uniform float map_level = 0.0;
 uniform vec3 tile_m = vec3(37.0, 11.0, 3.5);
 uniform vec3 tile_turn = vec3(0.0, -0.37, 0.61);
 uniform vec2 wind_to = vec2(0.8, 0.6);
+
 uniform float ripple_m = 36.0;
 uniform vec2 ripple_origin = vec2(-10000.0);
 uniform vec2 ripple_drift = vec2(0.0);

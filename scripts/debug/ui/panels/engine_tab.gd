@@ -145,6 +145,7 @@ func draw() -> void:
 		if t > torque_peak:
 			torque_peak = t
 			torque_peak_rpm = rpm
+
 		if p > power_peak:
 			power_peak = p
 			power_peak_rpm = rpm

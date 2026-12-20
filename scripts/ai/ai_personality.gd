@@ -5,15 +5,6 @@ enum Style { CAREFUL, CALM, HURRIED, RECKLESS, DISTRACTED, RACER }
 
 enum Temper { STOPS, CARRIES_ON, FLEES, CHASES }
 
-const NAMES: Array[String] = [
-	"Careful",
-	"Calm",
-	"Hurried",
-	"Reckless",
-	"Distracted",
-	"Racer",
-]
-
 const SPREAD: float = 0.08
 
 var style: Style = Style.CALM

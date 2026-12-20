@@ -5,17 +5,13 @@ render_mode blend_premul_alpha, depth_draw_always, cull_back, unshaded, skip_ver
 
 #include "res://shaders/effects/crash/shard_motion.gdshaderinc"
 
-const int GLASS = 0;
-
 const int CLEAR_LENS = 1;
 const int RED_LENS = 2;
-const int AMBER_LENS = 3;
 
 uniform vec3 sky_color : source_color = vec3(0.7, 0.8, 0.92);
 uniform vec3 horizon_color : source_color = vec3(0.86, 0.88, 0.86);
 uniform vec3 ground_color : source_color = vec3(0.27, 0.25, 0.22);
 
-uniform float body_light = 1.0;
 uniform float glint_light = 3.5;
 
 varying flat int matter;
@@ -75,13 +71,9 @@ void fragment() {
 		tint = vec3(0.45, 0.012, 0.008) * (0.7 + 0.6 * chance);
 		solid = 0.75 + 0.2 * facet;
 		around *= vec3(1.0, 0.45, 0.4);
-	} else if (matter == AMBER_LENS) {
-		tint = vec3(0.8, 0.3, 0.01) * (0.7 + 0.6 * chance);
-		solid = 0.75 + 0.2 * facet;
-		around *= vec3(1.0, 0.75, 0.45);
 	}
 
-	vec3 color = tint * (0.35 + 0.65 * lit) * solid * body_light
+	vec3 color = tint * (0.35 + 0.65 * lit) * solid
 			+ around * (0.1 + 0.85 * fresnel + 0.5 * facet * facet * facet)
 			+ mix(tint, vec3(1.0), 0.7) * sparkle * 0.75
 			+ vec3(0.95, 1.0, 0.97) * glint;

@@ -26,6 +26,7 @@ static func build(config: SuspensionConfig, segments: int = SEGMENTS) -> ArrayMe
 	var section: Array[Vector2] = []
 	for i in range(right.size() - 1, 0, -1):
 		section.append(Vector2(-right[i].x, right[i].y))
+
 	for i in range(right.size()):
 		section.append(right[i])
 

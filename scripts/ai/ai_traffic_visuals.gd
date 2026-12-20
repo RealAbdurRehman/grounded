@@ -123,6 +123,7 @@ static func _main_color(texture: Texture2D) -> Color:
 	var image: Image = texture.get_image()
 	if image.is_compressed():
 		image.decompress()
+
 	image.resize(48, 48, Image.INTERPOLATE_NEAREST)
 
 	var bins: Dictionary = { }
@@ -193,6 +194,7 @@ func show_car(car: AICar, color: Color, eye: Vector3) -> void:
 		var rolling: Transform3D = frame * car.wheel_frame(i, true)
 		if car.wheels[i].detached:
 			rolling.basis = Basis.from_scale(Vector3.ZERO)
+
 		_wheels.set_instance_transform(slot, rolling)
 
 		if _hubs != null:

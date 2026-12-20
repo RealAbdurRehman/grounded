@@ -16,6 +16,7 @@ const LIMITER_HOLD_S: float = 0.18
 const LIMITER_RISE_S: float = 0.015
 const LIMITER_FALL_S: float = 0.05
 const FADE_IN_S: float = 0.4
+
 const STALLED_RPM: float = 120.0
 const RUNNING_RPM: float = 450.0
 
@@ -206,6 +207,7 @@ func _process(delta: float) -> void:
 
 	if _limit_s > 0.0:
 		wanted = 1.0
+
 	if drivetrain.is_shifting or engine.is_seized:
 		wanted = 0.0
 

@@ -73,6 +73,7 @@ func _mechanical() -> void:
 	var toughness: Array = [vehicle.mechanical_toughness]
 	if ImGui.SliderFloatEx("Toughness", toughness, 0.5, 5.0, "%.2fx", 0):
 		vehicle.mechanical_toughness = toughness[0]
+
 	Widgets.tip("Higher means less mechanical damage from crashes and landings.")
 	Widgets.key_value(
 		"Engine",

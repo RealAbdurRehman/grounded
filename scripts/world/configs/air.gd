@@ -33,6 +33,3 @@ extends Resource
 @export_range(0.0, 90.0, 1.0) var gust_spread_deg: float = 30.0
 
 @export_range(10.0, 200.0, 1.0) var gust_width_m: float = 60.0
-
-## 0 means different every time.
-@export var random_seed: int = 0

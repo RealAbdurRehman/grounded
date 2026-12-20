@@ -65,9 +65,11 @@ var spec: CarDefinition
 var body_mesh: ArrayMesh
 var far_mesh: ArrayMesh
 var damage_mesh: ArrayMesh
+
 var damage_tags: Array[PackedByteArray] = []
 var proxies: Array[Proxy] = []
 var panels: Array[CarPanel] = []
+
 var wheel_mesh: ArrayMesh
 var hub_mesh: ArrayMesh
 
@@ -350,6 +352,7 @@ static func _shown(part: Node3D, root: Node) -> bool:
 	while node != null and node != root:
 		if node is Node3D and not (node as Node3D).visible:
 			return false
+
 		node = node.get_parent()
 
 	return true
@@ -382,7 +385,7 @@ func _tag_of(part: MeshInstance3D, signatures: Array[String]) -> int:
 
 	for i in range(panels.size()):
 		if panels[i].matches(part):
-			signature += "%d%s " % [i, "m" if panels[i].holds_mounts(part) else ""]
+			signature += "%d " % i
 
 	var tag: int = signatures.find(signature)
 	if tag >= 0:
@@ -410,6 +413,7 @@ static func _count_tags(tags: Dictionary, part: MeshInstance3D, tag: int) -> voi
 		var list: PackedByteArray = tags.get(material, PackedByteArray())
 		for i in range(floori(drawn / 3.0)):
 			list.append(tag)
+
 		tags[material] = list
 
 

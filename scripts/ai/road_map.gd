@@ -21,7 +21,6 @@ const FAST_MPS: float = 22.0
 const MAIN_MPS: float = 16.0
 const STREET_MPS: float = 12.5
 const ONE_WAY_MPS: float = 9.0
-const LOOSE_MPS: float = 8.0
 const RIGHT_TURN_MPS: float = 6.5
 const LEFT_TURN_MPS: float = 8.5
 
@@ -34,6 +33,7 @@ class Lane extends RefCounted:
 	var run: PackedFloat32Array = PackedFloat32Array()
 	var safe: PackedFloat32Array = PackedFloat32Array()
 	var curve: PackedFloat32Array = PackedFloat32Array()
+
 	var length: float = 0.0
 	var limit: float = 12.0
 	var width: float = 3.5
@@ -43,7 +43,6 @@ class Lane extends RefCounted:
 	var left: Lane = null
 	var right: Lane = null
 	var two_way: bool = false
-	var loose: bool = false
 
 	var junction: Junction = null
 	var from_edge: int = 0
@@ -62,6 +61,7 @@ class Lane extends RefCounted:
 		for i in range(points.size()):
 			if i > 0:
 				total += points[i - 1].distance_to(points[i])
+
 			run[i] = total
 
 		length = total
@@ -156,23 +156,21 @@ var roads: Array[Lane] = []
 var junctions: Array[Junction] = []
 
 
-static func build(manager: Node, with_loose_roads: bool) -> RoadMap:
+static func build(manager: Node) -> RoadMap:
 	var map := RoadMap.new()
 	var points: Array[Node3D] = []
 	var crossings: Array[Node3D] = []
-	var loose: Dictionary = { }
 
 	for container in manager.get_children():
 		var group: String = String(container.get("collider_group_name"))
 		var soft: bool = group.begins_with("surface_") and group != "surface_asphalt" \
 				and group != "surface_concrete"
-		if soft and not with_loose_roads:
+		if soft:
 			continue
 
 		for child in container.get_children():
 			if child is RoadPoint:
 				points.append(child)
-				loose[child.get_instance_id()] = soft
 			elif child.has_method("is_road_intersection"):
 				crossings.append(child)
 
@@ -191,10 +189,11 @@ static func build(manager: Node, with_loose_roads: bool) -> RoadMap:
 			]
 			if done.has(key):
 				continue
+
 			done[key] = true
 
 			var other_side: int = 1 if other.get_node_or_null(other.next_pt_init) == point else -1
-			map._add_segment(point, side, other, other_side, loose[point.get_instance_id()])
+			map._add_segment(point, side, other, other_side)
 
 	map._link_roads()
 
@@ -276,7 +275,7 @@ static func _lanes_at(point: Node3D, side: int, arriving: bool) -> Array:
 	return [along, against]
 
 
-func _add_segment(a: Node3D, a_side: int, b: Node3D, b_side: int, loose: bool) -> void:
+func _add_segment(a: Node3D, a_side: int, b: Node3D, b_side: int) -> void:
 	var from: Vector3 = a.global_position
 	var to: Vector3 = b.global_position
 
@@ -295,9 +294,7 @@ func _add_segment(a: Node3D, a_side: int, b: Node3D, b_side: int, loose: bool) -
 	var both: bool = not (start[0] as Array).is_empty() and not (start[1] as Array).is_empty()
 
 	var limit: float = STREET_MPS
-	if loose:
-		limit = LOOSE_MPS
-	elif not both and wide == 1:
+	if not both and wide == 1:
 		limit = ONE_WAY_MPS
 	elif wide >= 4 and width >= 3.6:
 		limit = FAST_MPS
@@ -319,11 +316,11 @@ func _add_segment(a: Node3D, a_side: int, b: Node3D, b_side: int, loose: bool) -
 			lane.limit = limit
 			lane.width = minf(a.lane_width, b.lane_width)
 			lane.two_way = both
-			lane.loose = loose
 
 			if inner != null:
 				lane.left = inner
 				inner.right = lane
+
 			inner = lane
 
 			for i in range(steps + 1):
@@ -382,6 +379,7 @@ func _link_roads() -> void:
 	for lane in roads:
 		if not starts.has(lane.from_point):
 			starts[lane.from_point] = []
+
 		starts[lane.from_point].append(lane)
 
 	for lane in roads:

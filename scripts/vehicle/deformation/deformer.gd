@@ -8,7 +8,7 @@ signal dented(box: AABB)
 const CRUSH_A_N_PER_M: float = 67700.0
 const CRUSH_B_N_PER_M2: float = 996000.0
 
-const RESTITUTION: float = 0.1 # 0.1 is realistic.
+const RESTITUTION: float = 0.1
 
 const MIN_WIDTH_M: float = 0.5
 const MAX_WIDTH_M: float = 1.8
@@ -1714,6 +1714,7 @@ func _run_jobs() -> void:
 	if not _threaded:
 		if not on_hold:
 			_work()
+
 		return
 
 	if _group >= 0:
@@ -1858,6 +1859,7 @@ func _follow_with_hull() -> void:
 		if _hull_queue.is_empty():
 			_hull_due = false
 			_hull_restore = false
+
 			return
 
 	var shape_node: CollisionShape3D = _hull_queue.pop_back()

@@ -65,37 +65,30 @@ uniform int lamp_count = 0;
 uniform float lamp_cell[8];
 uniform float lamp_level[8];
 
-
 float fill(float d, float aq) {
 	return clamp(0.5 - d / aq, 0.0, 1.0);
 }
 
-
 float ring(float r, float inner, float outer, float aq) {
 	return fill(inner - r, aq) * fill(r - outer, aq);
 }
-
 
 float sd_round_box(vec2 p, vec2 half_size, float radius) {
 	vec2 d = abs(p) - half_size + vec2(radius);
 	return length(max(d, vec2(0.0))) + min(max(d.x, d.y), 0.0) - radius;
 }
 
-
 vec2 around(float u) {
 	return vec2(-sin(u), cos(u));
 }
-
 
 float arc_distance(vec2 q, float u, float from, float to) {
 	return length(q - ARC_R * around(clamp(u, from, to)));
 }
 
-
 vec3 level_colour(float level, vec3 normal) {
 	return level > 1.5 ? RED : (level > 0.5 ? AMBER : normal);
 }
-
 
 vec4 over(vec4 top, vec4 under) {
 	float a = top.a + under.a * (1.0 - top.a);
@@ -104,12 +97,10 @@ vec4 over(vec4 top, vec4 under) {
 	return vec4(c, a);
 }
 
-
 vec4 sprite(vec2 p, vec2 at, vec2 size, vec2 cell_at, vec2 cell_size, vec2 gx, vec2 gy) {
 	vec2 q = (p - at) / size;
-	if (q.x < 0.0 || q.y < 0.0 || q.x > 1.0 || q.y > 1.0) 
+	if (q.x < 0.0 || q.y < 0.0 || q.x > 1.0 || q.y > 1.0)
 		return vec4(0.0);
-
 
 	vec2 texel = cell_size / size;
 	vec2 step_x = gx * texel;
@@ -142,16 +133,13 @@ vec4 sprite(vec2 p, vec2 at, vec2 size, vec2 cell_at, vec2 cell_size, vec2 gx, v
 	return sum / float(taps * taps);
 }
 
-
 vec4 glyph(vec2 p, int cell, vec2 centre, vec2 size, vec2 gx, vec2 gy) {
 	return sprite(p, centre - size * 0.5, size, vec2(float(cell) * 128.0, 1024.0), vec2(128.0, 192.0), gx, gy);
 }
 
-
 vec4 icon(vec2 p, int cell, vec2 centre, float size, vec2 gx, vec2 gy) {
 	return sprite(p, centre - vec2(size) * 0.5, vec2(size), vec2(float(cell) * 128.0, 1216.0), vec2(128.0), gx, gy);
 }
-
 
 void fragment() {
 	vec2 p = UV;

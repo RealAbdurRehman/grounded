@@ -32,7 +32,6 @@ void fragment() {
 	vec2 at = rest.xy;
 	if (on_top) at = rest.xz;
 	 else if (facing.x > facing.z) at = rest.zy;
-	
 
 	vec2 stretch = on_top ? vec2(8.0, 0.35) : vec2(0.35, 8.0);
 

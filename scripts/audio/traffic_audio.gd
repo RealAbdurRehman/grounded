@@ -226,6 +226,7 @@ func _run_tires(heard: Heard) -> void:
 	var sliding: float = 0.0
 	if not car.on_rails:
 		sliding = smoothstep(SKID_FROM_W, SKID_TO_W, car.sliding_w)
+
 	if not RoadAudio.is_hard(car.wheels[0].surface):
 		sliding = 0.0
 

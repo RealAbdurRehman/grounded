@@ -43,7 +43,6 @@ const MIN_SIDEWALL_M: float = 0.02
 
 @export_range(0.0, 20.0, 0.5) var bump_stop_damping: float = 4.0
 
-
 @export_group("Alignment")
 ## How much the suspension is compressed at normal ride height.
 @export var alignment_compression: float = 0.15

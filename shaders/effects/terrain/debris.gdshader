@@ -163,7 +163,6 @@ void vertex() {
 			pose = turn(vec3(0.0, 1.0, 0.0), seed * 6.283)
 					* turn(vec3(1.0, 0.0, 0.0), (random.y - 0.5) * 2.4);
 
-
 		spot += pose * local;
 		spot.y += size * (shape == TUFT ? 0.06 : 0.14) * settled;
 
@@ -175,7 +174,6 @@ void vertex() {
 		if (settled > 0.5)
 			pose = turn(vec3(0.0, 1.0, 0.0), seed * 6.283)
 					* turn(vec3(1.0, 0.0, 0.0), (random.y - 0.5) * 2.4);
-
 
 		vec3 local = VERTEX * vec3(1.0, 0.75 + 0.5 * random.z, 1.0) * size;
 		local.x += sin(age * 24.0 + seed * 60.0 + UV2.x * 9.0) * 0.08 * UV.y * size
@@ -257,14 +255,12 @@ void fragment() {
 
 	int made_of = matter;
 	if (shape == TUFT && !leaf) made_of = SOIL;
-	
 
 	vec3 base = matter_color(made_of, patch_uv);
 	float grit = dot(base, vec3(0.3, 0.6, 0.1));
 	vec3 color = base * tint;
 
 	if (shape == TUFT && !leaf) color = base * vec3(1.15, 0.92, 0.66);
-	
 
 	if (leaf) {
 		vec3 leaf_color = tint * mix(vec3(0.2, 0.25, 0.08), vec3(0.34, 0.3, 0.11), chance);
@@ -281,7 +277,6 @@ void fragment() {
 	if (shape == CLOD || shape == STONE || (shape == TUFT && !leaf)) {
 		vec3 flat_side = normalize(cross(dFdx(VERTEX), dFdy(VERTEX)));
 		if (dot(flat_side, VIEW) < 0.0) flat_side = -flat_side;
-		
 
 		float faceted = shape == STONE ? 0.85 : (made_of == SNOW ? 0.3 : 0.6);
 		float wet = shape == CLOD ? shine : 0.0;

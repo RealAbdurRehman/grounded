@@ -100,9 +100,6 @@ func _set_chassis() -> void:
 
 	_vehicle.set("config", chassis)
 
-	if _definition.assists != null:
-		_vehicle.set("assists_config", _definition.assists)
-
 
 func _set_aero() -> void:
 	var aero: Resource = _have("aero", AeroConfig.new(), "aero")

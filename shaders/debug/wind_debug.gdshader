@@ -51,7 +51,6 @@ vec2 gusts(vec2 p) {
 	vec2 total = vec2(0.0);
 	for (int i = 0; i < GUSTS; i++) {
 		if (u_gust_times[i].y < 0.5) continue;
-		
 
 		vec2 origin = u_gust_starts[i].xy;
 		vec2 direction = u_gust_starts[i].zw;

@@ -9,10 +9,12 @@ const MOST_ROOM_M: float = 0.8
 const ONCOMING_ROOM_M: float = 0.25
 const TIGHT_ROOM_M: float = 0.2
 const ROOM_PER_M: float = 0.12
+
 const SITS_ASIDE: float = 0.8
 const WAVE_M: Vector2 = Vector2(22.0, 40.0)
 const RIPPLE_M: Vector2 = Vector2(8.0, 13.0)
 const RIPPLE_SHARE: float = 0.55
+
 const ROUTE_AHEAD_M: float = 140.0
 const REACH_M: float = 14.0
 const LAPSE_S: float = 2.5
@@ -21,12 +23,14 @@ var car: AICar
 var persona: AIPersonality
 var route: Array[RoadMap.Lane] = []
 var s: float = 0.0
+
 var passing: float = 0.0
 var passing_to: float = 0.0
 var skirting: RigidBody3D = null
 var steady: bool = false
 var peek: float = 0.0
 var park: Park = Park.NONE
+
 var _travelled_m: float = 0.0
 var _sits: float = 0.0
 var _waves: Vector2 = Vector2.ZERO
@@ -84,6 +88,7 @@ func where(ahead: float) -> Array:
 		var lane: RoadMap.Lane = route[i]
 		if at <= lane.length or i == route.size() - 1:
 			return [lane, minf(at, lane.length)]
+
 		at -= lane.length
 
 	return [route[-1], route[-1].length]
@@ -103,6 +108,7 @@ func point_ahead(ahead: float) -> Vector3:
 	var own: float = _lane_offset(ahead)
 	if peek != 0.0:
 		own = lerpf(own, signf(peek) * PEEK_M, absf(peek) / PEEK_M)
+
 	aside += own
 
 	if aside != 0.0:
@@ -154,6 +160,7 @@ func next_junction() -> Array:
 	for lane in route:
 		if lane.junction != null and distance + lane.length > 0.0:
 			return [lane, distance]
+
 		distance += lane.length
 
 	return []

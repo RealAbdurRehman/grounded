@@ -20,11 +20,9 @@ const TAIL_RED: Color = Color(0.6, 0.02, 0.02)
 @export var carried_by: String = ""
 
 @export_group("Mounts")
-@export var mount_words: Array[String] = []
 
 @export var hinge_edge: Vector3 = Vector3.BACK
 @export var hinge_axis: Vector3 = Vector3.RIGHT
-@export var hinge_nudge_m: Vector3 = Vector3.ZERO
 
 @export var clips_along: Vector3 = Vector3.RIGHT
 @export_range(2, 6) var clip_count: int = 3
@@ -39,7 +37,6 @@ const TAIL_RED: Color = Color(0.6, 0.02, 0.02)
 @export_range(0.0, 90.0, 0.5) var open_limit_deg: float = 55.0
 
 @export_range(0.0, 85.0, 0.5) var swing_front_deg: float = 40.0
-@export_range(0.0, 85.0, 0.5) var swing_back_deg: float = 0.0
 @export_range(0.0, 20.0, 0.1) var swing_damping: float = 1.0
 
 @export_range(0.0, 45.0, 0.5) var jam_deg: float = 0.0
@@ -76,16 +73,6 @@ func matches(node: Node) -> bool:
 
 func is_pane() -> bool:
 	return kind == Kind.GLASS or kind == Kind.LAMINATED or kind == Kind.LENS
-
-
-func holds_mounts(node: Node) -> bool:
-	var text: String = String(node.name) + "|" + String(node.get_parent().name)
-
-	for word in mount_words:
-		if text.contains(word):
-			return true
-
-	return false
 
 
 static func defaults() -> Array[CarPanel]:

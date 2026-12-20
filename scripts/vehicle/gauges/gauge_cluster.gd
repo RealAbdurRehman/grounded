@@ -172,9 +172,6 @@ func _speed_scale() -> float:
 	var radius: float = _vehicle.wheels[0].suspension_config.wheel_radius
 
 	var top_kmh: float = _limiter_rpm * TAU / 60.0 * radius / ratio * 3.6
-	if _vehicle.config.speed_limit_kmh > 0.0:
-		top_kmh = minf(top_kmh, _vehicle.config.speed_limit_kmh)
-
 	top_kmh = minf(top_kmh, SPEED_CAP_KMH)
 
 	for choice in SPEED_CHOICES:

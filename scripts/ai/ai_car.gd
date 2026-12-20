@@ -20,11 +20,14 @@ const WEAR_POWER_LOSS: float = 0.6
 const LOCK_AT: float = 1.02
 const SPIN_AT: float = 1.05
 const ABS_SHARE: float = 0.96
+
 const SPIN_GAIN_MPS: float = 14.0
 const MOST_SPIN_MPS: float = 16.0
 const LOCK_MPS2: float = 55.0
 const SPIN_MPS2: float = 28.0
+
 const ROLL_SLIP: float = 0.035
+
 const SLIDE_FROM_MPS: float = 1.2
 const SLIDE_GRIP: float = 0.9
 const SIDE_LOSS: float = 0.65
@@ -132,6 +135,7 @@ func place(frame: Transform3D, speed: float) -> void:
 	angular_velocity = Vector3.ZERO
 	_last_velocity = velocity
 	speed_mps = speed
+
 	bumped = 0.0
 	gear = model.first_gear
 	handbrake = 0.0
@@ -194,6 +198,7 @@ func drive(delta: float, space: PhysicsDirectSpaceState3D) -> void:
 	jolt.y = 0.0
 	if jolt.length() > CRASH_MPS:
 		bumped = maxf(bumped, jolt.length())
+
 	_last_velocity = velocity
 
 	steer_angle = move_toward(steer_angle, steer, model.steer_rate_rad * delta)
@@ -254,6 +259,7 @@ func drive(delta: float, space: PhysicsDirectSpaceState3D) -> void:
 		var closing: float = clampf((pressed - wheel.spring_displacement) / delta, -3.0, 3.0)
 		if pressed > rest * BOTTOM_SHARE and closing > 0.0:
 			wheel.bottomed_mps = maxf(wheel.bottomed_mps, -linear_velocity.dot(up))
+
 		wheel.spring_displacement = pressed
 
 		var partner: Wheel = wheels[corner.partner]
@@ -280,6 +286,7 @@ func drive(delta: float, space: PhysicsDirectSpaceState3D) -> void:
 			ahead = -(frame.basis * wheel.alignment()).z
 		elif wheel.steer_angle_rad != 0.0:
 			ahead = ahead.rotated(up, wheel.steer_angle_rad)
+
 		ahead = (ahead - normal * ahead.dot(normal)).normalized()
 		var right: Vector3 = ahead.cross(normal)
 
@@ -302,6 +309,7 @@ func drive(delta: float, space: PhysicsDirectSpaceState3D) -> void:
 			brake_n += handbrake * HANDBRAKE_N
 		elif abs_brakes:
 			brake_n = minf(brake_n, peak_long * ABS_SHARE)
+
 		if wheel.detached:
 			brake_n = 0.0
 

@@ -51,12 +51,10 @@ uniform float lamp_level[8];
 
 uniform float brightness = 0.9;
 
-
 float sd_round_box(vec2 p, vec2 half_size, float radius) {
 	vec2 q = abs(p) - half_size + vec2(radius);
 	return length(max(q, vec2(0.0))) + min(max(q.x, q.y), 0.0) - radius;
 }
-
 
 float sd_segment(vec2 p, vec2 a, vec2 b, out float h) {
 	vec2 pa = p - a;
@@ -66,10 +64,9 @@ float sd_segment(vec2 p, vec2 a, vec2 b, out float h) {
 	return length(pa - ba * h);
 }
 
-
 vec4 sprite(vec2 p, vec2 at, vec2 size, vec2 cell_at, vec2 cell_size, vec2 gx, vec2 gy) {
 	vec2 q = (p - at) / size;
-	if (q.x < 0.0 || q.y < 0.0 || q.x > 1.0 || q.y > 1.0) 
+	if (q.x < 0.0 || q.y < 0.0 || q.x > 1.0 || q.y > 1.0)
 		return vec4(0.0);
 
 	vec2 uv = (cell_at + q * cell_size) / vec2(2048.0);
@@ -78,21 +75,17 @@ vec4 sprite(vec2 p, vec2 at, vec2 size, vec2 cell_at, vec2 cell_size, vec2 gx, v
 	return textureGrad(atlas, uv, gx * scale, gy * scale);
 }
 
-
 vec4 glyph(vec2 p, int cell, vec2 centre, vec2 size, vec2 gx, vec2 gy) {
 	return sprite(p, centre - size * 0.5, size, vec2(float(cell) * 128.0, 1024.0), vec2(128.0, 192.0), gx, gy);
 }
-
 
 vec4 icon(vec2 p, int cell, vec2 centre, float size, vec2 gx, vec2 gy) {
 	return sprite(p, centre - vec2(size) * 0.5, vec2(size), vec2(float(cell) * 128.0, 1216.0), vec2(128.0), gx, gy);
 }
 
-
 vec3 lay(vec3 base, vec3 colour, float amount) {
 	return mix(base, colour, clamp(amount, 0.0, 1.0));
 }
-
 
 vec3 dial(vec3 base, vec2 p, vec3 d, float value, float vmax, vec2 origin, float shift, vec2 gx, vec2 gy, float aa) {
 	vec2 q = (p - d.xy) / d.z;
@@ -134,7 +127,6 @@ vec3 dial(vec3 base, vec2 p, vec3 d, float value, float vmax, vec2 origin, float
 	return base;
 }
 
-
 void fragment() {
 	float inside = texture(shape, UV).a;
 	ALPHA = inside;
@@ -160,7 +152,7 @@ void fragment() {
 	vec2 digit_size = vec2(0.305, 0.458) * u;
 	for (int i = 0; i < 3; i++) {
 		float place = pow(10.0, float(2 - i));
-	
+
 		bool shown = i == 2 || float(digits) >= place;
 		int digit = int(mod(floor(float(digits) / place), 10.0));
 

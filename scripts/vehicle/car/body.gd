@@ -254,7 +254,6 @@ func _set_body_material(vehicle: Node3D) -> void:
 
 	var material := PhysicsMaterial.new()
 	material.friction = definition.body_friction
-	material.bounce = definition.body_bounce
 
 	body.physics_material_override = material
 

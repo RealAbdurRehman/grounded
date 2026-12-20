@@ -1,25 +1,9 @@
 class_name RutLayers
 extends Node3D
 
-const SHADER: Shader = preload("res://shaders/effects/rut/rut.gdshader")
-const GROUND_SHADER: Shader = preload("res://shaders/world/ground.gdshader")
 const TERRAIN_SHADER: Shader = preload("res://shaders/effects/rut/rut_terrain.gdshader")
 
-const GROUND_SETTINGS: Array[String] = [
-	"albedo_tex",
-	"normal_tex",
-	"orm_tex",
-	"use_normal",
-	"use_orm",
-	"tint",
-	"tile_m",
-	"normal_strength",
-	"roughness_scale",
-	"variation",
-]
-
 const MAX_TILES: int = 640
-const MAX_BODIES: int = 32
 
 const CUT_WIDE: int = 1280
 const CUT_LONG: int = 1280
@@ -32,13 +16,6 @@ const REPLACE_M: float = 4.0
 const NEAR_QUADS: int = 32
 const FAR_QUADS: int = 4
 
-const LEVEL_DOT: float = 0.999
-
-const BASE_SAMPLES: int = 9
-const BASE_REACH_M: float = 200.0
-const BASE_NUDGE_M: float = 0.0007
-const BASE_TRIES: int = 4
-
 const NOISE_SIZE: int = 256
 const SLOPE_GAIN: float = 3.0
 
@@ -46,10 +23,8 @@ const TERRAIN_TEXTURES: int = 32
 const APRON_SPACINGS: float = 1.1
 const MID_M: float = 5.0
 const MID_QUADS: int = 16
-const NOWHERE: Vector4 = Vector4(1.0e9, 1.0e9, -1.0e9, -1.0e9)
 
 const EVERYWHERE: AABB = AABB(Vector3.ONE * -10000.0, Vector3.ONE * 20000.0)
-const ANY_AREA: Rect2 = Rect2(-10000.0, -10000.0, 20000.0, 20000.0)
 
 
 class Tile extends RefCounted:
@@ -61,24 +36,17 @@ class Tile extends RefCounted:
 	var used: int = 0
 
 	var level: float = 0.0
-	var base: PackedFloat32Array = PackedFloat32Array()
-	var base_changed: bool = false
 
 
 class Ground extends RefCounted:
 	var body: int = 0
-	var draped: bool = false
 	var terrain: int = 0
 
 	var material: ShaderMaterial = ShaderMaterial.new()
-	var original: ShaderMaterial
 
 	var near: MultiMesh = MultiMesh.new()
 	var mid: MultiMesh = MultiMesh.new()
 	var far: MultiMesh = MultiMesh.new()
-
-	var area: Rect2
-	var height: float = 0.0
 
 	var tiles: Dictionary[Vector2i, Tile] = { }
 	var changed: bool = false
@@ -86,30 +54,22 @@ class Ground extends RefCounted:
 
 static var _shared: RutLayers
 
-var _near_mesh: ArrayMesh = _make_grid(NEAR_QUADS)
 var _far_mesh: ArrayMesh = _make_grid(FAR_QUADS)
 var _apron_mesh: ArrayMesh
 var _mid_apron_mesh: ArrayMesh
 var _noise: ImageTexture = _make_noise()
 
-var _grounds: Dictionary[String, Ground] = { }
-var _draped: Dictionary[String, Ground] = { }
+var _grounds: Dictionary[int, Ground] = { }
 var _all: Array[Ground] = []
-var _materials: Dictionary[int, ShaderMaterial] = { }
 var _tiles: Array[Tile] = []
 var _changed: Array[Tile] = []
 var _cells: Dictionary[Vector2i, Array] = { }
 
 var _heights: Texture2DArray = Texture2DArray.new()
 
-var _bases: Texture2DArray = Texture2DArray.new()
-
 var _cuts: Texture2DArray = Texture2DArray.new()
 var _cut_images: Array[Image] = []
 var _cut_changed: Dictionary[int, bool] = { }
-
-var _rects: PackedVector4Array = PackedVector4Array()
-var _levels: PackedFloat32Array = PackedFloat32Array()
 
 var _sun: DirectionalLight3D
 
@@ -167,26 +127,20 @@ func _process(_delta: float) -> void:
 			_place(ground, _placed_from)
 
 
-func ground_for(body: Object, style: RutStyle) -> Ground:
+func ground_for(body: Object) -> Ground:
 	var node := body as Node3D
-	if node == null:
+	if node == null or not node.is_class(SurfaceType.TERRAIN_CLASS):
 		return null
 
-	var key: String = "%d:%d" % [node.get_instance_id(), style.get_instance_id()]
-	if node.is_class(SurfaceType.TERRAIN_CLASS):
-		key = str(node.get_instance_id())
-
+	var key: int = node.get_instance_id()
 	if not _grounds.has(key):
-		_grounds[key] = _make_ground(node, style)
-		_share_bodies()
+		_grounds[key] = _terrain_ground(node)
 
 	return _grounds[key]
 
 
 func press(ground: Ground, stamp: RutStamp) -> void:
-	var area: Rect2 = stamp.area().intersection(ground.area)
-	if not area.has_area():
-		return
+	var area: Rect2 = stamp.area()
 
 	_uses += 1
 
@@ -227,7 +181,7 @@ func depth_at(ground: Ground, point: Vector3) -> float:
 
 
 func _take(ground: Ground, cell: Vector2i) -> Tile:
-	if not ground.draped and not Rect2i(0, 0, CUT_WIDE, CUT_LONG).has_point(cell + CUT_MIDDLE):
+	if not Rect2i(0, 0, CUT_WIDE, CUT_LONG).has_point(cell + CUT_MIDDLE):
 		return null
 
 	var tile: Tile
@@ -254,14 +208,7 @@ func _take(ground: Ground, cell: Vector2i) -> Tile:
 	ground.tiles[cell] = tile
 	ground.changed = true
 
-	if ground.draped:
-		_lay(tile)
-
-		return tile
-
-	tile.level = ground.height
-	if ground.terrain != 0:
-		tile.level = _terrain_level(ground, cell)
+	tile.level = _terrain_level(ground, cell)
 
 	if not _cells.has(cell):
 		_cells[cell] = []
@@ -276,100 +223,11 @@ func _release(tile: Tile) -> void:
 	tile.ground.tiles.erase(tile.cell)
 	tile.ground.changed = true
 
-	if tile.ground.draped:
-		return
-
 	_cells[tile.cell].erase(tile)
 	_cut(tile.cell)
 
 	if _cells[tile.cell].is_empty():
 		_cells.erase(tile.cell)
-
-
-func _lay(tile: Tile) -> void:
-	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
-	var corner: Vector2 = Vector2(tile.cell) * RutStamp.TILE_M + Vector2.ONE * BASE_NUDGE_M
-	var step: float = RutStamp.TILE_M / (BASE_SAMPLES - 1)
-
-	var heights := PackedFloat32Array()
-	heights.resize(BASE_SAMPLES * BASE_SAMPLES)
-
-	var query := PhysicsRayQueryParameters3D.new()
-	var total: float = 0.0
-	var found: int = 0
-
-	for j in range(BASE_SAMPLES):
-		for i in range(BASE_SAMPLES):
-			var at: Vector2 = corner + Vector2(i, j) * step
-			var height: float = _height_of(space, query, tile.ground, at)
-
-			heights[j * BASE_SAMPLES + i] = height
-
-			if not is_nan(height):
-				total += height
-				found += 1
-
-	tile.level = total / found if found > 0 else 0.0
-
-	tile.base.resize(heights.size() * 2)
-
-	for k in range(heights.size()):
-		var held: bool = not is_nan(heights[k])
-		var height: float = heights[k] if held else _near_height(heights, k, tile.level)
-
-		tile.base[k * 2] = height - tile.level
-		tile.base[k * 2 + 1] = 1.0 if held else 0.0
-
-	tile.base_changed = true
-
-
-func _height_of(
-	space: PhysicsDirectSpaceState3D,
-	query: PhysicsRayQueryParameters3D,
-	ground: Ground,
-	at: Vector2,
-) -> float:
-	query.from = Vector3(at.x, BASE_REACH_M, at.y)
-	query.to = Vector3(at.x, -BASE_REACH_M, at.y)
-
-	var passed: Array[RID] = []
-	query.exclude = passed
-
-	for i in range(BASE_TRIES):
-		var hit: Dictionary = space.intersect_ray(query)
-		if hit.is_empty():
-			break
-
-		var body := hit["collider"] as Node
-		if body != null and _soft_material(body) == ground.original:
-			return hit["position"].y
-
-		passed.append(hit["rid"])
-		query.exclude = passed
-
-	return NAN
-
-
-static func _near_height(heights: PackedFloat32Array, k: int, otherwise: float) -> float:
-	var column: int = k % BASE_SAMPLES
-	var row: int = int(k / float(BASE_SAMPLES))
-
-	var best: float = otherwise
-	var nearest: int = BASE_SAMPLES * BASE_SAMPLES
-
-	for other in range(heights.size()):
-		if is_nan(heights[other]):
-			continue
-
-		var across: int = other % BASE_SAMPLES - column
-		var down: int = int(other / float(BASE_SAMPLES)) - row
-		var away: int = across * across + down * down
-
-		if away < nearest:
-			nearest = away
-			best = heights[other]
-
-	return best
 
 
 func _cut(cell: Vector2i) -> void:
@@ -399,17 +257,6 @@ func _upload() -> void:
 		_heights.update_layer(image, tile.slot)
 		tile.changed = false
 
-		if tile.base_changed:
-			var base: Image = Image.create_from_data(
-				BASE_SAMPLES,
-				BASE_SAMPLES,
-				false,
-				Image.FORMAT_RGF,
-				tile.base.to_byte_array(),
-			)
-			_bases.update_layer(base, tile.slot)
-			tile.base_changed = false
-
 	_changed.clear()
 
 	for slice in _cut_changed:
@@ -432,7 +279,7 @@ func _place(ground: Ground, eye: Vector3) -> void:
 
 		var away: float = eye.distance_to(middle)
 		var is_near: bool = away < DETAIL_M
-		var is_mid: bool = is_near and ground.terrain != 0 and away > MID_M
+		var is_mid: bool = is_near and away > MID_M
 		var mesh: MultiMesh = ground.mid if is_mid else (ground.near if is_near else ground.far)
 		var index: int = mid if is_mid else (near if is_near else far)
 
@@ -447,73 +294,16 @@ func _place(ground: Ground, eye: Vector3) -> void:
 			far += 1
 
 	ground.near.visible_instance_count = near
+	ground.mid.visible_instance_count = mid
 	ground.far.visible_instance_count = far
-
-	if ground.terrain != 0:
-		ground.mid.visible_instance_count = mid
-
-
-func _make_ground(body: Node3D, style: RutStyle) -> Ground:
-	if body.is_class(SurfaceType.TERRAIN_CLASS):
-		return _terrain_ground(body)
-
-	var surface: MeshInstance3D = _surface_of(body)
-	if surface == null:
-		return _draped_ground(body, style)
-
-	if _bodies + 1 >= MAX_BODIES:
-		return null
-
-	var box: AABB = surface.global_transform * surface.mesh.get_aabb()
-
-	_bodies += 1
-
-	var ground: Ground = _new_ground(
-		surface.material_override as ShaderMaterial,
-		style,
-		Rect2(box.position.x, box.position.z, box.size.x, box.size.z),
-	)
-	ground.body = _bodies
-	ground.height = box.end.y
-
-	_rects[_bodies] = Vector4(box.position.x, box.position.z, box.end.x, box.end.z)
-	_levels[_bodies] = box.end.y
-
-	ground.original.set_shader_parameter("rut_enabled", true)
-	ground.original.set_shader_parameter("rut_cut", _cuts)
-
-	return ground
-
-
-func _draped_ground(body: Node3D, style: RutStyle) -> Ground:
-	var original: ShaderMaterial = _soft_material(body)
-	if original == null:
-		return null
-
-	var key: String = "%d:%d" % [original.get_instance_id(), style.get_instance_id()]
-	if not _draped.has(key):
-		var ground: Ground = _new_ground(original, style, ANY_AREA)
-		ground.draped = true
-		ground.material.set_shader_parameter("draped", true)
-
-		_draped[key] = ground
-
-	return _draped[key]
 
 
 func _terrain_ground(terrain: Node3D) -> Ground:
-	if _bodies + 1 >= MAX_BODIES:
-		return null
-
 	_bodies += 1
 
 	var ground := Ground.new()
 	ground.body = _bodies
 	ground.terrain = terrain.get_instance_id()
-	ground.area = ANY_AREA
-
-	_rects[_bodies] = NOWHERE
-	_levels[_bodies] = 0.0
 
 	ground.material.shader = TERRAIN_SHADER
 	ground.material.set_shader_parameter("heights", _heights)
@@ -591,77 +381,6 @@ func _terrain_level(ground: Ground, cell: Vector2i) -> float:
 	return terrain.data.get_height(Vector3(middle.x, 0.0, middle.y))
 
 
-func _soft_material(body: Node) -> ShaderMaterial:
-	var id: int = body.get_instance_id()
-	if _materials.has(id):
-		return _materials[id]
-
-	var found: ShaderMaterial = null
-	var nodes: Array[Node] = [body.get_parent()]
-	nodes.append_array(body.get_children())
-
-	for node in nodes:
-		var mesh := node as MeshInstance3D
-		if mesh == null or mesh.mesh == null:
-			continue
-
-		var material := mesh.get_active_material(0) as ShaderMaterial
-		if material != null and material.shader == GROUND_SHADER:
-			found = material
-
-			break
-
-	_materials[id] = found
-
-	return found
-
-
-func _new_ground(original: ShaderMaterial, style: RutStyle, area: Rect2) -> Ground:
-	var ground := Ground.new()
-	ground.original = original
-	ground.area = area
-
-	ground.material.shader = SHADER
-
-	for setting in GROUND_SETTINGS:
-		var value: Variant = original.get_shader_parameter(setting)
-		if value != null:
-			ground.material.set_shader_parameter(setting, value)
-
-	style.send(ground.material)
-
-	ground.material.set_shader_parameter("heights", _heights)
-	ground.material.set_shader_parameter("bases", _bases)
-	ground.material.set_shader_parameter("rut_cut", _cuts)
-	ground.material.set_shader_parameter("noise_tex", _noise)
-	ground.material.set_shader_parameter(
-		"area",
-		Vector4(
-			ground.area.position.x,
-			ground.area.position.y,
-			ground.area.end.x,
-			ground.area.end.y,
-		),
-	)
-
-	_add_tiles(ground.near, _near_mesh, ground.material)
-	_add_tiles(ground.far, _far_mesh, ground.material)
-
-	_all.append(ground)
-
-	return ground
-
-
-func _share_bodies() -> void:
-	for ground in _all:
-		if ground.draped or ground.terrain != 0:
-			continue
-
-		for material: ShaderMaterial in [ground.material, ground.original]:
-			material.set_shader_parameter("rut_rects", _rects)
-			material.set_shader_parameter("rut_levels", _levels)
-
-
 func _add_tiles(tiles: MultiMesh, mesh: ArrayMesh, material: ShaderMaterial) -> void:
 	tiles.transform_format = MultiMesh.TRANSFORM_3D
 	tiles.use_custom_data = true
@@ -680,23 +399,6 @@ func _add_tiles(tiles: MultiMesh, mesh: ArrayMesh, material: ShaderMaterial) -> 
 	add_child(node)
 
 
-func _surface_of(body: Node3D) -> MeshInstance3D:
-	for child in body.get_children():
-		var mesh := child as MeshInstance3D
-		if mesh == null or not mesh.mesh is BoxMesh:
-			continue
-
-		var material := mesh.material_override as ShaderMaterial
-		if material == null or material.shader != GROUND_SHADER:
-			continue
-
-		var axes: Basis = mesh.global_basis.orthonormalized()
-		if axes.y.y > LEVEL_DOT and absf(axes.x.x) > LEVEL_DOT:
-			return mesh
-
-	return null
-
-
 func _make_textures() -> void:
 	var flat: Image = Image.create_empty(
 		RutStamp.SAMPLES,
@@ -711,20 +413,12 @@ func _make_textures() -> void:
 
 	_heights.create_from_images(layers)
 
-	var level: Image = Image.create_empty(BASE_SAMPLES, BASE_SAMPLES, false, Image.FORMAT_RGF)
-	layers.fill(level)
-
-	_bases.create_from_images(layers)
-
 	for slice in range(ceili(float(CUT_LONG) / CUT_SLICE)):
 		var image: Image = Image.create_empty(CUT_WIDE, CUT_SLICE, false, Image.FORMAT_RGBA8)
 
 		_cut_images.append(image)
 
 	_cuts.create_from_images(_cut_images)
-
-	_rects.resize(MAX_BODIES)
-	_levels.resize(MAX_BODIES)
 
 
 static func _make_grid(quads: int, apron: float = 0.0) -> ArrayMesh:

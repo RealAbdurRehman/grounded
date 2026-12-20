@@ -37,6 +37,7 @@ const SCRAPE_FAST_MPS: float = 25.0
 const SCRAPE_SMOOTH_S: float = 0.07
 const SCRAPE_STOP_S: float = 0.6
 const SCRAPE_SILENT_DB: float = -80.0
+
 const HEAR_M: float = 150.0
 
 const SIZES: Dictionary = {
@@ -111,6 +112,7 @@ func _on_crash(points: PackedVector3Array, _push: Vector3, delta_v: float) -> vo
 	var at: Vector3 = Vector3.ZERO
 	for point in points:
 		at += point
+
 	at /= float(points.size())
 
 	var size: String = "light"

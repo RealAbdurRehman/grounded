@@ -58,16 +58,18 @@ const DEEP_M: float = 0.12
 const SPLASH_DB: float = -15.0
 const SURGE_DB: float = -24.0
 const FALLBACK_DB: float = -24.0
+
 const STRIKE_LEAST_MPS: float = 0.5
 const STRIKE_LEAST_J: float = 15.0
 const FULL_SPLASH_J: float = 25000.0
 const MEDIUM_SPLASH_J: float = 800.0
 const BIG_SPLASH_J: float = 4000.0
+
 const GATHER_S: float = 0.05
 const SPLASH_REST_S: float = 0.18
-const STRIKE_FADE_S: float = 0.25
 const SPRAY_UP_SHARE: float = 0.55
 const SPLASHES_PER_SIZE: int = 3
+
 const SURGE_MPS: float = 6.0
 const DRY_S: float = 0.8
 

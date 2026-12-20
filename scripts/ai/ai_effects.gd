@@ -112,6 +112,7 @@ func step(delta: float, drivers: Array[AIDriver], eye: Vector3) -> void:
 		if car.sliding_w > STIR_W or (car.on_soft_ground and absf(car.speed_mps) > CRAWL_MPS):
 			if rig == null:
 				rig = _make(car)
+
 			rig.cold_s = 0.0
 
 		if rig == null or rig.cold_s > LINGER_S:

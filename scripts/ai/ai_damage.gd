@@ -56,6 +56,7 @@ func add_model(model: AICarModel) -> void:
 		var source: Material = model.damage_mesh.surface_get_material(surface)
 		if not copies.has(source):
 			copies[source] = source.duplicate()
+
 		mesh.surface_set_material(0, copies[source])
 
 		kind.meshes.append(mesh)

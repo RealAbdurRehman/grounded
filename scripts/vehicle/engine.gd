@@ -113,6 +113,7 @@ func update_engine(
 
 	if current_rpm < config.idle_rpm:
 		current_rpm = move_toward(current_rpm, config.idle_rpm, delta * 1200.0)
+
 	current_rpm = clamp(current_rpm, 0.0, config.max_rpm)
 
 	var spin: float = clampf(

@@ -13,12 +13,8 @@ uniform vec4 tint : source_color = vec4(1.0, 0.98, 0.95, 1.0);
 
 uniform float tile_m = 6.0;
 
-uniform float normal_strength : hint_range(0.0, 2.0) = 1.0;
-
 uniform float paint_brightness : hint_range(0.0, 1.0) = 0.8;
 uniform float paint_roughness : hint_range(0.0, 1.0) = 0.6;
-
-uniform bool verge = false;
 
 uniform sampler2D verge_tex : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D grass_tex : filter_linear_mipmap_anisotropic, repeat_enable;
@@ -32,9 +28,6 @@ uniform float grass_tile_m = 24.0;
 uniform vec4 span_discs[64];
 uniform float shoulder_fade : hint_range(0.0, 1.0) = 0.0;
 
-uniform float wear : hint_range(0.0, 1.0) = 1.0;
-
-uniform float dust_amount : hint_range(0.0, 1.0) = 1.0;
 uniform vec4 dust_tint : source_color = vec4(1.0, 1.0, 1.0, 1.0);
 
 varying vec3 world_at;
@@ -121,7 +114,7 @@ void fragment() {
 
 	float grain = value_noise(w * 1.6);
 	float lane_tone = value_noise(w / 70.0 + lane_seed) - 0.5;
-	color *= 1.0 + ((broad - 0.5) * 0.6 + (grain - 0.5) * 0.2 + lane_tone * 0.3 * is_lane) * wear;
+	color *= 1.0 + (broad - 0.5) * 0.6 + (grain - 0.5) * 0.2 + lane_tone * 0.3 * is_lane;
 
 	float wander_a = value_noise(w / 11.0 + lane_seed) - 0.5;
 	float wander_b = value_noise(w / 11.0 + lane_seed + 31.7) - 0.5;
@@ -143,8 +136,8 @@ void fragment() {
 	float oil_c = (lane_t - 0.5 - (value_noise(w / 13.0 + lane_seed + 4.0) - 0.5) * 0.1) / 0.07;
 	float oil = exp(-oil_c * oil_c) * is_lane * smoothstep(0.45, 0.8, value_noise(w / 2.6 + lane_seed)) * smoothstep(0.3, 0.7, value_noise(w / 27.0 + 8.0));
 
-	color *= 1.0 - 0.3 * oil * wear;
-	color = mix(color, color * 1.3 + 0.02, clamp(track, 0.0, 1.0) * 0.8 * wear);
+	color *= 1.0 - 0.3 * oil;
+	color = mix(color, color * 1.3 + 0.02, clamp(track, 0.0, 1.0) * 0.8);
 
 	float repair_n = fbm(wp * 0.8 + 41.0);
 	float repair_w = max(fwidth(repair_n) * 1.5, 0.004);
@@ -152,11 +145,11 @@ void fragment() {
 	float repair = 1.0 - smoothstep(-repair_w, repair_w, 0.64 - repair_n);
 	float repair_edge = (1.0 - smoothstep(0.0, repair_w * 2.0, abs(repair_n - 0.64))) * smoothstep(0.45, 0.7, value_noise(w * 1.7 + 12.0));
 	float repair_tone = 0.8 + 0.12 * value_noise(w / 3.0 + 6.0);
-	color *= mix(1.0, repair_tone, repair * wear) * (1.0 - 0.2 * repair_edge * wear);
+	color *= mix(1.0, repair_tone, repair) * (1.0 - 0.2 * repair_edge);
 
 	float damage = smoothstep(0.52, 0.7, fbm(wp * 1.1 + 7.3));
 	damage += clamp(track, 0.0, 1.0) * 0.35 * smoothstep(0.3, 0.6, value_noise(w / 13.0 + 1.7));
-	damage = clamp(damage, 0.0, 1.0) * wear;
+	damage = clamp(damage, 0.0, 1.0);
 
 	float crack = 0.0;
 	if (damage * close_fade > 0.02) {
@@ -171,7 +164,7 @@ void fragment() {
 	float line_w = max(0.0035, fwidth(lane_t) * 1.3);
 
 	float line_on = smoothstep(0.52, 0.7, value_noise(w / 14.0 + lane_seed + 12.0));
-	float long_crack = (1.0 - smoothstep(0.0, line_w, abs(lane_t - line_at))) * line_on * is_lane * wear;
+	float long_crack = (1.0 - smoothstep(0.0, line_w, abs(lane_t - line_at))) * line_on * is_lane;
 
 	float cracked = clamp(crack + long_crack * 0.8, 0.0, 1.0);
 
@@ -188,7 +181,7 @@ void fragment() {
 	float seam_w = max(0.007, fwidth(seam_at) * 1.2);
 
 	float seam_on = step(0.62, seam_hash) * smoothstep(0.3, 0.6, value_noise(vec2(lane_t * 7.0, seam_cell * 5.3 + 1.7)));
-	float seam = (1.0 - smoothstep(0.0, seam_w, seam_d)) * seam_on * is_lane * wear;
+	float seam = (1.0 - smoothstep(0.0, seam_w, seam_d)) * seam_on * is_lane;
 
 	cracked = clamp(cracked + seam * 0.9, 0.0, 1.0);
 	color *= 1.0 - 0.55 * cracked;
@@ -197,7 +190,7 @@ void fragment() {
 
 	float painted = smoothstep(0.32, 0.6, max(marking.r, marking.g));
 	float chip = smoothstep(0.2, 0.5, value_noise(w * 7.0) * 0.65 + value_noise(w * 21.0) * 0.35 + (grain - 0.5) * 0.2);
-	painted *= mix(1.0, chip, 0.5 * wear);
+	painted *= mix(1.0, chip, 0.5);
 
 	float edge_shade = clamp(marking.b / PLAIN_GREY, 0.0, 1.0);
 
@@ -211,7 +204,7 @@ void fragment() {
 
 	float occlusion = orm.r;
 
-	vec2 slope = layered_slope(normal_tex, uv_a, uv_b, mix_amount) * normal_strength;
+	vec2 slope = layered_slope(normal_tex, uv_a, uv_b, mix_amount);
 
 	vec3 soil_mean = textureLod(verge_tex, w / verge_tile_m, 8.0).rgb;
 	vec3 dust_color = soil_mean * 0.85 * AS_SET(dust_tint.rgb);
@@ -236,13 +229,13 @@ void fragment() {
 	float dust_n = value_noise(w * 2.3) * 0.55 + value_noise(w * 8.0) * 0.45;
 
 	float veil = smoothstep(0.6, 0.85, value_noise(w * vec2(0.12, 0.9) + 9.0));
-	float dust = clamp(side_edge * side_edge * (0.5 + 0.9 * dust_n) - 0.45 + veil * 0.35 + (value_noise(w / 12.0 + 4.0) - 0.5) * 0.5, 0.0, 1.0) * dust_amount;
+	float dust = clamp(side_edge * side_edge * (0.5 + 0.9 * dust_n) - 0.45 + veil * 0.35 + (value_noise(w / 12.0 + 4.0) - 0.5) * 0.5, 0.0, 1.0);
 	dust *= 1.0 - 0.75 * clamp(track, 0.0, 1.0);
 
 	surface = mix(surface, dust_color * (0.85 + 0.3 * dust_n), dust * 0.75);
 	rough = mix(rough, 0.95, dust);
 
-	if (verge && UV.x < SIDE_EDGE) {
+	if (UV.x < SIDE_EDGE) {
 		float inset = (VERGE_EDGE - UV.x) * m_per_u;
 
 		bool span = on_span(w);

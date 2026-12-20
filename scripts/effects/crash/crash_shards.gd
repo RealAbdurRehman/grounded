@@ -14,7 +14,6 @@ enum Matter {
 	GLASS,
 	CLEAR_LENS,
 	RED_LENS,
-	AMBER_LENS,
 	PLASTIC,
 	PAINT,
 	METAL,

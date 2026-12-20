@@ -191,7 +191,6 @@ float outside_of(vec3 at, vec3 size) {
 void fragment() {
 	float rim = dot(disc, disc);
 	if (rim >= EDGE * EDGE) discard;
-	
 
 	vec4 noise = texture(noise_tex, noise_uv);
 	vec2 swirl = noise.gb * 2.0 - 1.0;

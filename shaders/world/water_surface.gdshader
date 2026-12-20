@@ -25,6 +25,7 @@ uniform vec3 foam_color : source_color = vec3(0.9, 0.94, 0.96);
 uniform vec3 sun_light = vec3(2.0, 2.2, 2.45);
 uniform vec3 sky_top : source_color = vec3(0.2, 0.42, 0.76);
 uniform vec3 sky_horizon : source_color = vec3(0.7, 0.8, 0.92);
+
 uniform float refraction = 0.09;
 uniform float window_eta = 1.22;
 uniform float caustics = 1.4;
@@ -149,6 +150,7 @@ void fragment() {
 		slope += wave_tile(chop_map, tile_m.z, tile_turn.z, swirl, flow, beat).rg
 				* weight.z * (1.0 - smoothstep(14.0, 60.0, away));
 	}
+
 	slope *= 1.0 + clamp(broad.b * 9.0, -0.2, 0.35);
 
 	vec2 at = ripple_uv(base);

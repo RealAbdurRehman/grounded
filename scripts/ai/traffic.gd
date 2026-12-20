@@ -8,6 +8,7 @@ const RAILS_EVERY: int = 2
 const SORT_EVERY: int = 30
 
 const RAILS_MARGIN_M: float = 25.0
+
 const SPAWN_CLEAR_M: float = 11.0
 const SPAWN_CLEAR_S: float = 2.5
 const SPAWN_AWAY_M: float = 25.0
@@ -16,6 +17,7 @@ const SPAWN_TRIES: int = 120
 const SPAWN_SPEED_SHARE: float = 0.35
 const LEAST_LANE_M: float = 14.0
 const SPAWN_END_M: float = 4.0
+
 const WRECK_CLEAR_M: float = 120.0
 const REJOIN_REACH_M: float = 40.0
 
@@ -24,15 +26,12 @@ const SIGHT_MAX_M: float = 110.0
 
 const PARKED_MPS: float = 0.4
 
-const LABEL_HEIGHT_M: float = 1.8
-
 const PARK_ROOM_AHEAD_M: float = 30.0
 
 const CIRCLE_AFTER_S: float = 6.0
 const STANDOFF_AFTER_S: float = 3.0
 
 const ROUND_AFTER_SHARE: float = 0.3
-
 
 @export_range(0, 64) var car_count: int = 12
 
@@ -47,8 +46,6 @@ const ROUND_AFTER_SHARE: float = 0.3
 
 @export_range(30.0, 500.0, 5.0) var full_physics_m: float = 90.0
 
-@export var use_dirt_roads: bool = false
-
 @export_group("Drivers")
 @export_range(0.0, 100.0, 1.0) var careful_share: float = 15.0
 @export_range(0.0, 100.0, 1.0) var calm_share: float = 33.0
@@ -56,8 +53,6 @@ const ROUND_AFTER_SHARE: float = 0.3
 @export_range(0.0, 100.0, 1.0) var reckless_share: float = 12.0
 @export_range(0.0, 100.0, 1.0) var distracted_share: float = 10.0
 @export_range(0.0, 100.0, 1.0) var racer_share: float = 8.0
-
-@export var show_driver_styles: bool = false
 
 @export_group("Paint")
 @export var paint_materials: Array[String] = [
@@ -89,7 +84,6 @@ var _models: Array[AICarModel] = []
 var _visuals: Array[AITrafficVisuals] = []
 var _of_model: Dictionary = { }
 var _colors: Dictionary = { }
-var _labels: Dictionary = { }
 
 var _road: TrafficRoad
 var _junctions: TrafficJunctions
@@ -124,7 +118,7 @@ func _ready() -> void:
 
 		return
 
-	map = RoadMap.build(managers[0], use_dirt_roads)
+	map = RoadMap.build(managers[0])
 	if map.roads.is_empty():
 		push_warning("Traffic found no road lanes to drive on.")
 
@@ -161,7 +155,6 @@ func _exit_tree() -> void:
 		effects.release()
 
 	drivers.clear()
-	_labels.clear()
 	_junctions.clear()
 
 	if map != null:
@@ -190,7 +183,6 @@ func set_count(count: int) -> void:
 		effects.forget(driver.car, drivers)
 		_of_model.erase(driver.car)
 		_colors.erase(driver.car)
-		_labels.erase(driver.car)
 		driver.car.queue_free()
 
 	var tries: int = 0
@@ -366,33 +358,9 @@ func _process(_delta: float) -> void:
 	for driver in drivers:
 		var car: AICar = driver.car
 		_visuals[_of_model[car]].show_car(car, _colors[car], eye)
-		_label(driver)
 
 	for visuals in _visuals:
 		visuals.end()
-
-
-func _label(driver: AIDriver) -> void:
-	var label: Label3D = _labels.get(driver.car)
-
-	if not show_driver_styles:
-		if label != null:
-			label.queue_free()
-			_labels.erase(driver.car)
-
-		return
-
-	if label == null:
-		label = Label3D.new()
-		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		label.no_depth_test = true
-		label.pixel_size = 0.007
-		label.outline_size = 8
-		label.position = Vector3(0.0, LABEL_HEIGHT_M, 0.0)
-		driver.car.add_child(label)
-		_labels[driver.car] = label
-
-	label.text = AIPersonality.NAMES[driver.persona.style] + driver.doing()
 
 
 func _sort(driver: AIDriver, focus: Vector3) -> void:

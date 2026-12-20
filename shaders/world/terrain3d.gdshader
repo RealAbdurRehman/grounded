@@ -52,16 +52,9 @@ void vertex() {
 	if (!(CAMERA_VISIBLE_LAYERS == _mouse_layer) && (hole || (_background_mode == 0u && is_none_bg(UV)))) {
 		v_vertex.x = 0. / 0.;
 	} else {
-		float h;
-		if (scale < _vertex_spacing) {
-			h = interpolated_height(UV);
-		} else {
-			ivec3 coord_a = get_index_coord(start_pos);
-			ivec3 coord_b = get_index_coord(end_pos);
-			h = mix(texelFetch(_height_maps, coord_a, 0).r, texelFetch(_height_maps, coord_b, 0).r, vertex_lerp);
-		}
-
-		v_vertex.y = h;
+		ivec3 coord_a = get_index_coord(start_pos);
+		ivec3 coord_b = get_index_coord(end_pos);
+		v_vertex.y = mix(texelFetch(_height_maps, coord_a, 0).r, texelFetch(_height_maps, coord_b, 0).r, vertex_lerp);
 	}
 
 	if (rut_body > 0 && v_vertex.x == v_vertex.x && under_rut(v_vertex)) {

@@ -40,7 +40,6 @@ const SINK_EASE_TO: float = 0.75
 @export_group("Solver")
 @export_range(0.0, 1.0, 0.05) var spin_stability_weight: float = 0.75
 
-
 @export_group("Mesh")
 @onready var visual_mesh: MeshInstance3D = get_node_or_null("Mesh")
 
@@ -544,6 +543,7 @@ func update_wheel(
 
 	if absf(kappa_now) > 0.001:
 		force_slope = maxf(force_slope, spin_stability_weight * f_now.x / kappa_now)
+
 	var stiffness_w: float = force_slope * radius / speed_denominator
 
 	var implicit_inertia: float = inertia + delta * radius * stiffness_w

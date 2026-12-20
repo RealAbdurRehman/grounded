@@ -425,6 +425,7 @@ func _spectrum() -> ImageTexture:
 				var n := Vector2i(x, y)
 				if n.x >= int(FFT_SIZE / 2.0):
 					n.x -= FFT_SIZE
+
 				if n.y >= int(FFT_SIZE / 2.0):
 					n.y -= FFT_SIZE
 

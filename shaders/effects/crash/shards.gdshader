@@ -4,9 +4,8 @@ render_mode cull_back, skip_vertex_transform;
 #include "res://shaders/common/display.gdshaderinc"
 #include "res://shaders/effects/crash/shard_motion.gdshaderinc"
 
-const int PLASTIC = 4;
-const int PAINT = 5;
-const int METAL = 6;
+const int PAINT = 4;
+const int METAL = 5;
 
 uniform float paint_light = 1.05;
 

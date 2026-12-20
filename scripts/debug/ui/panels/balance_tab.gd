@@ -41,6 +41,7 @@ func _diagram() -> void:
 		total += load_n
 		if i < 2:
 			front += load_n
+
 		if i % 2 == 0:
 			left += load_n
 

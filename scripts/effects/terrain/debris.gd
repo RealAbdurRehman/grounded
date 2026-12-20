@@ -31,7 +31,6 @@ const TUFT_SEGMENTS: int = 3
 const REACH_M: float = 30.0
 const BOUNDS_INTERVAL_S: float = 0.25
 
-
 static var _meshes: Array[ArrayMesh] = []
 
 var _piles: Array[EffectPile] = []

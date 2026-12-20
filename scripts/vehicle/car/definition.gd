@@ -32,7 +32,6 @@ extends Resource
 
 @export var collision: CarCollision
 
-@export_range(0.0, 1.0, 0.01) var body_bounce: float = 0.0
 @export_range(0.0, 1.0, 0.01) var body_friction: float = 0.2
 
 @export_group("Damage")
@@ -96,7 +95,6 @@ extends Resource
 @export var frontal_area_m2: float = 2.2
 
 @export_group("Player")
-@export var assists: AssistsConfig
 @export var automatic: bool = false
 
 @export var rolling_resistance: float = 0.012

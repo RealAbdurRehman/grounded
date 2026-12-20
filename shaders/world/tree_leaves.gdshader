@@ -1,6 +1,3 @@
-// Copyright © 2026 CosmonautFrog - MIT License
-
-// Two sided leaf cards that keep the CosmoTreeGen canopy normals on both faces.
 shader_type spatial;
 render_mode cull_disabled;
 

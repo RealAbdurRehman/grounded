@@ -44,11 +44,13 @@ var rpm: float = 0.0
 var level: float = 1.0
 
 var _starter: AudioStreamPlayer
+
 var _t: float = 0.0
 var _from: float = 0.0
 var _die_s: float = WATER_DIE_S
 var _hard: bool = false
 var _last_rpm: float = 0.0
+
 var _chop: float = 1.0
 var _chop_shown: float = 1.0
 var _chop_s: float = 0.0
@@ -129,6 +131,7 @@ func _begin_dying(hard: bool) -> void:
 	active = true
 	_hard = hard
 	_die_s = HARD_DIE_S if hard else WATER_DIE_S
+
 	_t = 0.0
 	_chop_s = 0.0
 	_chop = 1.0

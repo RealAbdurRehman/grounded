@@ -14,7 +14,6 @@ const ROLLING_FACTOR_MAX: float = 1.8
 ## Grip never drops below this fraction, no matter the temperature.
 const GRIP_FACTOR_MIN: float = 0.4
 
-
 ## The temperature stays between these.
 const MIN_TEMP_C: float = -80.0
 const MAX_TEMP_C: float = 300.0
@@ -31,13 +30,11 @@ const MAX_HEAT_W: float = 500000.0
 ## Air speed cap.
 const MAX_AIR_SPEED_MPS: float = 150.0
 
-
 ## Current tread temperature.
 var tread_c: float = 20.0
 
 ## Current core temperature.
 var core_c: float = 20.0
-
 
 ## The temperature of the air inside the tire.
 var cavity_c: float = 20.0

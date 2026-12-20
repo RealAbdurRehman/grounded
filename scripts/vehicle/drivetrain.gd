@@ -6,7 +6,6 @@ enum TransmissionType {
 	AUTOMATIC,
 }
 
-
 ## Prevents the gearbox rapidly shifting back and forth.
 const AUTO_HYSTERESIS: float = 1.08
 
@@ -73,6 +72,7 @@ func _process(delta: float) -> void:
 func get_current_ratio() -> float:
 	if is_shifting:
 		return 0.0
+
 	return config.gear_ratios[current_gear_index]
 
 
@@ -439,6 +439,7 @@ func _gear_allowed(target_index: int) -> bool:
 	var ratio: float = config.gear_ratios[target_index]
 	if ratio < 0.0 and _forward_speed > config.selector_max_speed:
 		return false
+
 	if ratio > 0.0 and _forward_speed < -config.selector_max_speed:
 		return false
 

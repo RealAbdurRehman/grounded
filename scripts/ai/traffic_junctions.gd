@@ -59,6 +59,7 @@ func stop_distance(driver: AIDriver, delta: float) -> float:
 
 		if lane.junction == null or ahead <= 0.0:
 			continue
+
 		if start > reach:
 			break
 
@@ -102,10 +103,12 @@ func _ask(driver: AIDriver, lane: RoadMap.Lane) -> Claim:
 
 	if not _claims.has(driver):
 		_claims[driver] = []
+
 	_claims[driver].append(claim)
 
 	if not _on_lane.has(lane.junction):
 		_on_lane[lane.junction] = []
+
 	_on_lane[lane.junction].append(claim)
 
 	return claim

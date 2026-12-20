@@ -15,6 +15,7 @@ const OVERTAKE_MOST_MPS: float = 28.0
 const OVERTAKE_PAST_M: float = 13.0
 const OVERTAKE_BEFORE_M: float = 10.0
 const OVERTAKE_BEND_SHARE: float = 0.6
+
 const SLOT_M: float = 16.0
 const ONCOMING_MPS: float = 11.0
 
@@ -45,6 +46,7 @@ const ROUND_PAST_M: float = 7.0
 const ROUND_STUCK_S: float = 4.0
 const ROUND_BACK_M: float = 5.0
 const ROUND_ITS_SIDE_M: float = 1.0
+
 const MOVED_OFF_MPS: float = 2.0
 
 var _road: TrafficRoad
@@ -165,7 +167,7 @@ func tailgate(
 func _peek_side(driver: AIDriver) -> float:
 	var lane: RoadMap.Lane = driver.route[0]
 	var coming: Array = driver.next_junction()
-	if lane.junction != null or lane.loose or (not coming.is_empty() and coming[1] < ABORT_JUNCTION_M):
+	if lane.junction != null or (not coming.is_empty() and coming[1] < ABORT_JUNCTION_M):
 		return 0.0
 
 	if lane.left != null:

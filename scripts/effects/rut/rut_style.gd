@@ -56,27 +56,6 @@ func sinkage_m(load_n: float, width_m: float, radius_m: float, patch_m: float) -
 	return depth
 
 
-func send(material: ShaderMaterial) -> void:
-	material.set_shader_parameter("tread_m", tread_m)
-	material.set_shader_parameter("lumps_m", lumps_m)
-
-	material.set_shader_parameter("floor_tint", floor_tint)
-	material.set_shader_parameter("berm_tint", berm_tint)
-
-	material.set_shader_parameter("floor_gloss", floor_gloss)
-	material.set_shader_parameter("flatten", flatten)
-	material.set_shader_parameter("relief", relief)
-
-	material.set_shader_parameter("shadow_tint", shadow_tint)
-	material.set_shader_parameter("scatter", scatter)
-
-	material.set_shader_parameter("water_depth_m", water_depth_m)
-	material.set_shader_parameter("tear", tear)
-	material.set_shader_parameter("slide_only", slide_only)
-
-	material.set_shader_parameter("soil_tex", DIRT_ALBEDO)
-
-
 static func gravel() -> RutStyle:
 	var style := RutStyle.new()
 

@@ -54,6 +54,7 @@ func step(wheel: Wheel, delta: float) -> void:
 
 	if area > _heated_area_m2 and _heated_area_m2 > 0.0:
 		_skin_rise_k *= _heated_area_m2 / area
+
 	_heated_area_m2 = area
 
 	var skin_c: float = wheel.thermal.tread_c + _skin_rise_k

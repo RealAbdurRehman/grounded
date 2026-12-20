@@ -142,6 +142,7 @@ void vertex() {
 	if (apron == 0) {
 		at += (step(vec2(0.999), uv) - step(uv, vec2(0.001))) * seam;
 	}
+
 	tile_uv = (at - origin.xz) / TILE_M;
 	v_apron = apron > 0 ? 1.0 : 0.0;
 

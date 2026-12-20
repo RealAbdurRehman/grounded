@@ -22,8 +22,6 @@ var time_s: float = 0.0
 var gusts: Array[Dictionary] = []
 
 var _rng := RandomNumberGenerator.new()
-var _built_seed: int = -1
-
 var _wave: PackedVector2Array = PackedVector2Array()
 var _weight: PackedFloat32Array = PackedFloat32Array()
 var _phase: PackedFloat32Array = PackedFloat32Array()
@@ -44,9 +42,6 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if config.random_seed != _built_seed:
-		_build_waves()
-
 	time_s += delta
 	_wander_clock += delta / maxf(config.wander_time_s, 1.0)
 
@@ -263,12 +258,7 @@ func _wander(offset: int) -> float:
 
 
 func _build_waves() -> void:
-	_built_seed = config.random_seed
-
-	if config.random_seed == 0:
-		_rng.randomize()
-	else:
-		_rng.seed = config.random_seed
+	_rng.randomize()
 
 	_wave = PackedVector2Array()
 	_weight = PackedFloat32Array()

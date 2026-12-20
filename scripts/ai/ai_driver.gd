@@ -58,11 +58,13 @@ const PASS_RATE_MPS: float = 1.6
 const PASS_SPEED_MPS: float = 5.0
 const ROUND_BOLD_MPS: float = 3.0
 const ROUND_SHIFT_MPS: float = 4.0
+
 const BACK_THROTTLE: float = 0.35
 const BACK_MPS: float = 1.8
 const BACK_STOPS_MPS2: float = 6.0
 const ROLLING_BACK_MPS: float = 0.5
 const BACK_MOST_S: float = 3.0
+
 const SWERVE_M: float = 1.8
 const SWERVE_RATE_MPS: float = 4.5
 
@@ -148,16 +150,19 @@ func start(lane: RoadMap.Lane, at: float) -> void:
 	s = at
 	lost = false
 	needs_road = false
+
 	held_s = 0.0
 	blocked_s = 0.0
 	passing = 0.0
 	passing_to = 0.0
 	blocker = null
 	_forget_pass()
+
 	park = Park.NONE
 	_stuck_s = 0.0
 	wanted_accel = 0.0
 	car.reversing = false
+
 	extend()
 	_room = _room_wanted()
 
@@ -168,12 +173,14 @@ func calm_down() -> void:
 	_mood_s = 0.0
 	_stunned_s = 0.0
 	_reverse_s = 0.0
+
 	_forget_pass()
 	brake_check_s = 0.0
 	startle_s = 0.0
 	gawk_s = 0.0
 	_launch_s = 0.0
 	_slide_s = 0.0
+
 	car.rear_grip = 1.0
 	car.stopped_hard = false
 
@@ -225,6 +232,7 @@ func think(delta: float, gap_m: float, lead_mps: float, stop_m: float) -> void:
 	var overtaking: bool = passed != null
 	if overtaking:
 		accel *= OVERTAKE_PULL
+
 	if tailgating:
 		headway *= TAILGATE_SHARE
 
@@ -259,6 +267,7 @@ func think(delta: float, gap_m: float, lead_mps: float, stop_m: float) -> void:
 			wanted,
 			free + _hold_back(speed, gap_m, lead_mps, persona.gap_m, headway, accel, braking),
 		)
+
 	if stop_m < INF:
 		wanted = minf(
 			wanted,
@@ -332,6 +341,7 @@ func drive(delta: float, space: PhysicsDirectSpaceState3D) -> void:
 		var rate: float = shift_mps
 		if rate == OVERTAKE_SHIFT_MPS:
 			rate = minf(rate, PASS_RATE_MPS * 0.4 + absf(car.speed_mps) * SHIFT_PER_MPS)
+
 		passing = move_toward(passing, passing_to, rate * delta)
 
 	peek = move_toward(peek, peek_to, PEEK_RATE_MPS * delta)
@@ -372,6 +382,7 @@ func drive(delta: float, space: PhysicsDirectSpaceState3D) -> void:
 	var look: float = clampf(LOOK_BASE_M + car.speed_mps * LOOK_PER_MPS, LOOK_BASE_M, LOOK_MAX_M)
 	var target: Vector3 = car.global_transform.affine_inverse() * point_ahead(look)
 	var reach: float = maxf(target.x * target.x + target.z * target.z, 1.0)
+
 	var lock: float = car.model.max_steer_rad
 	var slip: float = car.speed_mps / UNDERSTEER_MPS
 	var angle: float = clampf(
@@ -379,6 +390,7 @@ func drive(delta: float, space: PhysicsDirectSpaceState3D) -> void:
 		-lock,
 		lock,
 	)
+
 	car.steer = angle
 	car.handbrake = 0.0
 	car.stopped_hard = park == Park.PARKED or _stunned_s > 0.0 or car.wear >= BROKEN_WEAR
@@ -442,49 +454,12 @@ func is_broken() -> bool:
 	return car.wear >= BROKEN_WEAR
 
 
-func doing() -> String:
-	if is_broken():
-		return " - broken down"
-
-	if mood == Mood.CHASING:
-		return " - chasing you"
-
-	if mood == Mood.FLEEING:
-		return " - fleeing"
-
-	if is_stunned():
-		return " - stopped"
-
-	if park != Park.NONE:
-		return " - parking"
-
-	if brake_check_s > 0.0:
-		return " - brake checking"
-
-	if gawk_s > 0.0:
-		return " - looking"
-
-	if backing_m > 0.0:
-		return " - backing up"
-
-	if skirting != null:
-		return " - going around"
-
-	if passing_to != 0.0:
-		return " - overtaking"
-
-	if tailgating:
-		return " - tailgating"
-
-	return ""
-
-
 func wants_to_park() -> bool:
 	return (
 		persona.parks and park == Park.NONE and _park_s <= 0.0 and mood == Mood.NORMAL
 		and route[0].junction == null and route[0].right == null and passing_to == 0.0
 		and route[0].length - s > PARK_ROOM_M + 6.0 and car.speed_mps > 3.0 and not is_stunned()
-		and not is_raised() and not route[0].loose
+		and not is_raised()
 	)
 
 
@@ -753,6 +728,7 @@ func start_pass(length_m: float, speed_mps: float, aside: float = -PASS_WIDTH_M)
 	passed = null
 	skirting = null
 	aborting = false
+
 	passing_to = aside
 	pass_left_m = length_m
 	pass_mps = speed_mps
@@ -781,6 +757,7 @@ func end_pass() -> void:
 		shift_mps = PASS_RATE_MPS
 	elif passed != null:
 		shift_mps = OVERTAKE_SHIFT_MPS
+
 	passed = null
 	skirting = null
 	aborting = false
@@ -809,4 +786,5 @@ func change_lane(lane: RoadMap.Lane, at: float) -> void:
 	passing_to = 0.0
 	shift_mps = PASS_RATE_MPS
 	blocked_s = 0.0
+
 	extend()

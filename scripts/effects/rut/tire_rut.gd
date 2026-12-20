@@ -126,8 +126,8 @@ func _follow(trail: Trail, wheel: Wheel, delta: float) -> void:
 
 	var style: RutStyle = wheel.surface.rut
 	var ground: RutLayers.Ground = null
-	if style != null and not wheel.ground_body() is RigidBody3D:
-		ground = layers.ground_for(wheel.ground_body(), style)
+	if style != null:
+		ground = layers.ground_for(wheel.ground_body())
 
 	if ground == null:
 		_sink_toward(wheel, 0.0, 0.0, delta)

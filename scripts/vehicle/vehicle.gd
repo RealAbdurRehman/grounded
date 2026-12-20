@@ -7,8 +7,6 @@ const GEAR_HOLD_FADE: float = 0.02
 ## Wheels this far apart are on different axles.
 const AXLE_GAP_M: float = 0.3
 
-const PLAYER_WHEEL_LIMIT: int = 8
-
 const OBSTACLE_STEER_FILTER_S: float = 0.05
 
 const LINE_LOCK_START_MPS: float = 1.5
@@ -44,7 +42,6 @@ class WheelPair extends RefCounted:
 @export var config: ChassisConfig
 
 @export_group("Wheels")
-@export var is_player_built: bool = false
 
 @export_group("References")
 @export var engine_node: VehicleEngine
@@ -267,6 +264,7 @@ func _handle_inputs(delta: float) -> void:
 	var pedal_rate: float = config.brake_pedal_rate
 	if brake_target < brake_input:
 		pedal_rate *= 3.0
+
 	brake_input = move_toward(brake_input, brake_target, delta * pedal_rate)
 
 	var handbrake_target: float = _action_strength("handbrake")
@@ -348,10 +346,6 @@ func _spin_settle_torque_nm(wheel: Wheel) -> float:
 func _find_wheels() -> void:
 	wheels.clear()
 	_collect_wheels(self)
-
-	if is_player_built and wheels.size() > PLAYER_WHEEL_LIMIT:
-		while wheels.size() > PLAYER_WHEEL_LIMIT:
-			wheels.pop_back().queue_free()
 
 	for w in wheels:
 		w.mass_fraction = 1.0 / float(wheels.size())
@@ -454,6 +448,7 @@ func _cache_steering_geometry() -> void:
 	var pivot_z: float = 0.0
 	for w in pivot_from:
 		pivot_z += to_local(w.global_position).z
+
 	pivot_z /= float(pivot_from.size())
 
 	_steer_lever_m.clear()
@@ -477,6 +472,7 @@ func _cache_steering_geometry() -> void:
 		var axle: Array = axles[w.axle_index]
 		for other: Wheel in axle:
 			mid_x += to_local(other.global_position).x
+
 		mid_x /= float(axle.size())
 
 		_steer_x_offset[w] = to_local(w.global_position).x - mid_x
@@ -488,6 +484,7 @@ func _cache_steering_geometry() -> void:
 
 	if _steer_reference_lever_m == 0.0:
 		_steer_reference_lever_m = 1.0
+
 	_steer_reference_lever_m = absf(_steer_reference_lever_m)
 
 	_wheelbase_m = maxf(wheelbase, 0.5)
@@ -676,7 +673,7 @@ func _update_drivetrain_and_wheels(delta: float) -> void:
 	var target_engine_rpm: float = drivetrain_node.calculate_target_engine_rpm(driveline_speed)
 	var engine_torque: float = engine_node.update_engine(
 		delta,
-		assists.filter_throttle(throttle_input) * _speed_limit_scale(forward_speed),
+		assists.filter_throttle(throttle_input),
 		target_engine_rpm,
 		drivetrain_node.is_clutch_engaged(),
 		drivetrain_node.is_shifting,
@@ -723,13 +720,6 @@ func _update_drivetrain_and_wheels(delta: float) -> void:
 		w.update_squash(self, delta)
 
 	obstacles.solve(self, wheels, delta)
-
-
-func _speed_limit_scale(forward_speed: float) -> float:
-	if config.speed_limit_kmh <= 0.0:
-		return 1.0
-
-	return clampf((config.speed_limit_kmh - absf(forward_speed) * 3.6) * 0.5, 0.0, 1.0)
 
 
 func _update_gear_hold() -> void:

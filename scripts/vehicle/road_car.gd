@@ -64,11 +64,13 @@ func fit_damage(
 	wheel_damage = WheelDamage.new(self, wheels, deformer)
 	if definition != null:
 		wheel_damage.use_definition(definition)
+
 	deformer.crashed.connect(wheel_damage.on_crash)
 
 	crash_effects = CrashEffects.new(self, shared_shards)
 	if paint.a > 0.0:
 		crash_effects.use_paint(paint)
+
 	host.add_child(crash_effects)
 	deformer.crashed.connect(crash_effects.on_crash)
 

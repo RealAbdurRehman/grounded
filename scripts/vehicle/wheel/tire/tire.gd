@@ -93,6 +93,7 @@ extends Resource
 @export_range(0.0, 0.6, 0.01) var grip_loss_at_window: float = 0.10
 
 @export_subgroup("Rolling Resistance")
+
 ## How much colder temperatures increase rolling resistance.
 @export_range(0.0, 0.02, 0.0005) var rolling_resistance_per_c: float = 0.006
 
@@ -100,6 +101,7 @@ extends Resource
 @export_range(0.0, 120.0, 1.0) var reference_temp_c: float = 40.0
 
 @export_subgroup("Heat")
+
 ## How much tire flexing heat goes into the tread instead of the tires body.
 @export_range(0.0, 1.0, 0.01) var hysteresis_tread_share: float = 0.59
 
@@ -107,6 +109,7 @@ extends Resource
 @export_range(0.0, 1.0, 0.05) var sliding_heat_share: float = 0.5
 
 @export_subgroup("Heat Capacity and Cooling")
+
 ## How much heat the tire body absorbs.
 @export_range(100.0, 200000.0, 100.0) var core_heat_capacity_j_k: float = 14000.0
 
@@ -149,6 +152,7 @@ extends Resource
 @export_range(0.0, 0.5, 0.01) var structural_stiffness_share: float = 0.15
 
 @export_subgroup("Effects")
+
 ## How strongly pressure changes rolling resistance.
 @export_range(0.0, 1.5, 0.05) var rolling_pressure_power: float = 0.55
 
@@ -177,6 +181,7 @@ extends Resource
 @export_range(0.0, 10000.0, 1.0) var wear_rate_scale: float = 1.0
 
 @export_subgroup("Effects")
+
 ## Tread depth where the effects max out.
 @export_range(1.0, 6.0, 0.5) var measured_tread_mm: float = 3.0
 
@@ -327,6 +332,7 @@ func compute_fx(slip_ratio: float, fz: float) -> float:
 
 	var mu: float = _get_peak_mu(fz)
 	var D_scaled: float = mu * fz * long_D
+
 	return _pacejka(slip_ratio, long_B, long_C, D_scaled, long_E)
 
 
@@ -349,6 +355,7 @@ func compute_fy(slip_angle_rad: float, fz: float) -> float:
 
 	var mu: float = _get_peak_mu(fz)
 	var D_scaled: float = mu * fz * lat_D
+
 	return _pacejka(slip_angle_rad, lat_B, lat_C, D_scaled, lat_E)
 
 

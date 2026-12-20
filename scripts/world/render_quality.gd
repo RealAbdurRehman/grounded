@@ -14,6 +14,7 @@ const SETTLE_S: float = 2.5
 const RETRY_AFTER_S: float = 60.0
 const USEFUL_GAIN_MS: float = 0.6
 const AIM_SHARE: float = 0.9
+
 const MIPMAP_BIAS_SHARE: float = 0.5
 
 const SHADOW_DISTANCE_M: float = 70.0
@@ -22,9 +23,11 @@ var scale: float = 1.0
 
 var _target_ms: float = 16.7
 var _smooth_ms: float = 16.7
+
 var _slow_s: float = 0.0
 var _calm_s: float = 0.0
 var _settle_s: float = 0.0
+
 var _before_ms: float = 0.0
 var _floor: float = LOWEST_SCALE
 var _ceiling: float = 1.0
@@ -86,6 +89,7 @@ func _process(delta: float) -> void:
 		_settle_s -= delta
 		_slow_s = 0.0
 		_calm_s = 0.0
+
 		return
 
 	if _judge:
@@ -94,6 +98,7 @@ func _process(delta: float) -> void:
 			_floor = minf(scale + STEP, 1.0)
 			_retry_s = RETRY_AFTER_S
 			_apply(_floor)
+
 			return
 
 	_raised_s += delta

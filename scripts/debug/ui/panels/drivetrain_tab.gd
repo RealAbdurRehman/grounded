@@ -87,6 +87,7 @@ func _build() -> void:
 
 	var front_diff: Callable = func() -> DifferentialConfig:
 		return vehicle.drivetrain_node.config.front_differential
+
 	var rear_diff: Callable = func() -> DifferentialConfig:
 		return vehicle.drivetrain_node.config.rear_differential
 

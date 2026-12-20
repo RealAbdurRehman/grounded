@@ -274,6 +274,7 @@ func _read_shape() -> void:
 		var order := PackedInt32Array()
 		if arrays[Mesh.ARRAY_INDEX] != null:
 			order = arrays[Mesh.ARRAY_INDEX]
+
 		if order.is_empty():
 			order = PackedInt32Array(range(points.size()))
 

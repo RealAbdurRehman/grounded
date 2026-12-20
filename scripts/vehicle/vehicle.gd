@@ -175,6 +175,7 @@ func _ready() -> void:
 	tire_rut = TireRut.new(self)
 
 	add_child(CarAudio.new(self))
+	add_child(MinimapHud.new())
 
 
 func _process(_delta: float) -> void:

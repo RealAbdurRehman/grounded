@@ -232,25 +232,17 @@ func _process(delta: float) -> void:
 
 	_update_hud()
 	if _hud.visible:
-		_push_hud(speed_kmh, gear, second, drivetrain.is_shifting, shift_light)
+		_push_hud(speed_kmh, gear, drivetrain.is_shifting, _shift_level)
 
 	if _status != null:
 		_status.step(delta)
 
 
-func _push_hud(
-	speed_kmh: float,
-	gear: String,
-	second: int,
-	shifting: bool,
-	shift_light: float,
-) -> void:
+func _push_hud(speed_kmh: float, gear: String, shifting: bool, shift_light: float) -> void:
+	_hud.show_reading(int(roundf(speed_kmh)), gear, shifting)
+
 	var m: ShaderMaterial = _hud.material
 	m.set_shader_parameter(&"rpm_shown", _rpm_shown)
-	m.set_shader_parameter(&"speed_digits", int(roundf(speed_kmh)))
-	m.set_shader_parameter(&"gear_cell", GaugeFace.GLYPHS.find(gear[0]))
-	m.set_shader_parameter(&"gear_second", second)
-	m.set_shader_parameter(&"gear_dim", 1.0 if shifting else 0.0)
 	m.set_shader_parameter(&"shift_light", shift_light)
 	m.set_shader_parameter(&"shift_heat", _shift_heat)
 	m.set_shader_parameter(&"temp_frac", _temp_frac)

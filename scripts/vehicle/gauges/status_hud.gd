@@ -5,14 +5,17 @@ const HEIGHT_SHARE: float = 0.26
 const DIAL_PAD_SHARE: float = 0.035
 const DRAW_LAYER: int = 5
 
-const OUTLINE_COLOR: Color = Color(0.03, 0.04, 0.05, 0.75)
+const SHADE_SHARE: float = 1.7
+const SHADE_COLOR: Color = Color(0.02, 0.03, 0.04)
+
+const OUTLINE_COLOR: Color = Color(0.95, 0.96, 0.97, 0.7)
 
 const OUTLINE_MIN_PX: float = 0.8
 const OUTLINE_PER_UNIT: float = 1.2
 const DETAIL_SHARE: float = 0.8
 
-const FILL_ALPHA_HEALTHY: float = 0.55
-const FILL_ALPHA_DAMAGED: float = 0.95
+const FILL_ALPHA_HEALTHY: float = 0.12
+const FILL_ALPHA_DAMAGED: float = 0.92
 const FILL_ALPHA_SPAN: float = 0.25
 
 const MAX_ALPHA: float = 0.9
@@ -20,20 +23,21 @@ const FADE_IN_S: float = 0.2
 const HOLD_S: float = 4.0
 const FADE_OUT_S: float = 1.2
 
-const HEALTHY: Color = Color(0.31, 0.68, 0.2)
+const HEALTHY: Color = Color(0.95, 0.96, 0.97)
 
 const RAMP_LEVELS: Array[float] = [0.0, 0.06, 0.2, 0.5, 0.9]
 const RAMP_COLORS: Array[Color] = [
 	HEALTHY,
-	Color(0.63, 0.74, 0.2),
-	Color(0.88, 0.8, 0.18),
-	Color(0.93, 0.5, 0.13),
-	Color(0.8, 0.15, 0.13),
+	Color(0.96, 0.86, 0.5),
+	Color(0.95, 0.76, 0.26),
+	Color(0.94, 0.52, 0.2),
+	Color(0.9, 0.28, 0.25),
 ]
 
 const FADE_PER_S: float = 3.0
 
 var _canvas: Control
+var _shade: GradientTexture2D
 
 var _shapes: Array[StatusShapes.Shape] = []
 var _drawn: Array[PackedVector2Array] = []
@@ -56,6 +60,20 @@ func _init() -> void:
 
 	_target.resize(CarStatus.Item.COUNT)
 	_shown.resize(CarStatus.Item.COUNT)
+
+	var gradient := Gradient.new()
+	gradient.offsets = PackedFloat32Array([0.0, 0.5, 1.0])
+	gradient.colors = PackedColorArray(
+		[Color(SHADE_COLOR, 0.42), Color(SHADE_COLOR, 0.26), Color(SHADE_COLOR, 0.0)],
+	)
+
+	_shade = GradientTexture2D.new()
+	_shade.gradient = gradient
+	_shade.fill = GradientTexture2D.FILL_RADIAL
+	_shade.fill_from = Vector2(0.5, 0.5)
+	_shade.fill_to = Vector2(1.0, 0.5)
+	_shade.width = 128
+	_shade.height = 128
 
 	_canvas = Control.new()
 	_canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -176,6 +194,9 @@ func _to_pixels(points: PackedVector2Array, unit: float) -> PackedVector2Array:
 func _paint() -> void:
 	if _drawn.is_empty():
 		return
+
+	var reach: Vector2 = _canvas.size * SHADE_SHARE
+	_canvas.draw_texture_rect(_shade, Rect2((_canvas.size - reach) * 0.5, reach), false)
 
 	for i in range(_drawn.size()):
 		if _shown[i] < 0.0:

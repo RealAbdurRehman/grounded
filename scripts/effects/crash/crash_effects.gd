@@ -487,6 +487,7 @@ func _shower(node: MeshInstance3D, push: Vector3, per_m2: float, fewest: int, mo
 		return null
 
 	var arrays: Array = node.mesh.surface_get_arrays(0)
+
 	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
 	var index: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
@@ -541,6 +542,7 @@ func _shower(node: MeshInstance3D, push: Vector3, per_m2: float, fewest: int, mo
 func _throw_whole(node: MeshInstance3D, shower: Shower) -> void:
 	var arrays: Array = node.mesh.surface_get_arrays(0)
 	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+
 	var box: AABB = node.get_aabb()
 	var middle: Vector3 = box.get_center()
 

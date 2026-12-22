@@ -20,6 +20,7 @@ class Kind extends RefCounted:
 	var model: AICarModel
 	var meshes: Array[ArrayMesh] = []
 	var names: Array[String] = []
+
 	var template: CarDeformer
 	var ready: bool = false
 

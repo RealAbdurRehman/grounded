@@ -58,6 +58,7 @@ const WARM_C: float = 88.0
 
 const IDLE_HEAT_KW: float = 7.0
 const HEAT_PER_KW: float = 0.85
+
 const BLOCK_KW_K: float = 0.04
 const BLOCK_FLOW_KW_K: float = 0.1
 
@@ -79,8 +80,10 @@ const STAT_BYPASS: float = 0.05
 const METAL_KJ_K: float = 55.0
 
 const COOLANT_KJ_K: float = 35.0
+
 const COOLANT_DRY_AT: float = 0.15
 const COOLANT_FULL_AT: float = 0.75
+
 const COOLANT_LEAK_PER_S: float = 0.012
 const COOLANT_DRAINS: float = 0.85
 
@@ -153,13 +156,16 @@ const BRAKE_DRIP_PER_S: float = 0.01
 const BRAKE_FULL_AT: float = 0.5
 
 const SLOW_SHIFT: float = 3.0
+
 const POP_FROM: float = 0.7
 const POP_PER_S: float = 0.8
+
 const RESELECT_S: float = 0.6
 
 const AXLE_YIELD_N: float = 50000.0
 const AXLE_BREAK_N: float = 100000.0
 const AXLE_TORQUE_NM: float = 2400.0
+
 const AXLE_WEAK_FROM: float = 0.2
 const AXLE_GRIND_PER_S: float = 0.3
 

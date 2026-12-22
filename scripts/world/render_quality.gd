@@ -2,16 +2,21 @@ extends Node
 
 const SHORTEST_TARGET_MS: float = 11.0
 const START_PIXELS: float = 3.5e6
+
 const LOWEST_SCALE: float = 0.5
 const STEP: float = 0.05
+
 const FIXED_MS: float = 5.0
 
 const SLOW_RATIO: float = 1.05
 const FAST_RATIO: float = 1.02
+
 const SLOW_HOLD_S: float = 0.5
 const RAISE_AFTER_S: float = 8.0
+
 const SETTLE_S: float = 2.5
 const RETRY_AFTER_S: float = 60.0
+
 const USEFUL_GAIN_MS: float = 0.6
 const AIM_SHARE: float = 0.9
 
@@ -31,6 +36,7 @@ var _settle_s: float = 0.0
 var _before_ms: float = 0.0
 var _floor: float = LOWEST_SCALE
 var _ceiling: float = 1.0
+
 var _retry_s: float = 0.0
 var _raised_s: float = INF
 var _judge: bool = false

@@ -211,6 +211,7 @@ func _draw_garage() -> void:
 
 	var unit: float = ImGui.GetFontSize()
 	var width: float = unit * 26.0
+
 	var middle: float = (_left_w + _display.x - _right_w) * 0.5
 	var rect := Rect2(middle - width * 0.5, unit, width, 0.0)
 

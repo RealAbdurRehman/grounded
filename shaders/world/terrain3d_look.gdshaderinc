@@ -1,6 +1,5 @@
 #define COLOR_MAP_DEF vec4(1.0, 1.0, 1.0, 0.5)
 #define DIV_255 0.003921568627450
-#define DIV_1024 0.0009765625
 #define TAU_16TH -0.392699081698724
 
 #define DECODE_BLEND(control) float(control >>14u & 0xFFu) * DIV_255

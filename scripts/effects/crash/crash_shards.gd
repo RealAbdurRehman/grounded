@@ -92,6 +92,7 @@ func is_showing() -> bool:
 
 func hide_inside(boxes: Array[TireSmokeObstacles.Box]) -> void:
 	var centers := PackedVector4Array()
+
 	var axes_x := PackedVector4Array()
 	var axes_y := PackedVector4Array()
 	var axes_z := PackedVector4Array()

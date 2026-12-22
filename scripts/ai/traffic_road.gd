@@ -10,6 +10,7 @@ const DECK_M: float = 3.0
 
 const LANE_CHANGE_ROOM_M: float = 28.0
 const LANE_HALF_M: float = 2.3
+
 const CLEAR_AHEAD_M: float = 10.0
 const CLEAR_BEHIND_M: float = 9.0
 
@@ -18,6 +19,7 @@ const HOP_REACH_M: float = 60.0
 
 const MERGE_BEHIND_M: float = 6.5
 const MERGE_AHEAD_M: float = 7.0
+
 const MERGE_HALF_M: float = 1.8
 const MERGE_CLOSING_S: float = 0.8
 
@@ -26,9 +28,11 @@ const QUEUE_AHEAD_M: float = 11.0
 
 const PROBE_STEP_M: float = 2.5
 const PROBE_SWING_M: float = 7.0
+
 const PROBE_UP_M: float = 1.2
 const PROBE_DOWN_M: float = 1.2
 const PROBE_LEVEL_M: float = 0.8
+
 const PROBE_FLAT: float = 0.8
 const PROBE_WALL_M: float = 0.5
 const PROBE_SPARE_M: float = 0.35
@@ -79,6 +83,7 @@ func look(driver: AIDriver, sight: float, aside: float) -> Array:
 
 	var points: PackedVector3Array = PackedVector3Array()
 	var headings: PackedVector3Array = PackedVector3Array()
+
 	var kept: float = driver.passing_to
 	var now: float = driver.passing
 	driver.passing_to = aside
@@ -96,13 +101,16 @@ func look(driver: AIDriver, sight: float, aside: float) -> Array:
 
 	var best: float = INF
 	var best_speed: float = 0.0
+
 	var found: AICar = null
 	var body: RigidBody3D = null
+
 	var half: float = car.model.size.x * 0.5
 
 	for node: RigidBody3D in near:
 		var other := node as AICar
 		var size: Vector3 = other.model.size if other != null else Vector3(1.8, 1.4, 4.4)
+
 		var at: Vector3 = node.global_position
 		var long: Vector3 = node.global_basis.z * size.z * 0.38
 
@@ -134,6 +142,7 @@ func look(driver: AIDriver, sight: float, aside: float) -> Array:
 
 			var from: Vector3 = points[index - 1]
 			var along: Vector3 = (points[index] - from).normalized()
+
 			var offset: Vector3 = end - from
 			var forward: float = offset.dot(along)
 			var sideways: float = Vector2(
@@ -170,11 +179,10 @@ func lane_is_free(
 		driver: AIDriver,
 		lane: RoadMap.Lane,
 		bold: float = 0.0,
-		least_m: float = LANE_CHANGE_ROOM_M,
 ) -> bool:
 	var car: AICar = driver.car
 	var at: float = lane.project(car.global_position, driver.s - 6.0, 20.0)
-	if lane.length - at < least_m:
+	if lane.length - at < LANE_CHANGE_ROOM_M:
 		return false
 
 	var here: Vector3 = lane.point_at(at)
@@ -283,6 +291,7 @@ func is_drivable(driver: AIDriver, aside: float, reach_m: float) -> bool:
 	while ahead <= reach_m:
 		var found: Array = driver.where(ahead)
 		var lane: RoadMap.Lane = found[0]
+
 		var side: Vector3 = lane.direction_at(found[1]).cross(Vector3.UP)
 		var road: Vector3 = lane.point_at(found[1])
 		var middle: Vector3 = road + side * aside * minf(ahead / PROBE_SWING_M, 1.0)

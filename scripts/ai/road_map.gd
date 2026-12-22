@@ -21,6 +21,7 @@ const FAST_MPS: float = 22.0
 const MAIN_MPS: float = 16.0
 const STREET_MPS: float = 12.5
 const ONE_WAY_MPS: float = 9.0
+
 const RIGHT_TURN_MPS: float = 6.5
 const LEFT_TURN_MPS: float = 8.5
 
@@ -30,6 +31,7 @@ enum Turn { LEFT = -1, STRAIGHT = 0, RIGHT = 1 }
 class Lane extends RefCounted:
 	var id: int = 0
 	var points: PackedVector3Array = PackedVector3Array()
+
 	var run: PackedFloat32Array = PackedFloat32Array()
 	var safe: PackedFloat32Array = PackedFloat32Array()
 	var curve: PackedFloat32Array = PackedFloat32Array()
@@ -47,6 +49,7 @@ class Lane extends RefCounted:
 	var junction: Junction = null
 	var from_edge: int = 0
 	var exit: Lane = null
+
 	var turn: int = 0
 	var rank: int = 0
 
@@ -102,6 +105,7 @@ class Lane extends RefCounted:
 			var from: Vector3 = points[i]
 			var step: Vector3 = points[i + 1] - from
 			var size: float = step.length_squared()
+
 			var share: float = clampf((at - from).dot(step) / size, 0.0, 1.0) if size > 0.0001 else 0.0
 			var gap: float = at.distance_squared_to(from + step * share)
 
@@ -289,8 +293,10 @@ func _add_segment(a: Node3D, a_side: int, b: Node3D, b_side: int) -> void:
 	var finish: Array = _lanes_at(b, b_side, true)
 
 	var steps: int = maxi(ceili(from.distance_to(to) / SAMPLE_M), 2)
+
 	var wide: int = maxi(a.traffic_dir.size(), b.traffic_dir.size())
 	var width: float = maxf(a.lane_width, b.lane_width)
+
 	var both: bool = not (start[0] as Array).is_empty() and not (start[1] as Array).is_empty()
 
 	var limit: float = STREET_MPS
@@ -325,6 +331,7 @@ func _add_segment(a: Node3D, a_side: int, b: Node3D, b_side: int) -> void:
 
 			for i in range(steps + 1):
 				var t: float = float(i) / steps
+
 				var middle: Vector3 = from.bezier_interpolate(first, second, to, t)
 				var ahead: Vector3 = from.bezier_derivative(
 					first,
@@ -357,6 +364,7 @@ func _rate(lane: Lane) -> void:
 		var s: float = lane.run[i]
 		var low: float = maxf(s - BEND_SPAN_M, 0.0)
 		var high: float = minf(s + BEND_SPAN_M, lane.length)
+
 		var bending: float = INF
 
 		if high - low > 1.0:
@@ -465,6 +473,7 @@ func _add_junction(crossing: Node3D) -> void:
 func _connect(junction: Junction, from: Lane, to: Lane, edge: int, turn: int, rank: int) -> void:
 	var start: Vector3 = from.points[-1]
 	var end: Vector3 = to.points[0]
+
 	var out: Vector3 = from.direction_at(from.length)
 	var into: Vector3 = to.direction_at(0.0)
 
@@ -511,6 +520,7 @@ static func _sort_from_middle(list: Array[Lane], at: Vector3, arriving: bool) ->
 		func(a: Lane, b: Lane) -> bool:
 			var heading: Vector3 = a.direction_at(a.length if arriving else 0.0)
 			var right: Vector3 = heading.cross(Vector3.UP)
+
 			var first: Vector3 = a.points[-1] if arriving else a.points[0]
 			var second: Vector3 = b.points[-1] if arriving else b.points[0]
 

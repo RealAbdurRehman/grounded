@@ -152,6 +152,7 @@ static func sheet(
 
 		var top_a: Vector3 = _bent(rim[i], curve, thick * 0.5)
 		var top_b: Vector3 = _bent(rim[j], curve, thick * 0.5)
+
 		var low_a: Vector3 = _bent(rim[i], curve, -thick * 0.5)
 		var low_b: Vector3 = _bent(rim[j], curve, -thick * 0.5)
 
@@ -172,6 +173,7 @@ static func strip(random: RandomNumberGenerator) -> Form:
 	var sideways: float = random.randf_range(-0.45, 0.45)
 	var lift: float = random.randf_range(-0.35, 0.35)
 	var twist: float = random.randf_range(-1.3, 1.3)
+
 	var width: float = STRIP_WIDTH * random.randf_range(0.75, 1.3)
 
 	var corners: int = STRIP_PROFILE.size()

@@ -25,15 +25,19 @@ const LABELS: Dictionary = {
 const LEFT_SHARE: float = 0.085
 const COLUMN_SHARE: float = 0.3
 const RESULT_SHARE: float = 0.5
+
 const ENTRY_SHARE: float = 0.034
 const ROW_SHARE: float = 0.054
+
 const PAD_SHARE: float = 0.022
 const GAP_SHARE: float = 0.02
+
 const SHADE_SHARE: float = 1.05
 
 const TITLE_CAP_SHARE: float = 0.038
 const TEXT_CAP_SHARE: float = 0.017
 const DOT_SHARE: float = 0.0038
+
 const VALUE_ROOM: float = 5.8
 const PLACE_ROOM: float = 2.0
 
@@ -60,8 +64,10 @@ var _shine: GradientTexture2D
 
 var _title: String = ""
 var _rows: Array[StringName] = []
+
 var _row_rects: Array[Rect2] = []
 var _zone_rects: Array[Rect2] = []
+
 var _picked: int = 0
 
 var _times: Array[PackedStringArray] = []
@@ -71,11 +77,13 @@ var _own: int = 0
 var _laps_at: int = 1
 var _opponents: int = 3
 var _level: int = RaceDifficulty.Level.MEDIUM
+
 var _racing_allowed: bool = false
 
 var _prompt: String = ""
 var _flash: String = ""
 var _flash_s: float = 0.0
+
 var _shown_s: float = 0.0
 
 var _mouse_was: Input.MouseMode = Input.MOUSE_MODE_VISIBLE
@@ -362,9 +370,11 @@ func _draw_canvas() -> void:
 func _draw_panel(view: Vector2, shown: float) -> void:
 	var left: float = view.y * LEFT_SHARE
 	var wide: float = view.y * (COLUMN_SHARE if _times.is_empty() else RESULT_SHARE)
+
 	var row_tall: float = view.y * ROW_SHARE
 	var pad: float = view.y * PAD_SHARE
 	var gap: float = view.y * GAP_SHARE
+
 	var title_cap: float = view.y * TITLE_CAP_SHARE
 
 	_canvas.draw_texture_rect(
@@ -536,6 +546,7 @@ func _draw_prompt(view: Vector2, shown: float) -> void:
 
 	var key_wide: float = HudStyle.text_width("ENTER", HudStyle.FONT, key_cap) + cap * 1.2
 	var word_wide: float = HudStyle.text_width(_prompt, _slanted, cap)
+
 	var gap: float = cap * 0.85
 	var across: float = key_wide + gap + word_wide
 

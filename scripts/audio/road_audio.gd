@@ -43,15 +43,18 @@ const WET_SKID_DB: float = -20.0
 
 const SKID_FROM: float = 0.95
 const SKID_TO: float = 2.2
+
 const SLIDE_LEAST_W: float = 1500.0
 const SLIDE_FULL_W: float = 40000.0
 
 const WADE_DB: float = -12.0
 const SPRAY_DB: float = -15.0
 const WET_ROAD_DB: float = -29.0
+
 const FULL_CHURN_W: float = 60000.0
 const THRASH_FROM_W: float = 2000.0
 const THRASH_TO_W: float = 30000.0
+
 const LAPPING: float = 0.07
 const DEEP_M: float = 0.12
 
@@ -61,12 +64,14 @@ const FALLBACK_DB: float = -24.0
 
 const STRIKE_LEAST_MPS: float = 0.5
 const STRIKE_LEAST_J: float = 15.0
+
 const FULL_SPLASH_J: float = 25000.0
 const MEDIUM_SPLASH_J: float = 800.0
 const BIG_SPLASH_J: float = 4000.0
 
 const GATHER_S: float = 0.05
 const SPLASH_REST_S: float = 0.18
+
 const SPRAY_UP_SHARE: float = 0.55
 const SPLASHES_PER_SIZE: int = 3
 
@@ -75,12 +80,14 @@ const DRY_S: float = 0.8
 
 const PEBBLE_DB: float = -24.0
 const PEBBLES: int = 8
+
 const PEBBLES_PER_S: float = 9.0
 const PEBBLE_MPS: float = 16.0
 
 const THUMP_DB: float = -12.0
 const THUMP_FROM_MPS: float = 1.5
 const THUMP_FULL_MPS: float = 4.5
+
 const THUMP_REST_S: float = 0.14
 const THUMPS: int = 3
 
@@ -88,6 +95,7 @@ const SKIDS: int = 4
 
 const RISE_S: float = 0.05
 const FALL_S: float = 0.12
+
 const HEAR_FULL_M: float = 6.0
 const SILENT: float = 0.0004
 
@@ -98,18 +106,23 @@ var _wanted: Dictionary[StringName, float] = { }
 var _levels: Dictionary[StringName, float] = { }
 
 var _shots: AudioStreamPlayer
+
 var _skids: Array[AudioStream] = []
 var _splashes: Array[AudioStream] = []
 var _surges: Array[AudioStream] = []
+
 var _fallbacks: Array[AudioStream] = []
 var _pebbles: Array[AudioStream] = []
 var _thumps: Array[AudioStream] = []
 
 var _strike_j: float = 0.0
 var _strike_mps: float = 0.0
+
 var _gather_s: float = 0.0
 var _splash_rest_s: float = 0.0
+
 var _falling: Array[Vector2] = []
+
 var _dry_s: float = 0.0
 var _from_dry: bool = false
 
@@ -209,6 +222,7 @@ func _process(delta: float) -> void:
 	_pebble_mps = 0.0
 
 	var near: float = _nearness()
+
 	var fastest: float = 0.0
 	var slipping_most: float = 0.0
 	var deepest: float = 0.0

@@ -8,11 +8,13 @@ const MAX_TILES: int = 640
 const CUT_WIDE: int = 1280
 const CUT_LONG: int = 1280
 const CUT_MIDDLE: Vector2i = Vector2i(CUT_WIDE >> 1, CUT_LONG >> 1)
+
 const CUT_SLICE: int = 32
 const CUT_BODIES: int = 4
 
 const DETAIL_M: float = 28.0
 const REPLACE_M: float = 4.0
+
 const NEAR_QUADS: int = 32
 const FAR_QUADS: int = 4
 
@@ -21,6 +23,7 @@ const SLOPE_GAIN: float = 3.0
 
 const TERRAIN_TEXTURES: int = 32
 const APRON_SPACINGS: float = 1.1
+
 const MID_M: float = 5.0
 const MID_QUADS: int = 16
 
@@ -31,6 +34,7 @@ class Tile extends RefCounted:
 	var ground: Ground
 	var cell: Vector2i
 	var slot: int = 0
+
 	var data: PackedFloat32Array = PackedFloat32Array()
 	var changed: bool = false
 	var used: int = 0
@@ -57,10 +61,12 @@ static var _shared: RutLayers
 var _far_mesh: ArrayMesh = _make_grid(FAR_QUADS)
 var _apron_mesh: ArrayMesh
 var _mid_apron_mesh: ArrayMesh
+
 var _noise: ImageTexture = _make_noise()
 
 var _grounds: Dictionary[int, Ground] = { }
 var _all: Array[Ground] = []
+
 var _tiles: Array[Tile] = []
 var _changed: Array[Tile] = []
 var _cells: Dictionary[Vector2i, Array] = { }
@@ -280,6 +286,7 @@ func _place(ground: Ground, eye: Vector3) -> void:
 		var away: float = eye.distance_to(middle)
 		var is_near: bool = away < DETAIL_M
 		var is_mid: bool = is_near and away > MID_M
+
 		var mesh: MultiMesh = ground.mid if is_mid else (ground.near if is_near else ground.far)
 		var index: int = mid if is_mid else (near if is_near else far)
 
@@ -336,6 +343,7 @@ func _terrain_ground(terrain: Node3D) -> Ground:
 func _send_styles(material: ShaderMaterial, terrain: Node3D) -> void:
 	var style_a := PackedVector4Array()
 	var style_b := PackedVector4Array()
+
 	var floor_tints := PackedVector3Array()
 	var berm_tints := PackedVector3Array()
 	var shadow_tints := PackedVector3Array()
@@ -470,8 +478,10 @@ static func _make_grid(quads: int, apron: float = 0.0) -> ArrayMesh:
 
 		for region in range(areas.size()):
 			var area: Rect2 = areas[region]
+
 			var across: int = along if area.size.x >= 1.0 else 2
 			var down: int = along if area.size.y >= 1.0 else 2
+
 			var first: int = points.size()
 
 			for j in range(down + 1):
@@ -520,6 +530,7 @@ static func _make_noise() -> ImageTexture:
 
 			var east: int = heights[y * NOISE_SIZE + (x + 1) % NOISE_SIZE]
 			var west: int = heights[y * NOISE_SIZE + (x + NOISE_SIZE - 1) % NOISE_SIZE]
+
 			var south: int = heights[((y + 1) % NOISE_SIZE) * NOISE_SIZE + x]
 			var north: int = heights[((y + NOISE_SIZE - 1) % NOISE_SIZE) * NOISE_SIZE + x]
 

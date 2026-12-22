@@ -4,33 +4,41 @@ extends Node
 const MOST_CARS: int = 5
 const HEAR_M: float = 70.0
 const KEEP_M: float = 85.0
+
 const SORT_S: float = 0.25
 
 const ENGINE_DB: float = -1.0
 const ROLL_DB: float = -14.0
 const SKID_DB: float = -6.0
+
 const SKID_FROM_W: float = 5000.0
 const SKID_TO_W: float = 35000.0
 
 const RPM_SMOOTH_S: float = 0.07
 const POWER_SMOOTH_S: float = 0.08
+
 const SHIFT_CUT_S: float = 0.2
 const SHIFT_GAP_S: float = 0.5
+
 const FADE_S: float = 0.35
 
 
 class Heard extends RefCounted:
 	var car: AICar
 	var driver: AIDriver
+
 	var voice: EngineVoice
 	var roll: AudioStreamPlayer3D
 	var skid: AudioStreamPlayer3D
+
 	var surface: String = ""
 
 	var rpm: float = 800.0
 	var power: float = 0.0
+
 	var gear: int = 2
 	var shift_s: float = 0.0
+
 	var fade: float = 0.0
 	var wanted: bool = true
 

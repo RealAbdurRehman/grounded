@@ -32,7 +32,6 @@ const CAR_GROUP: StringName = &"crash_cars"
 class Part extends RefCounted:
 	var damage: float = 0.0
 
-	var last_delta_v: float = 0.0
 	var peak_delta_v: float = 0.0
 
 	var hits: int = 0
@@ -180,7 +179,6 @@ func reset() -> void:
 
 		part.damage = 0.0
 
-		part.last_delta_v = 0.0
 		part.peak_delta_v = 0.0
 
 		part.hits = 0
@@ -195,7 +193,6 @@ func _hit(part_name: String, part: Part, delta_v: float) -> bool:
 		var energy: float = delta_v * delta_v - MIN_DELTA_V_MPS * MIN_DELTA_V_MPS
 		part.damage = minf(part.damage + energy / (FULL_DELTA_V_MPS * FULL_DELTA_V_MPS), 1.0)
 
-		part.last_delta_v = delta_v
 		part.peak_delta_v = maxf(part.peak_delta_v, delta_v)
 
 		if not part.was_hit:

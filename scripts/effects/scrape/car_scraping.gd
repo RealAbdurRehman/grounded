@@ -17,8 +17,10 @@ const SPARK_RESERVE: float = 120.0
 
 const SHORTEST_PULSE_S: float = 0.025
 const LONGEST_PULSE_S: float = 0.12
+
 const QUIETEST_PULSE: float = 0.08
 const LOUDEST_PULSE: float = 2.8
+
 const SPIT_CHANCE: float = 0.04
 
 const STRAY_CHANCE: float = 0.36
@@ -65,8 +67,10 @@ const PANEL_CONTACTS: int = 6
 const PANEL_DRAG_G: float = 16.0
 
 const RIM_FLAT_FROM: float = 0.8
+
 const RIM_FROM: float = 0.6
 const RIM_FULL: float = 0.85
+
 const RIM_ROLLING_SLIP: float = 0.05
 
 const DUST_FROM_MPS: float = 2.0
@@ -116,6 +120,7 @@ var _was_spinning: Vector3 = Vector3.ZERO
 
 var _clock_s: float = 0.0
 var _ticks: int = 0
+
 var _spare_sparks: float = SPARK_RESERVE
 var _spare_burst: float = BURST_RESERVE
 

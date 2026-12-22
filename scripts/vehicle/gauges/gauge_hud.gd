@@ -14,13 +14,16 @@ const SPACING_PX: int = 1
 
 const SPEED_CAP: float = 0.34
 const SPEED_AT: Vector2 = Vector2(0.0, -0.25)
+
 const UNIT_CAP: float = 0.085
 const UNIT_AT: Vector2 = Vector2(0.0, 0.03)
 
 const GEAR_CAP: float = 0.115
 const GEAR_AT: Vector2 = Vector2(0.0, 0.31)
+
 const KEY_SIZE: Vector2 = Vector2(0.27, 0.23)
 const KEY_ROUND: float = 0.07
+
 const SHIFT_DIM: float = 0.35
 
 const NUMBER_CAP: float = 0.095

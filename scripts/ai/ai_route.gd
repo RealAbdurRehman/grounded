@@ -4,13 +4,16 @@ extends RefCounted
 enum Park { NONE, PULLING_IN, PARKED, LEAVING }
 
 const PEEK_M: float = 0.75
+
 const ROOM_MARGIN_M: float = 0.25
 const MOST_ROOM_M: float = 0.8
+
 const ONCOMING_ROOM_M: float = 0.25
 const TIGHT_ROOM_M: float = 0.2
 const ROOM_PER_M: float = 0.12
 
 const SITS_ASIDE: float = 0.8
+
 const WAVE_M: Vector2 = Vector2(22.0, 40.0)
 const RIPPLE_M: Vector2 = Vector2(8.0, 13.0)
 const RIPPLE_SHARE: float = 0.55
@@ -21,22 +24,27 @@ const LAPSE_S: float = 2.5
 
 var car: AICar
 var persona: AIPersonality
+
 var route: Array[RoadMap.Lane] = []
 var s: float = 0.0
 
 var passing: float = 0.0
 var passing_to: float = 0.0
 var skirting: RigidBody3D = null
+
 var steady: bool = false
 var route_ahead_m: float = ROUTE_AHEAD_M
+
 var peek: float = 0.0
 var park: Park = Park.NONE
 
 var _travelled_m: float = 0.0
 var _sits: float = 0.0
+
 var _waves: Vector2 = Vector2.ZERO
 var _phases: Vector2 = Vector2.ZERO
 var _room: Vector2 = Vector2.ZERO
+
 var _lapse_s: float = 0.0
 
 
@@ -124,6 +132,7 @@ func _lane_offset(ahead: float) -> float:
 
 func _own_offset(ahead: float) -> float:
 	var at: float = _travelled_m + ahead
+
 	var swing: float = (
 		sin(at * _waves.x + _phases.x) + sin(at * _waves.y + _phases.y) * RIPPLE_SHARE
 	)

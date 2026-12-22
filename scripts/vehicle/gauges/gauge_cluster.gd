@@ -48,8 +48,10 @@ var _car: String = ""
 
 var _spot: GaugeSpot
 var _hud: GaugeHud
+
 var _status: StatusHud
 var _status_data: CarStatus
+
 var _camera: GameCamera
 
 var _material: ShaderMaterial
@@ -167,6 +169,7 @@ func _ready() -> void:
 
 func _speed_scale() -> float:
 	var drivetrain: DrivetrainConfig = _vehicle.drivetrain_node.config
+
 	var top_gear: float = absf(drivetrain.gear_ratios[drivetrain.gear_ratios.size() - 1])
 	var ratio: float = maxf(top_gear * drivetrain.final_drive_ratio, 0.1)
 	var radius: float = _vehicle.wheels[0].suspension_config.wheel_radius

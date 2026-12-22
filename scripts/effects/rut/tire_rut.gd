@@ -36,6 +36,7 @@ const STILL_MPS: float = 0.5
 const STAMP_M: float = 0.1
 const SHORT_STAMP_M: float = 0.04
 const STILL_STAMP_S: float = 0.05
+
 const DEPTH_STEP_M: float = 0.004
 const STILL_LENGTH_M: float = 0.01
 const JUMP_M: float = 1.5
@@ -64,8 +65,10 @@ class Trail extends RefCounted:
 
 	var point: Vector3
 	var depth: float = 0.0
+
 	var churn: float = 0.0
 	var pattern_m: float = 0.0
+
 	var since_s: float = 0.0
 
 	var heading: Vector3
@@ -80,12 +83,14 @@ class Contact extends RefCounted:
 
 	var forward: Vector3
 	var normal: Vector3
+
 	var moving: Vector3
 	var heading: Vector3
 
 	var speed_mps: float = 0.0
 	var rim_mps: float = 0.0
 	var spin_mps: float = 0.0
+
 	var slip_mps: float = 0.0
 	var slip: float = 0.0
 
@@ -352,6 +357,7 @@ func _stamp_still(trail: Trail) -> void:
 func _heap(trail: Trail) -> void:
 	var wheel: Wheel = _contact.wheel
 	var thrown: Vector3 = -_contact.forward * _facing()
+
 	var back: float = trail.footprint_m * 0.5 + HEAP_RADIUS_M
 	var at: Vector3 = wheel.contact_point + thrown * back
 

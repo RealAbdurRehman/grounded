@@ -4,6 +4,7 @@ extends RefCounted
 const ASK_BEYOND_M: float = 18.0
 const GIVE_WAY_LIMIT_S: float = 20.0
 const STARVED_S: float = 7.0
+
 const FULL_STOP_S: float = 0.9
 const EXIT_ROOM_M: float = 7.0
 
@@ -11,8 +12,10 @@ const EXIT_ROOM_M: float = 7.0
 class Claim extends RefCounted:
 	var driver: AIDriver
 	var lane: RoadMap.Lane
+
 	var arrives_s: float = 0.0
 	var waited_s: float = 0.0
+
 	var since: int = 0
 	var granted: bool = false
 
@@ -122,6 +125,7 @@ func _release(held: Array, claim: Claim) -> void:
 func _may_enter(claim: Claim) -> bool:
 	var junction: RoadMap.Junction = claim.lane.junction
 	var forced: bool = claim.waited_s > GIVE_WAY_LIMIT_S
+
 	var patience: float = claim.driver.persona.patience_s
 	var gives_way: float = claim.driver.yield_s()
 

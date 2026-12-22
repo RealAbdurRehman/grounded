@@ -22,6 +22,7 @@ var time_s: float = 0.0
 var gusts: Array[Dictionary] = []
 
 var _rng := RandomNumberGenerator.new()
+
 var _wave: PackedVector2Array = PackedVector2Array()
 var _weight: PackedFloat32Array = PackedFloat32Array()
 var _phase: PackedFloat32Array = PackedFloat32Array()
@@ -116,32 +117,22 @@ func turbulence_at(spot: Vector2) -> Vector2:
 	)
 
 
-func trigger_gust(peak_mps: float = -1.0, heading_deg: float = NAN) -> void:
-	var peak: float = peak_mps if peak_mps >= 0.0 else config.gust_peak_mps
-	var random_gust: bool = is_nan(heading_deg)
-
+func trigger_gust() -> void:
 	var heading: float = current_heading_deg()
-	if random_gust:
-		heading += _rng.randf_range(-config.gust_spread_deg, config.gust_spread_deg)
-	else:
-		heading = heading_deg
+	heading += _rng.randf_range(-config.gust_spread_deg, config.gust_spread_deg)
 
 	var direction := Vector2(-sin(deg_to_rad(heading)), -cos(deg_to_rad(heading)))
 	var side := Vector2(-direction.y, direction.x)
 
 	var target: Vector2 = _target_position()
-	var offset: float = 0.0
-
-	if random_gust:
-		offset = _rng.randf_range(-0.5, 0.5) * config.gust_width_m
-
+	var offset: float = _rng.randf_range(-0.5, 0.5) * config.gust_width_m
 	var length: float = GUST_SPEED_MPS * config.gust_duration_s
 
 	var gust := {
 		"start_s": time_s,
 		"origin": target - direction * GUST_SPEED_MPS * GUST_LEAD_S + side * offset,
 		"direction": direction,
-		"peak_mps": peak,
+		"peak_mps": config.gust_peak_mps,
 		"length_m": length,
 		"width_m": config.gust_width_m,
 	}

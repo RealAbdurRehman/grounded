@@ -35,8 +35,10 @@ var depth_from: float = 0.0
 var depth_to: float = 0.0
 
 var pattern_m: float = 0.0
+
 var churn_from: float = 0.0
 var churn_to: float = 0.0
+
 var shove: float = 0.0
 
 var mound_m: float = 0.0
@@ -67,6 +69,7 @@ func press(data: PackedFloat32Array, origin: Vector2) -> PackedFloat32Array:
 
 	var first_x: int = maxi(ceili((bounds.position.x - origin.x) / STEP_M), 0)
 	var last_x: int = mini(floori((bounds.end.x - origin.x) / STEP_M), SAMPLES - 1)
+
 	var first_z: int = maxi(ceili((bounds.position.y - origin.y) / STEP_M), 0)
 	var last_z: int = mini(floori((bounds.end.y - origin.y) / STEP_M), SAMPLES - 1)
 
@@ -84,6 +87,7 @@ func press(data: PackedFloat32Array, origin: Vector2) -> PackedFloat32Array:
 	var wall: float = style.wall
 	var berm: float = style.berm
 	var berm_max: float = style.berm_max_m
+
 	var clods: float = style.clods
 	var tears: bool = style.tear > 0.0
 	var slide_only: bool = style.slide_only > 0.0
@@ -192,6 +196,7 @@ func _heap(data: PackedFloat32Array, origin: Vector2, cells: Rect2i) -> PackedFl
 			var x: float = origin.x + i * STEP_M
 
 			var off := Vector2(x, z) - from
+
 			var u: float = off.dot(along) / mound_radius_m
 			var v: float = off.cross(along) / across_m
 			var share: float = 1.0 - u * u - v * v
@@ -238,13 +243,16 @@ func _ridge_m(depth: float) -> float:
 static func _slow(x: float, z: float) -> float:
 	var fx: float = x / SLOW_CELL_M
 	var fz: float = z / SLOW_CELL_M
+
 	var ix: int = floori(fx)
 	var iz: int = floori(fz)
+
 	var tx: float = smoothstep(0.0, 1.0, fx - ix)
 	var tz: float = smoothstep(0.0, 1.0, fz - iz)
 
 	var x0: int = ix & (NOISE_SIZE - 1)
 	var x1: int = (ix + 1) & (NOISE_SIZE - 1)
+
 	var z0: int = (iz & (NOISE_SIZE - 1)) * NOISE_SIZE
 	var z1: int = ((iz + 1) & (NOISE_SIZE - 1)) * NOISE_SIZE
 

@@ -11,8 +11,10 @@ const WANDER_M: float = 0.14
 const TURNS: int = 2
 
 const YOUNG_S: float = 0.6
+
 const OLD_EVERY_S: float = 0.025
 const CALM_EVERY_S: float = 0.045
+
 const MAX_STEP_S: float = 0.06
 
 const FEEL_M: float = 0.35

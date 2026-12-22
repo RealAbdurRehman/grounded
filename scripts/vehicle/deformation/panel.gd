@@ -634,6 +634,7 @@ func _connect(state: PanelState) -> void:
 
 	var def: CarPanel = state.def
 	var body: RigidBody3D = state.body
+
 	var anchor: RigidBody3D = _anchor(state)
 	var car_basis: Basis = anchor.global_basis.orthonormalized()
 

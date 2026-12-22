@@ -8,29 +8,36 @@ enum Phase { RUNNING, DYING, DEAD, CRANK, CATCH }
 const WATER_DIE_S: float = 1.2
 const HARD_DIE_S: float = 0.28
 const DIE_CURVE: float = 1.7
+
 const FLOOR_RPM: float = 70.0
 const LEAST_DYING_RPM: float = 300.0
 
 const CHOP_FROM_S: float = 0.04
 const CHOP_TO_S: float = 0.11
+
 const CHOP_SMOOTH_S: float = 0.012
 const CHOP_DIP: float = 0.12
 
 const PRE_CRANK_S: float = 0.3
 const CRANK_S: float = 1.3
+
 const CRANK_RPM: Vector2 = Vector2(150.0, 235.0)
 const CRANK_LEVEL: float = 0.7
+
 const CHUG_HZ: float = 3.4
 const CHUG_DEPTH: float = 0.18
 
 const CATCH_S: float = 1.0
 const CATCH_FLARE: float = 1.6
+
 const ROLLING_RPM: float = 1800.0
 const ROLLING_S: float = 0.5
+
 const CATCH_LEVEL_FROM: float = 0.55
 
 const STARTER_DB: float = -8.0
 const LOUDER: float = 1.7
+
 const STARTER_PITCH: Vector2 = Vector2(0.75, 1.05)
 const STARTER_RATE: int = 22050
 const STARTER_HZ: int = 88
@@ -40,6 +47,7 @@ static var _starter_stream: AudioStreamWAV
 
 var phase: Phase = Phase.RUNNING
 var active: bool = false
+
 var rpm: float = 0.0
 var level: float = 1.0
 
@@ -48,14 +56,17 @@ var _starter: AudioStreamPlayer
 var _t: float = 0.0
 var _from: float = 0.0
 var _die_s: float = WATER_DIE_S
+
 var _hard: bool = false
 var _last_rpm: float = 0.0
 
 var _chop: float = 1.0
 var _chop_shown: float = 1.0
 var _chop_s: float = 0.0
+
 var _pop_times: Array[float] = []
 var _flare_popped: bool = false
+
 var _rolling: bool = false
 
 

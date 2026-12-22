@@ -5,16 +5,20 @@ const EFFECTS: String = "res://assets/audio/effects/"
 
 const ENGINE_DB: float = -3.0
 const HEAR_FULL_M: float = 6.0
+
 const TURBO_DB: float = -22.0
 const BLOW_OFF_DB: float = -15.0
 const POP_DB: float = -9.0
 
 const RPM_SMOOTH_S: float = 0.025
+
 const POWER_RISE_S: float = 0.035
 const POWER_FALL_S: float = 0.08
+
 const LIMITER_HOLD_S: float = 0.18
 const LIMITER_RISE_S: float = 0.015
 const LIMITER_FALL_S: float = 0.05
+
 const FADE_IN_S: float = 0.4
 
 const STALLED_RPM: float = 120.0
@@ -33,6 +37,7 @@ const EXHAUST_HEIGHT_M: float = 0.4
 
 const SUBMERGED_HZ: float = 500.0
 const UNDERWATER_HZ: float = 700.0
+
 const MUFFLE_S: float = 0.08
 const CABIN_S: float = 0.12
 
@@ -49,8 +54,10 @@ const CHARACTER: Dictionary = {
 }
 
 var _vehicle: Vehicle
+
 var _voice: EngineVoice
 var _life: EngineLife
+
 var _turbo: AudioStreamPlayer
 var _shots: AudioStreamPlayer
 
@@ -59,14 +66,17 @@ var _releases: Array[AudioStream] = []
 
 var _crackle: float = 0.0
 var _shift_pop: float = 0.0
+
 var _turbo_size: float = 0.0
 var _spool: Array = [3000.0, 4500.0]
 var _lag_s: float = 0.4
 
 var _rpm: float = 800.0
 var _power: float = 0.0
+
 var _limit: float = 0.0
 var _limit_s: float = 0.0
+
 var _boost: float = 0.0
 var _age_s: float = 0.0
 
@@ -76,13 +86,17 @@ var _gear: int = 2
 
 var _pops_left: int = 0
 var _pop_wait_s: float = 0.0
+
 var _misfiring: bool = false
 var _dip: float = 1.0
+
 var _near: float = 1.0
 
 var _wander_s: float = 0.0
+
 var _pitch_goal: float = 0.0
 var _level_goal: float = 0.0
+
 var _pitch_wander: float = 0.0
 var _level_wander: float = 0.0
 

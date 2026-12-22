@@ -8,21 +8,27 @@ const SIGHT_PER_MPS: float = 2.6
 const HELD_UP_MPS: float = 1.5
 const ATTACK_GAP_M: float = 24.0
 const ATTACK_AFTER_S: float = 1.5
+
 const PASS_FROM_S: float = 2.2
 const PASS_SPARE_M: float = 0.45
+
 const SWERVE_SPARE_M: float = 0.15
 const SWERVE_WITHIN_S: float = 2.5
 const SWERVE_MIN_MPS: float = 3.0
 const SWERVE_GRIP: float = 0.9
+
 const PASS_SLACK_M: float = 0.2
 const PLAYER_WIDTH_M: float = 1.8
+
 const PASS_CLEAR_M: float = 10.0
 const PASS_ROOM_M: float = 45.0
 const PASS_PAST_M: float = 12.0
 const PASS_KEEP_M: float = 25.0
+
 const PASS_BEHIND_M: float = 5.9
 const PASS_GIVE_UP_S: float = 16.0
 const SHIFTING_M: float = 1.2
+
 const FOLLOW_GAP_M: float = 15.0
 const FOLLOW_MPS: float = 3.0
 
@@ -33,11 +39,14 @@ const SIDE_UP_M: float = 3.0
 const FLIPPED_UPRIGHT: float = 0.45
 const FLIPPED_S: float = 1.5
 const WRECKED_S: float = 2.5
+
 const STALLED_S: float = 7.0
 const QUEUE_PATIENCE: float = 3.0
 const QUEUED_M: float = 12.0
+
 const SKIP_PAST_M: float = 14.0
 const STALLED_PROGRESS_M: float = 3.0
+
 const LOST_M: float = 14.0
 const LOST_S: float = 2.0
 
@@ -85,6 +94,7 @@ func think(driver: RaceDriver, delta: float) -> void:
 func _overtake(driver: RaceDriver, lead: Array, sight: float, delta: float) -> void:
 	var car: AICar = driver.car
 	var closing: float = maxf(car.speed_mps - lead[1], 1.0)
+
 	var swerve: bool = (
 		closing > SWERVE_MIN_MPS and lead[0] < closing * SWERVE_WITHIN_S
 		and not _slides(driver, lead[3])
@@ -105,6 +115,7 @@ func _overtake(driver: RaceDriver, lead: Array, sight: float, delta: float) -> v
 		var space: Vector2 = driver.line.room(driver.s, PASS_KEEP_M, edge)
 		var away: Vector3 = driver.passed.global_position
 		var beside: float = driver.line.lateral(away, driver.line.along(away, driver.s))
+
 		var apart: float = _need(car, driver.passed, swerve) - PASS_SLACK_M
 		var side: float = signf(driver.aside_to - beside)
 		if (
@@ -133,8 +144,10 @@ func _overtake(driver: RaceDriver, lead: Array, sight: float, delta: float) -> v
 
 	var where: Vector3 = body.global_position
 	var theirs: float = driver.line.lateral(where, driver.line.along(where, driver.s))
+
 	var room: Vector2 = driver.line.room(driver.s, minf(gap + PASS_PAST_M, PASS_ROOM_M), edge)
 	var need: float = _need(car, body, false)
+
 	var targets: Array[float] = [
 		clampf(theirs - need, -room.x, room.y),
 		clampf(theirs + need, -room.x, room.y),

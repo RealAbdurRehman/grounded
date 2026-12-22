@@ -31,6 +31,7 @@ const STRAIGHT_ALIGNMENT: float = 0.85
 
 const FOLD_PER_CRUSH: float = 0.35
 const MAX_FOLD_M: float = 0.11
+
 const FOLD_AT: float = 0.45
 const FOLD_HALF_M: float = 0.3
 
@@ -43,6 +44,7 @@ const SCUFF_DEPTH_M: float = 0.35
 const TIRE_ROOM_M: float = 0.04
 const TIRE_SOFT_M: float = 0.25
 const TIRE_GAP_KEEP: float = 0.85
+
 const SIDE_OPEN_M: float = 3.0
 
 const LEAST_SHIFT_M: float = 0.002
@@ -83,6 +85,7 @@ const CELL_M: float = 0.25
 const PROBE_STEP_M: float = 0.25
 const PROBE_STEPS_SIDE: int = 4
 const PROBE_STEPS_UP: int = 2
+
 const PROBE_LEAD_M: float = 0.4
 const PROBE_TOLERANCE_M: float = 0.15
 
@@ -158,6 +161,7 @@ class Piece extends RefCounted:
 
 	var ready: bool = false
 	var skip: bool = false
+
 	var dirty: bool = false
 	var deformed: bool = false
 
@@ -199,6 +203,7 @@ class Piece extends RefCounted:
 
 	var color: PackedColorArray
 	var index: PackedInt32Array
+
 	var tags: PackedByteArray
 	var runs: PackedInt32Array
 
@@ -232,8 +237,10 @@ class Piece extends RefCounted:
 
 class WheelSpot extends RefCounted:
 	var wheel: Wheel
+
 	var built: Vector3
 	var moved: Vector3 = Vector3.ZERO
+
 	var radius: float
 	var width: float
 
@@ -1245,6 +1252,7 @@ func _carve_piece(piece: Piece, job: Job, index: int) -> void:
 	var most: float = job.tire_push
 
 	var cells: Dictionary = piece.cells
+
 	var rest_of: PackedVector3Array = piece.w_rest
 	var now_of: PackedVector3Array = piece.w_pos
 	var dirt_of: PackedFloat32Array = piece.w_dirt
@@ -1330,6 +1338,7 @@ func _refresh(piece: Piece, moved: PackedInt32Array) -> void:
 
 	var tri_start: PackedInt32Array = piece.w_tri_start
 	var tris: PackedInt32Array = piece.w_tris
+
 	var vert_start: PackedInt32Array = piece.w_vert_start
 	var verts: PackedInt32Array = piece.w_verts
 
@@ -1541,9 +1550,11 @@ func extract(tag: int) -> ArrayMesh:
 			continue
 
 		var placed: Dictionary = { }
+
 		var points := PackedVector3Array()
 		var normals := PackedVector3Array()
 		var tangents := PackedFloat32Array()
+
 		var colors := PackedColorArray()
 		var uvs := PackedVector2Array()
 		var index := PackedInt32Array()

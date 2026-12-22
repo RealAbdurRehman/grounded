@@ -184,6 +184,7 @@ func _ready() -> void:
 	course.timed.connect(minimap.show_race)
 	course.ended.connect(minimap.hide_race)
 	course.marked.connect(minimap.mark)
+	course.fielded.connect(minimap.show_rivals)
 	add_child(course)
 
 

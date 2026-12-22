@@ -16,6 +16,7 @@ const DEPTH_M: float = 0.09
 
 const NARROWEST_M: float = 0.028
 const WIDEST_M: float = 0.05
+
 const HAIR_NARROWEST_M: float = 0.006
 const HAIR_WIDEST_M: float = 0.017
 
@@ -24,6 +25,7 @@ const HAIR_SPREAD_M: float = 0.085
 
 const CONTACT_M: float = 0.08
 const LONGEST_M: float = 1.1
+
 const DRAG_M: float = 0.45
 const REGROW_M: float = 0.03
 
@@ -31,14 +33,17 @@ const SAME_WIDTH_SHARE: float = 1.1
 const SAME_DEPTH_M: float = 0.07
 const SAME_ALIGNMENT: float = 0.93
 const SAME_STAIN: float = 0.08
+
 const CROWDED_REACH_M: float = 0.25
 
 const SAMPLE_M: float = 0.055
 
 const REACH_ALONG_M: float = 0.4
 const REACH_ACROSS_M: float = 0.2
+
 const REACH_IN_M: float = 0.08
 const REACH_OUT_M: float = 0.1
+
 const QUERY_SLACK_M: float = 0.05
 
 const TOUCH_BAND_M: float = 0.025
@@ -46,6 +51,7 @@ const LEAST_FACING: float = 0.3
 const SPOTS_PER_RUB: int = 2
 
 const MERGE_M: float = 0.12
+
 const MOST_PENDING: int = 96
 const MOST_PER_TICK: int = 1
 const DRAWN_PER_TICK: int = 2
@@ -96,8 +102,10 @@ class Rub extends RefCounted:
 	var point: Vector3
 	var normal: Vector3
 	var along: Vector3
+
 	var amount: float
 	var stain: float
+
 	var pieces: Array[CarDeformer.Piece] = []
 
 
@@ -144,6 +152,7 @@ var _rows_changed: bool = false
 
 var _marks: Array[Stroke] = []
 var _by_id: Array[Stroke] = []
+
 var _free: Array[int] = []
 var _undrawn: Dictionary[Stroke, bool] = { }
 
@@ -152,6 +161,7 @@ var _samples: Dictionary[CarDeformer.Piece, Dictionary] = { }
 
 var _paint: ShaderMaterial
 var _trim: ShaderMaterial
+
 var _paint_worn: ShaderMaterial
 var _trim_worn: ShaderMaterial
 
@@ -340,6 +350,7 @@ func _matching(
 			continue
 
 		var from: Vector3 = point - mark.middle
+
 		var side: float = absf(from.dot(mark.across))
 		var run: float = from.dot(mark.along)
 		var off: float = maxf(-run - mark.behind, 0.0) + maxf(run - mark.ahead, 0.0)
@@ -516,6 +527,7 @@ func _draw(stroke: Stroke) -> void:
 	)
 
 	var spare: float = CELL_M * 0.75
+
 	var most_run: float = half_run + spare
 	var most_side: float = stroke.half_width + spare
 	var most_deep: float = DEPTH_M + spare * 0.5
@@ -666,6 +678,7 @@ func _touching(one: Rub, into: Vector3) -> Array[Rub]:
 	var welds := PackedInt32Array()
 	var facings := PackedVector3Array()
 	var depths := PackedFloat32Array()
+
 	var closest: float = INF
 
 	for piece in one.pieces:
@@ -737,8 +750,10 @@ func _samples_in(piece: CarDeformer.Piece, cell: Vector3i) -> Samples:
 
 	var rest: PackedVector3Array = piece.w_rest
 	var normals_of: PackedVector3Array = piece.auth_normal
+
 	var verts: PackedInt32Array = piece.w_verts
 	var start: PackedInt32Array = piece.w_vert_start
+
 	var turn: Basis = piece.to_car.basis
 
 	for w: int in piece.cells.get(cell, []):

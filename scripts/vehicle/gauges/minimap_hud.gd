@@ -17,7 +17,11 @@ const FADE_FROM: float = 0.45
 
 const LINE_SHARE: float = 0.0038
 const MINOR_WIDTH: float = 0.7
+
 const DOT_SHARE: float = 0.0026
+const RIVAL_SIZE: float = 0.8
+const RIVAL_QUIET: float = 0.3
+
 const TEXT_SHARE: float = 0.018
 const QUIET: float = 0.65
 const QUIET_REACH: Vector2 = Vector2(0.46, 0.24)
@@ -31,8 +35,12 @@ const TARGET_QUIET: float = 0.15
 
 const LINE_COLOR: Color = Color(0.93, 0.94, 0.95)
 const MINOR_COLOR: Color = Color(0.76, 0.78, 0.8)
+
 const DOT_COLOR: Color = Color(HudStyle.ACCENT, 0.92)
 const CELL_DARK: Color = Color(0.16, 0.17, 0.19)
+
+const RIVAL_COLOR: Color = Color(0.73, 0.75, 0.78)
+const RIVAL_RIM: Color = Color(HudStyle.SHADE, 0.22)
 
 const HEADING_RATE: float = 10.0
 
@@ -56,6 +64,8 @@ var _marker: Node2D
 var _marks: Node2D
 var _readout: LapReadout
 
+var _rivals: Array[RaceDriver] = []
+
 var _roads: Array[PackedVector2Array] = []
 var _lanes: PackedInt32Array = PackedInt32Array()
 
@@ -73,6 +83,7 @@ var _checkpoint: RaceGate
 
 var _size: Vector2 = Vector2.ONE
 var _car_in_map: Vector2 = Vector2.ZERO
+
 var _cell: float = 1.0
 var _pixel: float = 1.0
 
@@ -136,6 +147,12 @@ func show_race(lap: int, laps: int, time: float, place: int, field: int) -> void
 func hide_race() -> void:
 	(_screen.material as ShaderMaterial).set_shader_parameter(&"quiet", 0.0)
 	_readout.hide()
+	_rivals = []
+
+
+func show_rivals(rivals: Array[RaceDriver]) -> void:
+	_rivals = rivals
+	_marks.queue_redraw()
 
 
 func mark(finish: RaceGate, checkpoint: RaceGate) -> void:
@@ -413,33 +430,22 @@ func _draw_marks() -> void:
 	if not next:
 		_draw_mark(_checkpoint, true, false)
 
+	for rival in _rivals:
+		_draw_rival(rival.car.global_position)
+
 
 func _draw_mark(gate: RaceGate, target: bool, chequered: bool) -> void:
-	var turn: float = -PI / 2.0 - _heading
-	var away := Vector2(
-		gate.centre.x - _car.global_position.x,
-		gate.centre.z - _car.global_position.z,
-	)
-	var shift: Vector2 = (away * _scale / _pixel).rotated(turn)
-
-	var share: Vector2 = (_car_in_map + shift) / _size
-	var near: float = 1.0 - smoothstep(FADE_FROM, 1.0, (share * 2.0 - Vector2.ONE).length())
+	var shift: Vector2 = _shift_to(gate.centre)
+	var near: float = _near(shift)
 	if near <= 0.0:
 		return
 
 	var alpha: float = (TARGET_ALPHA if target else OTHER_ALPHA) * near
-
-	if _readout.visible:
-		var under: float = 1.0 - smoothstep(
-			0.55,
-			1.0,
-			((share - Vector2(0.5, 0.5)) / QUIET_REACH).length(),
-		)
-		alpha *= 1.0 - (TARGET_QUIET if target else QUIET) * under
+	alpha *= 1.0 - (TARGET_QUIET if target else QUIET) * _under_text(shift)
 
 	_marks.draw_set_transform(
 		MARGIN_PX + _car_in_map + shift,
-		Vector2(gate.across.x, gate.across.z).angle() + turn,
+		Vector2(gate.across.x, gate.across.z).angle() - PI / 2.0 - _heading,
 	)
 
 	if chequered:
@@ -452,6 +458,54 @@ func _draw_mark(gate: RaceGate, target: bool, chequered: bool) -> void:
 			_cell * 1.15,
 			true,
 		)
+
+
+func _draw_rival(at: Vector3) -> void:
+	var shift: Vector2 = _shift_to(at)
+	var alpha: float = _near(shift) * (1.0 - RIVAL_QUIET * _under_text(shift))
+	if alpha <= 0.0:
+		return
+
+	var radius: float = _dot_px * RIVAL_SIZE
+
+	_marks.draw_set_transform(MARGIN_PX + _car_in_map + shift)
+	_marks.draw_circle(
+		Vector2.ZERO,
+		radius + 0.8,
+		Color(RIVAL_RIM, RIVAL_RIM.a * alpha),
+		true,
+		-1.0,
+		true,
+	)
+	_marks.draw_circle(
+		Vector2.ZERO,
+		radius,
+		Color(RIVAL_COLOR, RIVAL_COLOR.a * alpha),
+		true,
+		-1.0,
+		true,
+	)
+
+
+func _shift_to(point: Vector3) -> Vector2:
+	var away := Vector2(point.x - _car.global_position.x, point.z - _car.global_position.z)
+
+	return (away * _scale / _pixel).rotated(-PI / 2.0 - _heading)
+
+
+func _near(shift: Vector2) -> float:
+	var share: Vector2 = (_car_in_map + shift) / _size
+
+	return 1.0 - smoothstep(FADE_FROM, 1.0, (share * 2.0 - Vector2.ONE).length())
+
+
+func _under_text(shift: Vector2) -> float:
+	if not _readout.visible:
+		return 0.0
+
+	var share: Vector2 = (_car_in_map + shift) / _size
+
+	return 1.0 - smoothstep(0.55, 1.0, ((share - Vector2(0.5, 0.5)) / QUIET_REACH).length())
 
 
 func _draw_chequer(alpha: float) -> void:

@@ -18,6 +18,7 @@ const FILL_ALPHA_DAMAGED: float = 0.92
 const FILL_ALPHA_SPAN: float = 0.25
 
 const MAX_ALPHA: float = 0.9
+
 const FADE_IN_S: float = 0.2
 const HOLD_S: float = 4.0
 const FADE_OUT_S: float = 1.2
@@ -45,6 +46,7 @@ var _shown: PackedFloat32Array = PackedFloat32Array()
 
 var _line_px: float = OUTLINE_MIN_PX
 var _origin: Vector2 = Vector2.ZERO
+
 var _hold_s: float = 0.0
 var _alpha: float = 0.0
 

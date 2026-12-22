@@ -11,10 +11,13 @@ const RAILS_MARGIN_M: float = 25.0
 
 const SPAWN_CLEAR_M: float = 11.0
 const SPAWN_CLEAR_S: float = 2.5
+
 const SPAWN_AWAY_M: float = 25.0
 const RESPAWN_AWAY_M: float = 55.0
+
 const SPAWN_TRIES: int = 120
 const SPAWN_SPEED_SHARE: float = 0.35
+
 const LEAST_LANE_M: float = 14.0
 const SPAWN_END_M: float = 4.0
 
@@ -76,6 +79,7 @@ const RECOVER_TRIES: int = 6
 @export_range(0.0, 100.0, 1.0) var careful_share: float = 15.0
 @export_range(0.0, 100.0, 1.0) var calm_share: float = 33.0
 @export_range(0.0, 100.0, 1.0) var hurried_share: float = 22.0
+
 @export_range(0.0, 100.0, 1.0) var reckless_share: float = 12.0
 @export_range(0.0, 100.0, 1.0) var distracted_share: float = 10.0
 @export_range(0.0, 100.0, 1.0) var racer_share: float = 8.0
@@ -100,8 +104,10 @@ const RECOVER_TRIES: int = 6
 ]
 
 var map: RoadMap
+
 var drivers: Array[AIDriver] = []
 var racers: Array[RaceDriver] = []
+
 var damage: AIDamage
 var effects: AIEffects
 
@@ -110,14 +116,17 @@ var suspended: bool = false
 
 var _models: Array[AICarModel] = []
 var _visuals: Array[AITrafficVisuals] = []
+
 var _of_model: Dictionary = { }
 var _colors: Dictionary = { }
 
 var _road: TrafficRoad
 var _junctions: TrafficJunctions
 var _manoeuvres: TrafficManoeuvres
+
 var _reactions: TrafficReactions
 var _racing: TrafficRacers
+
 var _racer_pools: Array = []
 var _racer_bag: Array[int] = []
 
@@ -602,6 +611,7 @@ func _think(driver: AIDriver, delta: float) -> void:
 	)
 
 	var lead: Array = _road.look(driver, sight, driver.passing_to)
+
 	var gap_m: float = lead[0]
 	var lead_mps: float = lead[1]
 	var other: AICar = lead[2]

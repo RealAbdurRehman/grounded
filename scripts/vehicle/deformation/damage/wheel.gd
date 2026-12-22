@@ -51,6 +51,7 @@ const BURST_PER_S: float = 6.0
 
 const CARVE_EVERY_S: float = 0.25
 const CARVE_MOVED_M: float = 0.004
+
 const CARVE_TURNED_COS: float = 0.99998
 const CARVE_NEAR_M: float = 0.3
 
@@ -70,9 +71,11 @@ const WELL_GIVE_MAX_M: float = 0.02
 const HUB_WORDS: Array[String] = ["ROTOR", "DISC", "HUB", "CALIPER"]
 
 const KEEP_SPEED_SHARE: float = 0.8
+
 const OUT_MPS: float = 2.0
 const UP_MPS: float = 1.5
 const KICK_SPREAD_MPS: float = 1.0
+
 const WOBBLE_RAD_S: float = 3.0
 
 const HISTORY_TICKS: int = 12

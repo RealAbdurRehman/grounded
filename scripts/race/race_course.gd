@@ -3,7 +3,9 @@ extends Node3D
 
 signal timed(lap: int, laps: int, time: float, place: int, field: int)
 signal ended
+
 signal marked(finish: RaceGate, checkpoint: RaceGate)
+signal fielded(rivals: Array[RaceDriver])
 
 enum State { ROAM, COUNTDOWN, RACING, FINISHED }
 
@@ -37,6 +39,7 @@ var _traffic: Traffic
 
 var _line: RaceLine
 var _racers: Array[RaceDriver] = []
+
 var _along: float = 0.0
 var _progress: float = 0.0
 var _final_place: int = 1
@@ -55,6 +58,7 @@ var _time: float = 0.0
 
 var _lap_from_s: float = 0.0
 var _best_lap_s: float = INF
+
 var _after_s: float = 0.0
 var _results_due: bool = false
 
@@ -217,6 +221,7 @@ func _stage() -> void:
 	_car.damage.reset()
 	_hold_traffic(true)
 	_set_field(_menu.opponents(), _menu.difficulty())
+	fielded.emit(_racers)
 	_place_on_grid(_racers.size())
 
 	_laps = _menu.laps()

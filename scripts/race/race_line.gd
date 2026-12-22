@@ -4,13 +4,16 @@ extends RefCounted
 const KERB_M: float = 1.9
 const PASS_EDGE_M: float = 1.4
 const SWERVE_EDGE_M: float = 0.6
+
 const SMOOTH_PASSES: int = 140
 const RELAX: float = 1.6
 
 const BEND_SPAN: int = 2
+
 const LATERAL_MPS2: float = 9.0
 const BRAKE_MPS2: float = 5.2
 const TOP_MPS: float = 55.0
+
 const CREST_SHARE: float = 0.6
 const GRAVITY: float = 9.81
 
@@ -21,14 +24,17 @@ const LOST_M: float = 25.0
 const BEND_RADIUS_M: float = 600.0
 
 var lane: RoadMap.Lane
+
 var length: float = 0.0
 var half_width: float = 0.0
+
 var first_bend_m: float = 0.0
 var grips: PackedFloat32Array = PackedFloat32Array()
 
 var _centre: PackedVector3Array = PackedVector3Array()
 var _centre_run: PackedFloat32Array = PackedFloat32Array()
 var _centre_length: float = 0.0
+
 var _offsets: PackedFloat32Array = PackedFloat32Array()
 var _count: int = 0
 var _step_m: float = 4.0
@@ -126,8 +132,10 @@ func slot(back_m: float, aside_m: float) -> Array:
 
 func _smooth() -> PackedVector3Array:
 	var normals := PackedVector3Array()
+
 	var x := PackedFloat32Array()
 	var z := PackedFloat32Array()
+
 	var nx := PackedFloat32Array()
 	var nz := PackedFloat32Array()
 
@@ -193,6 +201,7 @@ func _build_lane(normals: PackedVector3Array, grip_at: Callable) -> void:
 
 		var first := Vector2(here.x - before.x, here.z - before.z)
 		var second := Vector2(after.x - here.x, after.z - here.z)
+
 		var arc: float = first.length() + second.length()
 		var speed: float = TOP_MPS
 
@@ -247,9 +256,11 @@ func _closest(at: Vector3, first: int, last: int) -> Array:
 
 	for k in range(first, last + 1):
 		var i: int = posmod(k, _count)
+
 		var from: Vector3 = lane.points[i]
 		var step: Vector3 = lane.points[i + 1] - from
 		var size: float = step.length_squared()
+
 		var share: float = clampf((at - from).dot(step) / size, 0.0, 1.0) if size > 0.0001 else 0.0
 		var apart: float = at.distance_squared_to(from + step * share)
 

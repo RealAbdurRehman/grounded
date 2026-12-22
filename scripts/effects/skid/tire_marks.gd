@@ -54,12 +54,14 @@ class Trail extends RefCounted:
 
 	var heading: Vector3
 	var span: float = 0.0
+
 	var ridge: Vector3
 	var aligned: float = 0.0
 	var lean: float = 0.0
 
 	var from: Vector3
 	var half: Vector3
+
 	var travel: Vector3
 	var normal: Vector3
 
@@ -76,6 +78,7 @@ class Trail extends RefCounted:
 
 	var written: int = -1
 	var written_frame: Transform3D
+
 	var written_streaks: Color
 	var written_look: Color
 
@@ -149,6 +152,7 @@ func _follow(trail: Trail, wheel: Wheel, contact_c: float, delta: float) -> void
 
 	var ahead: float = absf(heading.dot(forward))
 	var sideways: float = absf(heading.dot(side))
+
 	var span: float = tread * ahead + length * sideways
 	var run: float = length * ahead + tread * sideways
 
@@ -219,6 +223,7 @@ func _follow(trail: Trail, wheel: Wheel, contact_c: float, delta: float) -> void
 		trail.dark = maxf(trail.dark, dark * 0.85)
 
 	var half: Vector3 = across * (span * 0.5)
+
 	var streak: float = trail.streak + reach.dot(trail.ridge) / STREAK_REPEAT_M
 	var spread: float = half.dot(trail.ridge) / STREAK_REPEAT_M
 	var look: float = _look(trail.aligned, trail.lean)

@@ -38,9 +38,3 @@ vec2 layered_slope(sampler2D tex, vec2 uv_a, vec2 uv_b, float mix_amount) {
 
 	return mix(n_a, n_b, mix_amount);
 }
-
-vec3 slope_normal(vec2 slope, float strength) {
-	vec3 n = vec3(slope, sqrt(max(1.0 - dot(slope, slope), 0.0)));
-
-	return normalize(vec3(n.x * strength, n.z, -n.y * strength));
-}

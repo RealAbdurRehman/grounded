@@ -3,6 +3,7 @@ extends Node3D
 
 const RANGE_M: float = 110.0
 const LINGER_S: float = 3.0
+
 const STIR_W: float = 1500.0
 const FOCUS_EVERY_S: float = 0.5
 

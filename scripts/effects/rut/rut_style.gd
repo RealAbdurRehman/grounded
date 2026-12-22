@@ -17,6 +17,7 @@ var dig_per_slip_m: float = 0.0
 var wall: float = 1.2
 var berm: float = 0.3
 var ridge: float = 2.0
+
 var clods: float = 0.8
 var berm_max_m: float = 0.03
 

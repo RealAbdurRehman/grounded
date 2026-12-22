@@ -53,6 +53,7 @@ const MOST_CARRY: float = 0.8
 
 const MAX_THROW_MPS: float = 14.0
 const CLUMP_SPREAD_MPS: float = 0.45
+
 const LEAST_RISE_CAP_MPS: float = 0.9
 const MOST_RISE_CAP_MPS: float = 3.0
 
@@ -60,6 +61,7 @@ const SPAWN_SETTLE_S: float = 1.5
 
 const LANDING_MPS: float = 2.5
 const FREE_LANDING_MPS: float = 1.5
+
 const PUFFS_PER_LANDING_MPS: float = 4.0
 const MAX_LANDING_PUFFS: int = 14
 
@@ -76,6 +78,7 @@ class Contact extends RefCounted:
 
 	var forward: Vector3
 	var outboard: Vector3
+
 	var normal: Vector3
 	var travel: Vector3
 
@@ -291,6 +294,7 @@ func _swirl_puff(strength: float, back_s: float) -> void:
 
 	var angle: float = randf_range(-0.3, 1.0)
 	var behind: Vector3 = -_contact.forward * _facing()
+
 	var from_hub: Vector3 = behind * sin(angle) - up * cos(angle)
 	var along: Vector3 = behind * cos(angle) + up * sin(angle)
 

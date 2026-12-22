@@ -27,6 +27,7 @@ enum CameraMode {
 
 @export var bump_speed: float = 3.0
 @export var bump_amount: float = 0.5
+
 @export var ease_speed: float = 14.0
 @export var follow_bump_strength: float = 0.5
 

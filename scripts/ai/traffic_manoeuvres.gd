@@ -12,6 +12,7 @@ const HOP_FROM_MPS: float = 5.0
 const OVERTAKE_SIGHT_M: Vector2 = Vector2(40.0, 110.0)
 const OVERTAKE_GAP_M: Vector2 = Vector2(3.0, 24.0)
 const OVERTAKE_MOST_MPS: float = 28.0
+
 const OVERTAKE_PAST_M: float = 13.0
 const OVERTAKE_BEFORE_M: float = 10.0
 const OVERTAKE_BEND_SHARE: float = 0.6
@@ -20,9 +21,11 @@ const SLOT_M: float = 16.0
 const ONCOMING_MPS: float = 11.0
 
 const PAST_M: float = 7.0
+
 const ABORT_TIME_S: float = 2.6
 const ABORT_JUNCTION_M: float = 18.0
 const ABORT_BELOW_MPS: float = 4.0
+
 const OVERTAKE_LEAD_MPS: float = 2.0
 const LANE_CHANGE_S: float = 2.2
 
@@ -32,18 +35,23 @@ const DODGE_ONCOMING_MPS: float = 4.0
 
 const PEEK_AFTER_S: float = 0.6
 const PEEK_SIGHT_M: float = 40.0
+
 const PUSH_AFTER_S: float = 1.4
 const PUSH_REST_S: float = 5.0
 const PUSH_FROM_MPS: float = 3.0
 
 const ROUND_ASIDES_M: Array[float] = [-2.7, 2.7, -3.6, 3.6, -4.7, 4.7]
+
 const ROUND_LOOK_M: float = 55.0
 const ROUND_ONCOMING_M: float = 45.0
 const ROUND_BEYOND_M: float = 10.0
+
 const ROUND_ROOM_M: float = 2.4
 const ROUND_ROOM_PER_M: float = 1.1
+
 const ROUND_PAST_M: float = 7.0
 const ROUND_STUCK_S: float = 4.0
+
 const ROUND_BACK_M: float = 5.0
 const ROUND_ITS_SIDE_M: float = 1.0
 
@@ -71,8 +79,10 @@ func choose_lane(driver: AIDriver, gap_m: float, lead_mps: float, slower: RigidB
 	var who: AIPersonality = driver.persona
 	var fleeing: bool = driver.mood == AIDriver.Mood.FLEEING
 	var wish: float = driver.wish_mps()
+
 	var below: float = 0.97 if fleeing else who.overtake_below
 	var bold: float = 1.0 if fleeing else who.boldness
+
 	var needed_m: float = maxf(TrafficRoad.LANE_CHANGE_ROOM_M, car.speed_mps * LANE_CHANGE_S + 8.0)
 	var changing: bool = lane.length - driver.s >= needed_m
 
@@ -201,12 +211,15 @@ func _overtake(
 
 	var push: float = 1.2 + 0.2 * driver.persona.boldness
 	var speed: float = clampf(wish * push, lead_mps + 8.0, OVERTAKE_MOST_MPS)
+
 	var gain: float = maxf(speed - lead_mps, 4.0)
 	var pull: float = driver.persona.accel * AIDriver.OVERTAKE_PULL
+
 	var need: float = gap_m + OVERTAKE_PAST_M
 	var winding: float = gain / pull
 	var wound: float = 0.5 * gain * winding
 	var took: float = sqrt(2.0 * need / pull) if need < wound else winding + (need - wound) / gain
+
 	var length: float = maxf(lead_mps, 0.0) * took + need
 
 	for other in _road.drivers:
@@ -265,6 +278,7 @@ func watch_pass(driver: AIDriver, gap_m: float, lead_mps: float) -> void:
 
 	var closing: float = maxf(car.speed_mps - lead_mps, 0.0)
 	var meeting: bool = lead_mps < -1.0 and gap_m < closing * ABORT_TIME_S + 6.0
+
 	var coming: Array = driver.next_junction()
 	var running_out: bool = not coming.is_empty() and coming[1] < ABORT_JUNCTION_M
 
@@ -345,6 +359,7 @@ func watch_round(driver: AIDriver) -> void:
 
 	var car: AICar = driver.car
 	var way: Vector3 = driver.direction_ahead(0.0)
+
 	var past: float = (car.global_position - driver.skirting.global_position).dot(way)
 	var left: bool = _road.speed_along(driver.skirting, way) > MOVED_OFF_MPS
 

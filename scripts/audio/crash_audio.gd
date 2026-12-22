@@ -7,33 +7,42 @@ const HIT_FROM_MPS: float = 0.5
 const LIGHT_TO_MPS: float = 3.0
 const MEDIUM_TO_MPS: float = 9.0
 const FULL_MPS: float = 24.0
+
 const LEAST_DB: float = -18.0
 const MIN_GAP_S: float = 0.08
 
 const HIT_DB: float = -18.0
 const TAIL_DB: float = -16.0
 const TAIL_LAG_S: float = 0.12
+
 const GLASS_DB: float = -14.0
 const GLASS_LAG_S: float = 0.03
+
 const GLASS_FROM_MPS: float = 7.0
 const BIG_GLASS_MPS: float = 12.0
 
 const VOICES: int = 8
+
 const UNIT_M: float = 14.0
 const REACH_M: float = 260.0
+
 const MUFFLE_HZ: float = 9000.0
 const MUFFLE_DB: float = -18.0
 
 const SCRAPE_DB: float = -17.0
 const SCRAPE_LAYERS: Array[StringName] = [&"scrape_grind", &"scrape_high"]
+
 const SCRAPE_FROM_W: float = 400.0
 const SCRAPE_FULL_W: float = 60000.0
+
 const SCRAPE_HIGH_FROM_MPS: float = 9.0
 const SCRAPE_HIGH_TO_MPS: float = 22.0
+
 const SCRAPE_SLOW_MPS: float = 2.0
 const SCRAPE_MOVING_FROM_MPS: float = 0.8
 const SCRAPE_MOVING_TO_MPS: float = 3.0
 const SCRAPE_FAST_MPS: float = 25.0
+
 const SCRAPE_SMOOTH_S: float = 0.07
 const SCRAPE_STOP_S: float = 0.6
 const SCRAPE_SILENT_DB: float = -80.0
@@ -58,6 +67,7 @@ var _car: RoadCar
 
 var _voices: Array[AudioStreamPlayer3D] = []
 var _next_voice: int = 0
+
 var _last_pick: Dictionary = { }
 var _gap_s: float = 0.0
 

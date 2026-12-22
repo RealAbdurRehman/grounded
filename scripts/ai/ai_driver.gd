@@ -5,14 +5,17 @@ enum Mood { NORMAL, FLEEING, CHASING }
 
 const PARK_ASIDE_M: float = 2.4
 const PARK_ROOM_M: float = 22.0
+
 const PARK_EVERY_S: Vector2 = Vector2(45.0, 160.0)
 const PARK_FOR_S: Vector2 = Vector2(7.0, 20.0)
 
 const PEEK_RATE_MPS: float = 0.9
 const TAILGATE_SHARE: float = 0.65
+
 const OVERTAKE_PULL: float = 1.4
 const OVERTAKE_SHIFT_MPS: float = 3.2
 const SHIFT_PER_MPS: float = 0.22
+
 const ABORT_STUCK_S: float = 1.2
 const ABORT_GAIN: float = 3.0
 
@@ -24,10 +27,12 @@ const SLIDE_S: float = 0.9
 const SLIDE_GRIP: float = 0.68
 const SLIDE_FROM_MPS: float = 6.0
 const SLIDE_ROOM_M: float = 22.0
+
 const PASS_ENDS_M: float = 9.0
 
 const CHECK_S: float = 0.6
 const STARTLE_BRAKE: float = 0.55
+
 const GAWK_PACE: float = 0.5
 const RAISED_M: float = 0.9
 
@@ -37,6 +42,7 @@ const LINE_GAP_M: float = 0.8
 const LOOK_BASE_M: float = 3.4
 const LOOK_PER_MPS: float = 0.5
 const LOOK_MAX_M: float = 20.0
+
 const UNDERSTEER_MPS: float = 33.0
 
 const BUMP_PAUSE_S: float = 1.2
@@ -46,6 +52,7 @@ const CULPRIT_M: float = 8.0
 const STUCK_S: float = 4.0
 const CREEP_THROTTLE: float = 0.3
 const REVERSE_S: float = 1.6
+
 const GIVE_UP_S: float = 30.0
 
 const OFF_ROUTE_M: float = 4.5
@@ -56,12 +63,14 @@ const PULL_OUT_M: float = 3.5
 const PASS_WIDTH_M: float = 3.1
 const PASS_RATE_MPS: float = 1.6
 const PASS_SPEED_MPS: float = 5.0
+
 const ROUND_BOLD_MPS: float = 3.0
 const ROUND_SHIFT_MPS: float = 4.0
 
 const BACK_THROTTLE: float = 0.35
 const BACK_MPS: float = 1.8
 const BACK_STOPS_MPS2: float = 6.0
+
 const ROLLING_BACK_MPS: float = 0.5
 const BACK_MOST_S: float = 3.0
 
@@ -76,9 +85,11 @@ const FLEE_PACE: float = 1.35
 
 const CHASE_S: float = 22.0
 const STORM_OFF_S: float = 9.0
+
 const CHASE_GIVE_UP_M: float = 70.0
 const CHASE_MOST_MPS: float = 24.0
 const CHASE_STUCK_S: float = 1.5
+
 const BROKEN_WEAR: float = 1.0
 const LIMP_PACE_LOSS: float = 0.35
 
@@ -90,42 +101,52 @@ var wanted_accel: float = 0.0
 
 var held_s: float = 0.0
 var blocked_s: float = 0.0
+
 var lost: bool = false
 var needs_road: bool = false
 
 var blocker: AICar = null
+
 var pass_left_m: float = 0.0
 var pass_mps: float = PASS_SPEED_MPS
 var shift_mps: float = PASS_RATE_MPS
+
 var lane_wait_s: float = 0.0
 
 var passed: RigidBody3D = null
 var aborting: bool = false
 var abort_mps: float = 0.0
+
 var backing_m: float = 0.0
+
 var tailgating: bool = false
 var behind_s: float = 0.0
 var peek_to: float = 0.0
 
 var brake_check_s: float = 0.0
 var startle_s: float = 0.0
+
 var gawk_s: float = 0.0
 var tailing_s: float = 0.0
 
 var player: RigidBody3D = null
 var blame: RigidBody3D = null
+
 var room_ahead_m: float = INF
 var line_ahead_m: float = INF
 
 var _park_s: float = 0.0
 var _launch_s: float = 0.0
+
 var _slide_s: float = 0.0
 var _slid: RoadMap.Lane = null
 
 var _mood_s: float = 0.0
 var _next_mood: Mood = Mood.NORMAL
+
 var _stunned_s: float = 0.0
 var _stuck_s: float = 0.0
+
 var _reverse_s: float = 0.0
 var _backing_s: float = 0.0
 var _waiting_s: float = 0.0
@@ -213,6 +234,7 @@ func _speed_on(lane: RoadMap.Lane, at: float) -> float:
 
 func think(delta: float, gap_m: float, lead_mps: float, stop_m: float) -> void:
 	var speed: float = maxf(car.speed_mps, 0.0)
+
 	var accel: float = persona.accel
 	var braking: float = persona.brake
 	var headway: float = persona.headway_s
@@ -244,6 +266,7 @@ func think(delta: float, gap_m: float, lead_mps: float, stop_m: float) -> void:
 	while ahead <= reach:
 		var found: Array = where(ahead)
 		var lane: RoadMap.Lane = found[0]
+
 		var safe: float = _speed_on(lane, found[1])
 		var bend: float = lane.curve[lane.segment_at(found[1])] * persona.bend_pace
 		allowed = minf(allowed, sqrt(safe * safe + 2.0 * braking * ahead))
@@ -589,9 +612,11 @@ func _chase(delta: float, space: PhysicsDirectSpaceState3D, lock: float) -> void
 		return
 
 	var away: float = from.distance_to(threat.global_position)
+
 	var aim: Vector3 = threat.global_position + threat.linear_velocity * clampf(away / 25.0, 0.0, 1.0)
 	var local: Vector3 = car.global_transform.affine_inverse() * aim
 	var angle: float = clampf(atan2(-local.x, -local.z), -lock, lock)
+
 	var speed: float = car.speed_mps
 
 	wanted_accel = 0.0

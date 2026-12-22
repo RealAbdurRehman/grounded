@@ -14,12 +14,14 @@ var _model: AICarModel
 var _near: MultiMesh
 var _far: MultiMesh
 var _shade: MultiMesh
+
 var _wheels: MultiMesh
 var _hubs: MultiMesh
 
 var _near_count: int = 0
 var _far_count: int = 0
 var _shade_count: int = 0
+
 var _count: int = 0
 
 

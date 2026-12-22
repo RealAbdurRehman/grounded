@@ -2,6 +2,7 @@ class_name AudioMix
 extends RefCounted
 
 const VEHICLES: StringName = &"Vehicles"
+
 const ENGINE: StringName = &"Engine"
 const TRAFFIC: StringName = &"Traffic"
 const TIRES: StringName = &"Tires"
@@ -9,6 +10,7 @@ const IMPACTS: StringName = &"Impacts"
 
 const OPEN_HZ: float = 20000.0
 const CEILING_DB: float = -1.0
+
 const CARS_DB: float = -7.0
 const BOOM_HZ: float = 180.0
 
@@ -23,10 +25,13 @@ const CABIN: Dictionary = {
 class Settings extends RefCounted:
 	var engine_volume: float = 1.0
 	var traffic_volume: float = 1.0
+
 	var turbo_volume: float = 1.0
 	var pop_volume: float = 1.0
+
 	var tire_volume: float = 1.0
 	var impact_volume: float = 1.0
+
 	var cabin_muffle: float = 1.0
 
 
@@ -71,8 +76,10 @@ static func muffle(bus: StringName, cutoff_hz: float) -> void:
 static func enclose(bus: StringName, amount: float) -> void:
 	var index: int = AudioServer.get_bus_index(bus)
 	var first: int = AudioServer.get_bus_effect_count(index) - 2
+
 	var filter := AudioServer.get_bus_effect(index, first) as AudioEffectLowPassFilter
 	var boom := AudioServer.get_bus_effect(index, first + 1) as AudioEffectLowShelfFilter
+
 	var cabin: Dictionary = CABIN[bus]
 	var inside: bool = amount > 0.001
 

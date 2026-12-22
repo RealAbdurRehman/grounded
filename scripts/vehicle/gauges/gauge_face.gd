@@ -180,6 +180,7 @@ class Painter extends Control:
 
 			var theta: float = lerpf(-SWEEP, SWEEP, value / vmax)
 			var dir := Vector2(sin(theta), -cos(theta))
+
 			var red: bool = red_from > 0.0 and value >= red_from - 0.01
 			var color: Color = RED if red else (WHITE if major or medium else GREY)
 

@@ -85,14 +85,9 @@ static func centered_bar(title: String, value: float, overlay: String, color: Co
 	ImGui.ImDrawList_AddText(draw_list, origin + (size - text_size) * 0.5, UITheme.TEXT, overlay)
 
 
-static func bar(
-	fraction: float,
-	overlay: String,
-	color: Color,
-	size: Vector2 = Vector2(-1.0, 0.0),
-) -> void:
+static func bar(fraction: float, overlay: String, color: Color) -> void:
 	ImGui.PushStyleColorImVec4(ImGui.Col_PlotHistogram, color)
-	ImGui.ProgressBar(clampf(fraction, 0.0, 1.0), size, overlay)
+	ImGui.ProgressBar(clampf(fraction, 0.0, 1.0), Vector2(-1.0, 0.0), overlay)
 
 	ImGui.PopStyleColor()
 

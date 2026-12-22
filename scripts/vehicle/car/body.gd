@@ -50,14 +50,18 @@ var _tires: Array[Dictionary] = []
 
 var _steering_wheel: Node3D
 var _steering_wheel_rest: Basis = Basis.IDENTITY
+
 var _wheel_flex_rad: float = 0.0
 var _wheel_flex_rate: float = 0.0
+
 var _wheel_angle_rad: float = 0.0
 var _wheel_synced: bool = false
 
 var _generation: int = 0
+
 var _base_y: float = 0.0
 var _sunk_m: float = 0.0
+
 var _rebuild_queued: bool = false
 
 

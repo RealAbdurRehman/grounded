@@ -14,6 +14,7 @@ const LAUNCH_RPM: float = 2200.0
 
 const CRASH_MPS: float = 1.6
 const MOST_LOAD: float = 4.5
+
 const PROBE_TRIES: int = 3
 const WEAR_POWER_LOSS: float = 0.6
 
@@ -23,6 +24,7 @@ const ABS_SHARE: float = 0.96
 
 const SPIN_GAIN_MPS: float = 14.0
 const MOST_SPIN_MPS: float = 16.0
+
 const LOCK_MPS2: float = 55.0
 const SPIN_MPS2: float = 28.0
 
@@ -31,6 +33,7 @@ const ROLL_SLIP: float = 0.035
 const SLIDE_FROM_MPS: float = 1.2
 const SLIDE_GRIP: float = 0.9
 const SIDE_LOSS: float = 0.65
+
 const HANDBRAKE_N: float = 9000.0
 
 const FLAT_DROP: float = 0.75
@@ -42,6 +45,7 @@ var throttle: float = 0.0
 var brake: float = 0.0
 var handbrake: float = 0.0
 var steer: float = 0.0
+
 var reversing: bool = false
 var abs_brakes: bool = true
 var rear_grip: float = 1.0
@@ -55,8 +59,10 @@ var stopped_hard: bool = false
 var bumped: float = 0.0
 
 var wear: float = 0.0
+
 var hull_node: CollisionShape3D
 var dents: Node3D = null
+
 var detailed: bool = false
 
 var sliding_w: float = 0.0
@@ -184,8 +190,10 @@ func _rest_wheels(speed: float) -> void:
 func drive(delta: float, space: PhysicsDirectSpaceState3D) -> void:
 	var frame: Transform3D = global_transform
 	var up: Vector3 = frame.basis.y
+
 	var velocity: Vector3 = linear_velocity
 	var turning: Vector3 = angular_velocity
+
 	var middle: Vector3 = frame * model.centre
 
 	speed_mps = velocity.dot(-frame.basis.z)
@@ -289,6 +297,7 @@ func drive(delta: float, space: PhysicsDirectSpaceState3D) -> void:
 
 		var tire: Tire = wheel.tire_model
 		var grip: float = surface.grip * wheel.friction_coef * wheel.inflation.grip_factor
+
 		var peak_long: float = tire.peak_longitudinal_force_n(load_n, grip)
 		var peak_side: float = tire.peak_lateral_force_n(load_n, grip)
 

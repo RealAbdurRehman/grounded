@@ -2,6 +2,7 @@ class_name ImpactResponse
 extends RefCounted
 
 const ONSET_MPS: float = 2.0
+
 const PEAK_BOUNCE: float = 0.75
 const BOUNCE_FALLOFF: float = 0.94
 const MAX_BOUNCE: float = 0.4

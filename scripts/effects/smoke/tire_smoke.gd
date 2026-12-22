@@ -189,6 +189,7 @@ func _spawn_boil(back_s: float) -> void:
 
 	var angle: float = randf_range(-1.3, 2.1)
 	var behind: Vector3 = -_contact.forward * signf(_contact.slip_mps)
+
 	var from_hub: Vector3 = behind * sin(angle) - up * cos(angle)
 	var along: Vector3 = behind * cos(angle) + up * sin(angle)
 

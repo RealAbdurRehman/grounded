@@ -41,6 +41,7 @@ class Box extends RefCounted:
 	var center: Vector3
 	var turn: Basis
 	var inverse: Basis
+
 	var half: Vector3
 	var corner: float
 	var reach: AABB
@@ -89,6 +90,7 @@ var _car: Array[Box] = []
 var _slots: Array[Box] = []
 
 var _centers: PackedVector4Array = PackedVector4Array()
+
 var _axes_x: PackedVector4Array = PackedVector4Array()
 var _axes_y: PackedVector4Array = PackedVector4Array()
 var _axes_z: PackedVector4Array = PackedVector4Array()

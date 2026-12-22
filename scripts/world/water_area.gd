@@ -10,6 +10,7 @@ const MAP_M: float = 0.5
 const OPEN_WATER_M: float = 150.0
 
 const SPLITS: Array[int] = [32, 8, 4]
+
 const NEAR_M: float = 9.0
 const MIDDLE_M: float = 30.0
 const MARGIN_M: float = 1.0
@@ -66,6 +67,7 @@ static var flow_found: Vector3 = Vector3.ZERO
 static var _grids: Array[ArrayMesh] = []
 
 var materials: Array[ShaderMaterial] = []
+
 var map: ImageTexture
 var map_origin: Vector2 = Vector2.ZERO
 var map_size: Vector2 = Vector2.ONE
@@ -82,6 +84,7 @@ var _flow_here: Vector3 = Vector3.ZERO
 var _tiles: PackedVector2Array = PackedVector2Array()
 var _layers: Array[MultiMesh] = []
 var _nodes: Array[MultiMeshInstance3D] = []
+
 var _assigned_at: Vector2 = Vector2(INF, INF)
 
 
@@ -185,6 +188,7 @@ func absorption() -> Vector3:
 func _toned(base: Vector3) -> Color:
 	var shade: Vector3 = tone()
 	var spread: float = maxf(shade.x, maxf(shade.y, shade.z)) / minf(shade.x, minf(shade.y, shade.z))
+
 	var shaded: Vector3 = (base * shade).clamp(Vector3.ZERO, Vector3.ONE)
 	var grey: float = shaded.dot(Vector3(0.2126, 0.7152, 0.0722))
 	var dull: float = clampf((spread - 1.0) * 0.05, 0.0, 0.5)
@@ -333,6 +337,7 @@ func _build_map() -> void:
 		for x in range(wide):
 			var i: int = z * wide + x
 			var inside: bool = heights[i] != INF
+
 			var ring: int = 3
 			var from: int = i
 

@@ -114,6 +114,7 @@ func travel_m() -> float:
 
 func bump_stop_force(displacement: float) -> float:
 	var travel: float = travel_m()
+
 	var start: float = travel * bump_stop_start
 	var span: float = maxf(travel - start, 0.001)
 	var over: float = maxf(displacement - start, 0.0)

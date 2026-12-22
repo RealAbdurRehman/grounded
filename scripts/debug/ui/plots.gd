@@ -206,6 +206,7 @@ static func line_plot(
 
 	var p_min: Vector2 = ImGui.GetItemRectMin()
 	var p_max: Vector2 = ImGui.GetItemRectMax()
+
 	var draw_list = ImGui.GetWindowDrawList()
 	var unit: float = ImGui.GetFontSize()
 
@@ -277,8 +278,10 @@ static func gear_chart(
 	var draw_list = ImGui.GetWindowDrawList()
 
 	var top_speed: float = top_speed_kmh(ratios, final_drive, wheel_radius, rev_limit)
+
 	var x_step: float = 50.0
 	var y_step: float = 1000.0
+
 	var x_max: float = maxf(ceilf(top_speed * 1.05 / x_step) * x_step, x_step)
 	var y_max: float = maxf(ceilf(rev_limit * 1.05 / y_step) * y_step, y_step)
 
@@ -451,6 +454,7 @@ static func gg_plot(trail: Array, current: Vector2, extent: float, height: float
 	ImGui.Dummy(size)
 
 	var draw_list = ImGui.GetWindowDrawList()
+
 	var center: Vector2 = origin + size * 0.5
 	var radius: float = minf(size.x, size.y) * 0.5 - unit * 1.0
 	var scale: float = radius / extent

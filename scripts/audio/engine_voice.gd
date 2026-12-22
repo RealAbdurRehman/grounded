@@ -11,6 +11,7 @@ const COAST_SHARE: float = 0.45
 const UNIT_M: float = 8.0
 const LOUDEST_DB: float = 6.0
 const REACH_M: float = 95.0
+
 const MUFFLE_HZ: float = 3500.0
 const MUFFLE_DB: float = -16.0
 
@@ -18,9 +19,11 @@ var bank: EngineBank
 
 var _bus: StringName
 var _positional: bool = false
+
 var _players: Array[Node] = []
 var _levels: PackedFloat32Array = PackedFloat32Array()
 var _shown_db: PackedFloat32Array = PackedFloat32Array()
+
 var _sync_in: int = 0
 
 
@@ -81,6 +84,7 @@ func run(rpm: float, power: float, limiter: float, level: float) -> void:
 
 	var low: float = bank.loops[bank.on_chain[k]].rpm
 	var high: float = bank.loops[bank.on_chain[k + 1]].rpm
+
 	var between: float = clampf(log(speed / low) / log(high / low), 0.0, 1.0)
 	var t: float = smoothstep(BLEND_FROM, BLEND_TO, between)
 

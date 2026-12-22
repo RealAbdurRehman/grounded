@@ -122,15 +122,8 @@ static func field(
 	return ImGui.SliderFloatEx("##%s" % id, buffer, v_min, v_max, fmt, 0)
 
 
-static func int_field(
-	label: String,
-	id: String,
-	buffer: Array,
-	v_min: int,
-	v_max: int,
-	tip: String = "",
-) -> bool:
-	_label(label, tip)
+static func int_field(label: String, id: String, buffer: Array, v_min: int, v_max: int) -> bool:
+	_label(label, "")
 	return ImGui.SliderIntEx("##%s" % id, buffer, v_min, v_max, "%d", 0)
 
 

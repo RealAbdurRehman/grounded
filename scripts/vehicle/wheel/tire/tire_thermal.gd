@@ -96,6 +96,7 @@ func step(
 	var core_heat_w: float = rolling_w * (1.0 - tire.hysteresis_tread_share)
 
 	var air: float = pow(speed, AIR_SPEED_POWER)
+
 	var tread_to_air: float = (
 		maxf(tire.tread_to_air_w_k + tire.tread_to_air_speed_w_k * air, 0.0) * area_scale
 	)

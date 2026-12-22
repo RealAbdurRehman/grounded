@@ -73,6 +73,7 @@ func _measure_geometry() -> void:
 	_wheels = [front_left, front_right, rear_left, rear_right]
 
 	var com: Vector3 = vehicle.center_of_mass
+
 	var fl: Vector3 = vehicle.to_local(front_left.global_position)
 	var fr: Vector3 = vehicle.to_local(front_right.global_position)
 	var rl: Vector3 = vehicle.to_local(rear_left.global_position)
@@ -156,6 +157,7 @@ func _update_prediction() -> void:
 
 	var weight: float = m * g
 	var safe_wheelbase: float = maxf(absf(wheelbase), 0.001)
+
 	var avg_track: float = 0.5 * (track_front + track_rear)
 	var safe_track: float = maxf(avg_track, 0.001)
 

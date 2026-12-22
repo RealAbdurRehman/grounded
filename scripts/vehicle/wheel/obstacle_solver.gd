@@ -41,6 +41,7 @@ class Row:
 	var slot: int = 0
 
 	var point: Vector3 = Vector3.ZERO
+
 	var from_center: Vector3 = Vector3.ZERO
 	var from_hub: Vector3 = Vector3.ZERO
 	var from_obstacle: Vector3 = Vector3.ZERO

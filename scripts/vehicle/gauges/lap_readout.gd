@@ -4,11 +4,13 @@ extends Control
 const WORD_CAP: float = 0.8
 const LAP_CAP: float = 1.15
 const LAPS_CAP: float = 0.8
+
 const TIME_CAP: float = 1.2
 const PART_CAP: float = 0.85
 
 const ROW_GAP: float = 0.55
 const WORD_GAP: float = 0.24
+
 const LAPS_GAP: float = 0.14
 const PART_GAP: float = 0.04
 
@@ -22,6 +24,7 @@ var _slanted: FontVariation
 var _lap: int = 1
 var _laps: int = 1
 var _time_ms: int = 0
+
 var _place: int = 0
 var _field: int = 0
 

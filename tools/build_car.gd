@@ -6,6 +6,7 @@ const OLD_BOX: String = "Collider"
 
 const SAMPLE_M: float = 0.015
 const MERGE_M: float = 0.008
+
 const REACH_M: float = 0.03
 const CLOSE_M: float = 0.004
 

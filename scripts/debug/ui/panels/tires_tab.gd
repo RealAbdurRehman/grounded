@@ -346,6 +346,7 @@ func draw() -> void:
 
 func _curves() -> void:
 	var unit: float = ImGui.GetFontSize()
+
 	var front: Tire = vehicle.front_wheel().tire_model
 	var rear: Tire = vehicle.rear_wheel().tire_model
 	var split: bool = front != rear

@@ -24,8 +24,10 @@ const HEAVE_DAMPING_NS_M3: float = 350.0
 const FULL_FACE_M: float = 0.1
 
 const TIRE_FILL: float = 0.65
+
 const TIRE_CD_ALONG: float = 0.4
 const TIRE_CD_SIDE: float = 1.1
+
 const TIRE_EASE_M: float = 0.15
 const TIRE_YAW_RELIEF: float = 0.6
 
@@ -60,14 +62,17 @@ const HYDROLOCK_RPM: float = 3000.0
 
 const ENTRY_MPS: float = 1.6
 const ENTRY_REST_TICKS: int = 54
+
 const SLAM_MPS: float = 1.8
 const SLAM_RADIUS_SHARE: float = 0.8
 const SLAM_DEPTH_PER_MPS: float = 0.05
 const SLAM_MOST_M: float = 0.34
+
 const STRIKE_ALONG_SHARE: float = 0.25
 
 const WADE_PUSH_SHARE: float = 0.5
 const MOST_PUSH_M: float = 0.2
+
 const SUNK_FROM_M: float = 0.1
 const SUNK_TO_M: float = 0.8
 
@@ -82,6 +87,7 @@ class Box extends RefCounted:
 
 	var bottom_y: float = 0.0
 	var height_y: float = 1.0
+
 	var wet: float = 0.0
 	var flow: Vector3 = Vector3.ZERO
 
@@ -108,6 +114,7 @@ var _floor_height_m: float = 0.25
 
 var _inside_y: float = -INF
 var _under_s: float = 0.0
+
 var _dry_s: float = 0.0
 var _touched: bool = false
 
@@ -116,8 +123,10 @@ var _drag: Vector3 = Vector3.ZERO
 
 var _hull_middle: Vector3 = Vector3.ZERO
 var _hull_half: Vector2 = Vector2.ONE
+
 var _was_under: Dictionary[Wheel, float] = { }
 var _entered: Dictionary[Wheel, int] = { }
+
 var _slice_m: float = 0.0
 var _slice_under: PackedFloat32Array = []
 
@@ -188,8 +197,10 @@ func _build() -> void:
 	var definition: CarDefinition = body.definition if body != null else null
 
 	var half_width: float = 0.0
+
 	var wheel_front: float = INF
 	var wheel_rear: float = -INF
+
 	var ground_y: float = 0.0
 
 	var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
@@ -375,6 +386,7 @@ func _float_body(frame: Transform3D, delta: float, gravity: float) -> void:
 		var local: Vector3 = back * velocity
 
 		var under_m: float = box.size.y * box.wet
+
 		var along_m2: float = box.size.x * under_m / float(SLICES)
 		var side_m2: float = box.size.z * under_m * box.side_share
 		var flat_m2: float = box.size.x * box.size.z * minf(under_m / FULL_FACE_M, 1.0)
@@ -485,6 +497,7 @@ func _step_wheels(delta: float, gravity: float) -> void:
 func _press_hull(frame: Transform3D) -> void:
 	var top: float = -INF
 	var deepest: float = 0.0
+
 	var wet_slices: int = 0
 	var wet_sum: float = 0.0
 	var wet_z: float = 0.0
@@ -563,6 +576,7 @@ func _enter(wheel: Wheel, at: Vector3, velocity: Vector3, under: float) -> void:
 
 	var falling: float = -velocity.y
 	var strength: float = falling + Vector2(velocity.x, velocity.z).length() * 0.22
+
 	var dived: bool = before <= 0.01 and under > 0.01 and strength > ENTRY_MPS
 	var slapped: bool = falling > ENTRY_MPS * 1.4 and under < wheel.suspension_config.wheel_radius
 

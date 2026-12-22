@@ -3,6 +3,7 @@ extends AIDriver
 
 const GAIN: float = 8.0
 const GRIP_USE: float = 0.75
+
 const GRAVITY: float = 9.81
 const AHEAD_M: float = 320.0
 
@@ -13,6 +14,7 @@ const PASS_WAIT_S: float = 4.0
 const SHIFT_MPS: float = 2.2
 
 const GRID_HOLD_M: float = 30.0
+
 const MERGE_M: float = 150.0
 const MERGE_SOONEST_M: float = 110.0
 const MERGE_SPREAD_M: float = 60.0
@@ -22,9 +24,12 @@ var line: RaceLine
 var progress: float = 0.0
 var finished: bool = false
 var finish_s: float = 0.0
+
 var holding: bool = true
+
 var pass_s: float = 0.0
 var aside_to: float = 0.0
+
 var skip_ahead_m: float = 0.0
 var pass_wait_s: float = 0.0
 
@@ -34,6 +39,7 @@ var _go_in_s: float = 0.0
 
 var _gridded: bool = false
 var _grid_m: float = 0.0
+
 var _merge_from_m: float = 0.0
 var _merge_to_m: float = 0.0
 

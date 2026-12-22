@@ -3,6 +3,7 @@ extends RefCounted
 
 const CHECK_FROM_MPS: float = 9.0
 const CHECK_BEHIND_M: float = 11.0
+
 const CHECK_CHANCE: float = 0.05
 const CHECK_REST_S: float = 12.0
 

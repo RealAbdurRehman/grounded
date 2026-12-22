@@ -9,12 +9,14 @@ const FINISH_TINT: Color = Color(0.86, 0.88, 0.92)
 
 const LIFT_M: float = 0.035
 const COLUMN_M: float = 0.4
+
 const LINE_ROWS: int = 4
 const LINE_DEPTH_M: float = 1.6
 const FINISH_SQUARE_M: float = 0.55
 
 const BEAM_OUT_M: float = 0.45
 const BEAM_HEIGHT_M: float = 3.6
+
 const BEAM_WIDTH_M: float = 0.7
 const BEAM_FAR_WIDTH_PER_M: float = 0.006
 
@@ -26,6 +28,7 @@ const RISE_M: float = 5.0
 var centre: Vector3 = Vector3.ZERO
 var forward: Vector3 = Vector3.FORWARD
 var across: Vector3 = Vector3.RIGHT
+
 var half_width: float = 0.0
 
 var _materials: Array[ShaderMaterial] = []

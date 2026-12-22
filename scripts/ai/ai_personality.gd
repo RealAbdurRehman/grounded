@@ -10,7 +10,6 @@ const SPREAD: float = 0.08
 const RACING_ACCEL: float = 6.0
 const RACING_HEADWAY_S: float = 0.5
 
-var style: Style = Style.CALM
 var temper: Temper = Temper.STOPS
 
 var pace: float = 1.0
@@ -25,10 +24,12 @@ var gap_m: float = 2.0
 var reaction_s: float = 0.4
 var patience_s: float = 8.0
 var yield_s: float = 3.5
+
 var stops_at_junctions: bool = false
 
 var weave: float = 0.3
 var boldness: float = 0.0
+
 var overtake_below: float = 0.5
 var uses_oncoming_lane: bool = false
 var keeps_to: int = 0
@@ -39,8 +40,10 @@ var zones_out: bool = false
 var has_abs: bool = true
 var launches: bool = false
 var slides: bool = false
+
 var parks: bool = false
 var gawks: bool = false
+
 var pushes: bool = false
 var brake_checks: bool = false
 
@@ -65,7 +68,6 @@ static func roll(shares: Array[float]) -> AIPersonality:
 
 static func make(kind: Style) -> AIPersonality:
 	var who := AIPersonality.new()
-	who.style = kind
 
 	match kind:
 		Style.CAREFUL:

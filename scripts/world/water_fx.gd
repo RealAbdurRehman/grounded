@@ -469,6 +469,7 @@ func _spectrum() -> ImageTexture:
 
 func _step_ripples(focus: Vector2, flow: Vector2, dt: float) -> void:
 	var cell: float = RIPPLE_M / float(RIPPLE_PIXELS)
+
 	var corner: Vector2 = focus - _drift - Vector2.ONE * RIPPLE_M * 0.5
 	var origin: Vector2 = (corner / cell).floor() * cell
 	var shift: Vector2 = (origin - _origin) / RIPPLE_M
@@ -477,6 +478,7 @@ func _step_ripples(focus: Vector2, flow: Vector2, dt: float) -> void:
 	var now := PackedVector4Array()
 	var was := PackedVector4Array()
 	var halves := PackedVector2Array()
+
 	var tick: int = Engine.get_physics_frames()
 	var head: float = flow.length_squared() / 19.62
 
@@ -561,6 +563,7 @@ func _light(camera: Camera3D) -> void:
 
 	var top := Color(0.2, 0.42, 0.76)
 	var horizon := Color(0.7, 0.8, 0.92)
+
 	var direction := Vector3(0.45, 0.46, 0.77)
 	var sunlight := Vector3(2.0, 2.2, 2.45)
 

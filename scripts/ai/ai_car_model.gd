@@ -2,9 +2,11 @@ class_name AICarModel
 extends RefCounted
 
 const CORNER_CUT_M: float = 0.28
+
 const FAR_TRIANGLES: int = 6000
 const DAMAGE_TRIANGLES: int = 60000
 const WHEEL_TRIANGLES: int = 6000
+
 const KEEP_WHOLE: int = 100
 const MOST_TAGS: int = 64
 const KEEP_AREA: float = 0.75
@@ -13,6 +15,7 @@ const KEEP_AREA: float = 0.75
 class Hub extends RefCounted:
 	var mount: Vector3
 	var front: bool = false
+
 	var steers: bool = false
 	var drive_share: float = 0.0
 
@@ -21,11 +24,14 @@ class Hub extends RefCounted:
 
 	var radius: float = 0.31
 	var loaded_radius: float = 0.3
+
 	var static_travel: float = 0.1
 	var static_load: float = 3000.0
+
 	var brake_nm: float = 1500.0
 	var arb: float = 0.0
 	var partner: int = -1
+
 	var fit: Vector3 = Vector3.ONE
 
 
@@ -38,11 +44,14 @@ class Proxy extends RefCounted:
 var mass: float = 1400.0
 var inertia: Vector3
 var centre: Vector3
+
 var corners: Array[Hub] = []
 
 var engine: EngineConfig
+
 var gears: Array[float] = []
 var first_gear: int = 2
+
 var final_drive: float = 4.0
 var efficiency: float = 0.85
 var upshift_rpm: float = 6000.0
@@ -52,6 +61,7 @@ var frontal_m2: float = 2.0
 var rolling: float = 0.012
 
 var wheelbase_m: float = 2.6
+
 var max_steer_rad: float = 0.55
 var steer_rate_rad: float = 1.6
 var steering: ChassisConfig
@@ -62,6 +72,7 @@ var size: Vector3 = Vector3(1.7, 1.4, 4.4)
 var hull: ConvexPolygonShape3D
 
 var spec: CarDefinition
+
 var body_mesh: ArrayMesh
 var far_mesh: ArrayMesh
 var damage_mesh: ArrayMesh
@@ -80,9 +91,11 @@ static func make(scene: PackedScene, host: Node) -> AICarModel:
 	holder.visible = false
 
 	var car := scene.instantiate() as Vehicle
+
 	var chassis: ChassisConfig = car.config
 	var engine_config: EngineConfig = car.get_node(^"Engine").config
 	var drivetrain: DrivetrainConfig = car.get_node(^"Drivetrain").config
+
 	var car_inertia: Vector3 = car.inertia
 
 	car.set_script(null)
@@ -219,10 +232,13 @@ func _read_hull(car: Node3D) -> void:
 	size = box.size
 
 	var side: float = box.size.x * 0.5 - 0.05
+
 	var bottom: float = box.position.y + 0.06
 	var waist: float = box.position.y + box.size.y * 0.55
+
 	var front: float = box.position.z + 0.03
 	var back: float = box.end.z - 0.03
+
 	var points := PackedVector3Array()
 
 	for x: float in [-1.0, 1.0]:
@@ -246,8 +262,10 @@ func _read_meshes(car: Node3D, body: CarBody, definition: CarDefinition) -> void
 
 	var parts: Dictionary = { }
 	var tags: Dictionary = { }
+
 	var signatures: Array[String] = [""]
 	var loose: Array[Dictionary] = [{ }]
+
 	var skipped: Array[String] = definition.interior_words
 
 	panels = definition.damage_panels()

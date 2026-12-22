@@ -187,6 +187,8 @@ func _ready() -> void:
 	course.fielded.connect(minimap.show_rivals)
 	add_child(course)
 
+	add_child(LoadingScreen.new(self))
+
 
 func _process(_delta: float) -> void:
 	if panel_damage != null:

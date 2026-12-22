@@ -83,6 +83,7 @@ func _init(car: RoadCar) -> void:
 
 func _ready() -> void:
 	AudioMix.setup()
+	_load_streams()
 	_car.deformer.crashed.connect(_on_crash)
 
 
@@ -103,6 +104,19 @@ func _process(delta: float) -> void:
 		power = 0.0
 
 	_run_scrape(power, speed, delta)
+
+
+func _load_streams() -> void:
+	for group: String in SIZES:
+		for i in range(SIZES[group]):
+			stream("%s_%d" % [group, i])
+
+	for files: Array in GLASS_FILES.values():
+		for i: int in files:
+			stream("glass_%d" % i)
+
+	for file in SCRAPE_LAYERS:
+		stream(String(file))
 
 
 func stream(file: String) -> AudioStream:

@@ -57,6 +57,7 @@ const OFF_COLOR: Color = Color(HudStyle.INK, 0.3)
 var _canvas: Control
 var _box: StyleBoxFlat = HudStyle.key_box()
 var _slanted: FontVariation
+var _title_share: float = TITLE_CAP_SHARE
 
 var _shade_side: GradientTexture2D
 var _shade_spot: GradientTexture2D
@@ -141,7 +142,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 
 	elif event.is_action_pressed("ui_cancel"):
-		close()
+		_cancel()
 	else:
 		return
 
@@ -303,6 +304,14 @@ func _text(id: StringName) -> String:
 	return RaceDifficulty.NAMES[_level] if _racing_allowed else "-"
 
 
+func _cancel() -> void:
+	close()
+
+
+func _label(id: StringName) -> String:
+	return LABELS[id]
+
+
 func _press() -> void:
 	var id: StringName = _rows[_picked]
 
@@ -375,7 +384,7 @@ func _draw_panel(view: Vector2, shown: float) -> void:
 	var pad: float = view.y * PAD_SHARE
 	var gap: float = view.y * GAP_SHARE
 
-	var title_cap: float = view.y * TITLE_CAP_SHARE
+	var title_cap: float = view.y * _title_share
 
 	_canvas.draw_texture_rect(
 		_shade_side,
@@ -505,7 +514,7 @@ func _draw_row(
 	if id == &"start":
 		color = HudStyle.ACCENT
 
-	_write(LABELS[id], HudStyle.FONT, cap, _faded(color, shown), at, 0.0)
+	_write(_label(id), HudStyle.FONT, cap, _faded(color, shown), at, 0.0)
 
 	if not VALUE_ROWS.has(id):
 		return

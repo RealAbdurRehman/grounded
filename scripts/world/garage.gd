@@ -14,6 +14,7 @@ const CARS: Array[String] = [
 ]
 
 const DROP_M: float = 0.05
+const CAR_PROPERTIES: Array[StringName] = [&"target_vehicle", &"vehicle"]
 
 static var start: Transform3D
 
@@ -49,6 +50,27 @@ static func switch_to(old: Vehicle, scene: PackedScene) -> void:
 	world.move_child(car, place)
 
 	world.get_tree().call_group("car_followers", "follow_car", car)
+
+
+static func place_in(world: Node, scene: PackedScene) -> void:
+	var old := world.get_node(^"Vehicle") as Vehicle
+	var car := scene.instantiate() as Vehicle
+
+	car.transform = old.transform
+	car.position.y += ground_height(old) - ground_height(car)
+
+	for node in world.find_children("*", "", true, false):
+		for property in CAR_PROPERTIES:
+			if is_same(node.get(property), old):
+				node.set(property, car)
+
+	var place: int = old.get_index()
+	world.remove_child(old)
+	old.free()
+
+	car.name = "Vehicle"
+	world.add_child(car)
+	world.move_child(car, place)
 
 
 static func _retire(car: Vehicle) -> void:

@@ -1017,11 +1017,6 @@ size = Vector3(0.14, 2.8624704, 0.14)
 
 [node name="Telemetry" parent="." unique_id=2120995710 instance=ExtResource("1_ux4gg")]
 
-[node name="UI" parent="Telemetry" index="0" unique_id=876139709 node_paths=PackedStringArray("vehicle", "telemetry", "weight_transfer")]
-vehicle = NodePath("../../Vehicle")
-telemetry = NodePath("../TelemetryData")
-weight_transfer = NodePath("../WeightTransferData")
-
 [node name="TelemetryData" parent="Telemetry" index="1" unique_id=729844822 node_paths=PackedStringArray("vehicle")]
 vehicle = NodePath("../../Vehicle")
 

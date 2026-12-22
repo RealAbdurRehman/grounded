@@ -1,14 +1,14 @@
 [gd_scene format=3 uid="uid://db4473gxoh8sk"]
 
 [ext_resource type="Script" uid="uid://mri638visx8m" path="res://scripts/debug/telemetry.gd" id="1_g2q0o"]
-[ext_resource type="Script" uid="uid://kr0fp3uxx7tb" path="res://scripts/debug/ui/ui.gd" id="1_l381d"]
+[ext_resource type="Script" uid="uid://df0pchnn4ukhr" path="res://scripts/debug/debug_ui.gd" id="1_l381d"]
 [ext_resource type="Script" uid="uid://d2mqstkcdnqlg" path="res://scripts/debug/weight_transfer.gd" id="2_51srx"]
 [ext_resource type="Script" uid="uid://c7doqgftobsg3" path="res://scripts/debug/telemetry_logger.gd" id="3_vohb0"]
 
 [node name="Telemetry" type="Node" unique_id=2120995710]
+script = ExtResource("1_l381d")
 
 [node name="UI" type="Node" parent="." unique_id=876139709]
-script = ExtResource("1_l381d")
 
 [node name="TelemetryData" type="Node" parent="." unique_id=729844822]
 script = ExtResource("1_g2q0o")

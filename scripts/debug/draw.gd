@@ -2,7 +2,7 @@ class_name DebugDraw3D
 extends Node3D
 
 static var instance: DebugDraw3D
-static var enabled: bool = true
+static var enabled: bool = DebugUI.ENABLED
 
 var _lines: Array[Dictionary] = []
 var _lines_tick: int = -1
@@ -21,6 +21,8 @@ func _exit_tree() -> void:
 
 
 func _ready() -> void:
+	set_process(DebugUI.ENABLED)
+
 	_mesh = ImmediateMesh.new()
 	_mesh_instance = MeshInstance3D.new()
 

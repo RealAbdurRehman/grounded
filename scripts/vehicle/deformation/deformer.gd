@@ -113,6 +113,7 @@ const START_AFTER_TICKS: int = 30
 const SHARED_FIELDS: Array[StringName] = [
 	&"rest_pos",
 	&"rest_floats",
+	&"rest_face",
 	&"auth_normal",
 	&"auth_tangent",
 	&"uv",
@@ -226,6 +227,7 @@ class Piece extends RefCounted:
 	var w_tri_start: PackedInt32Array
 	var w_tris: PackedInt32Array
 
+	var rest_face: PackedVector3Array
 	var face: PackedVector3Array
 
 	var w_stamp: PackedInt32Array
@@ -546,7 +548,7 @@ func repair() -> void:
 
 		piece.color.fill(Color.WHITE)
 
-		piece.face = _rest_faces(piece)
+		piece.face = piece.rest_face.duplicate()
 
 		piece.worn = false
 		piece.deformed = false
@@ -1972,7 +1974,8 @@ func _finish(piece: Piece) -> void:
 	piece.t_stamp = PackedInt32Array()
 	piece.t_stamp.resize(int(piece.index.size() / 3.0))
 
-	piece.face = _rest_faces(piece)
+	piece.rest_face = _rest_faces(piece)
+	piece.face = piece.rest_face.duplicate()
 
 	piece.shown_pos = piece.pos
 	piece.shown_normal = piece.normal

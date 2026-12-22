@@ -133,6 +133,7 @@ var _racer_bag: Array[int] = []
 var _tick: int = 0
 var _ready_to_drive: bool = false
 var _made: int = 0
+var _scene_count: int = 0
 
 
 func _ready() -> void:
@@ -177,6 +178,8 @@ func _ready() -> void:
 		if not scenes.has(scene):
 			scenes.append(scene)
 
+	_scene_count = scenes.size()
+
 	for scene in scenes:
 		var model: AICarModel = await AICarModel.make(scene, self)
 		var visuals := AITrafficVisuals.new()
@@ -193,6 +196,16 @@ func _ready() -> void:
 	_ready_to_drive = true
 	set_count(car_count)
 	add_child(TrafficAudio.new(self))
+
+
+func load_share() -> float:
+	if car_scenes.is_empty():
+		return 1.0
+
+	if not _ready_to_drive:
+		return 0.2 * _models.size() / maxf(_scene_count, 1.0)
+
+	return 0.2 + 0.8 * damage.prepared_share()
 
 
 func _exit_tree() -> void:

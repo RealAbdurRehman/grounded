@@ -151,6 +151,15 @@ func is_prepared() -> bool:
 	return not _kinds.is_empty()
 
 
+func prepared_share() -> float:
+	var done: int = 0
+	for kind in _kinds:
+		if kind.ready:
+			done += 1
+
+	return done / maxf(_kinds.size(), 1.0)
+
+
 func release() -> void:
 	for car in _wrecks:
 		car.deformer.release()

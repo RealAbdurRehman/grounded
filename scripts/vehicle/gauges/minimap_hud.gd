@@ -91,6 +91,7 @@ var _pixel: float = 1.0
 func _init() -> void:
 	layer = DRAW_LAYER
 	visible = false
+	add_to_group(HudStyle.GROUP)
 
 	_view = SubViewport.new()
 	_view.disable_3d = true
@@ -153,6 +154,13 @@ func hide_race() -> void:
 func show_rivals(rivals: Array[RaceDriver]) -> void:
 	_rivals = rivals
 	_marks.queue_redraw()
+
+
+func fade(shown: float) -> void:
+	_screen.self_modulate = Color(shown, shown, shown, shown)
+	_marks.modulate.a = shown
+	_marker.modulate.a = shown
+	_readout.modulate.a = shown
 
 
 func mark(finish: RaceGate, checkpoint: RaceGate) -> void:

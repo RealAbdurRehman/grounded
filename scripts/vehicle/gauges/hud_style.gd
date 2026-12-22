@@ -3,6 +3,8 @@ extends RefCounted
 
 const FONT: Font = preload("res://assets/fonts/roboto_condensed/RobotoCondensed-Medium.ttf")
 
+const GROUP: StringName = &"hud"
+
 const CAP_PER_SIZE: float = 0.711
 const SLANT: float = 0.2
 

@@ -21,6 +21,7 @@ const LABELS: Dictionary = {
 	&"quit": "Quit race",
 	&"roam": "Free roam",
 	&"menu": "Main menu",
+	&"controls": "Controls",
 }
 
 const LEFT_SHARE: float = 0.085
@@ -50,6 +51,9 @@ const PROMPT_DOWN_SHARE: float = 0.87
 const FLASH_S: float = 1.0
 const FLASH_FADE_S: float = 0.3
 const FADE_IN_S: float = 0.18
+const HUD_FADE_S: float = 0.25
+
+const SHEET_SHADE: float = 0.76
 
 const TEXT_COLOR: Color = Color(HudStyle.INK, 0.94)
 const SOFT_COLOR: Color = Color(HudStyle.INK, 0.66)
@@ -87,6 +91,12 @@ var _flash: String = ""
 var _flash_s: float = 0.0
 
 var _shown_s: float = 0.0
+var _leaving_s: float = 0.0
+var _hud_share: float = 1.0
+
+var _is_open: bool = false
+var _sheet: bool = false
+var _back: Callable
 
 var _mouse_was: Input.MouseMode = Input.MOUSE_MODE_VISIBLE
 
@@ -119,9 +129,15 @@ func _process(delta: float) -> void:
 		_shown_s += delta
 		_canvas.queue_redraw()
 
+	if _leaving_s > 0.0:
+		_leaving_s -= delta
+		_canvas.queue_redraw()
+
 	if _flash_s > 0.0 and not get_tree().paused:
 		_flash_s -= delta
 		_canvas.queue_redraw()
+
+	_fade_hud(delta)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -155,7 +171,7 @@ func _exit_tree() -> void:
 
 
 func is_open() -> bool:
-	return not _rows.is_empty()
+	return _is_open
 
 
 func laps() -> int:
@@ -180,7 +196,7 @@ func open_pause(racing: bool) -> void:
 	if racing:
 		rows.append_array([&"restart", &"quit"])
 
-	rows.append(&"menu")
+	rows.append_array([&"controls", &"menu"])
 	_open("Paused", rows, 0)
 
 
@@ -200,7 +216,8 @@ func close() -> void:
 	if not is_open():
 		return
 
-	_rows = []
+	_is_open = false
+	_leaving_s = FADE_IN_S
 	_shown_s = 0.0
 	_canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_canvas.queue_redraw()
@@ -228,19 +245,39 @@ func _open(title: String, rows: Array[StringName], picked: int) -> void:
 	_title = title
 	_rows = rows
 	_picked = picked
+	_sheet = false
 	_times = []
 	_standings = []
 	_row_rects.clear()
 	_zone_rects.clear()
 	_shown_s = 0.0
+	_leaving_s = 0.0
 
-	_mouse_was = Input.mouse_mode
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	if not _is_open:
+		_is_open = true
+		_mouse_was = Input.mouse_mode
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 	_canvas.mouse_filter = Control.MOUSE_FILTER_STOP
 	_canvas.queue_redraw()
 
 	get_tree().paused = true
+
+
+func _open_controls() -> void:
+	_back = _open.bind(_title, _rows, _picked)
+	_open("Controls", [&"back"], 0)
+	_sheet = true
+
+
+func _fade_hud(delta: float) -> void:
+	var share: float = move_toward(_hud_share, 0.0 if _is_open else 1.0, delta / HUD_FADE_S)
+	if share == _hud_share:
+		return
+
+	_hud_share = share
+	_canvas.queue_redraw()
+	get_tree().call_group(HudStyle.GROUP, &"fade", smoothstep(0.0, 1.0, share))
 
 
 func _pick(at: int) -> void:
@@ -311,7 +348,10 @@ func _text(id: StringName) -> String:
 
 
 func _cancel() -> void:
-	close()
+	if _sheet:
+		_back.call()
+	else:
+		close()
 
 
 func _label(id: StringName) -> String:
@@ -325,8 +365,14 @@ func _press() -> void:
 		&"laps", &"opponents", &"difficulty":
 			_pick(_rows.find(&"start"))
 
-		&"back", &"resume":
+		&"resume":
 			close()
+
+		&"back":
+			_cancel()
+
+		&"controls":
+			_open_controls()
 
 		_:
 			close()
@@ -369,17 +415,18 @@ func _click(at: int, point: Vector2) -> void:
 func _draw_canvas() -> void:
 	var view: Vector2 = _canvas.size
 	var shown: float = smoothstep(0.0, FADE_IN_S, _shown_s)
+	var beneath: float = smoothstep(0.0, 1.0, _hud_share)
+
+	if not _prompt.is_empty():
+		_draw_prompt(view, beneath if is_open() else shown)
+
+	if _flash_s > 0.0 and not _flash.is_empty():
+		_draw_flash(view, beneath)
 
 	if is_open():
 		_draw_panel(view, shown)
-
-		return
-
-	if not _prompt.is_empty():
-		_draw_prompt(view, shown)
-
-	if _flash_s > 0.0 and not _flash.is_empty():
-		_draw_flash(view)
+	elif _leaving_s > 0.0:
+		_draw_panel(view, smoothstep(0.0, FADE_IN_S, _leaving_s))
 
 
 func _draw_panel(view: Vector2, shown: float) -> void:
@@ -390,7 +437,10 @@ func _draw_panel(view: Vector2, shown: float) -> void:
 	var pad: float = view.y * PAD_SHARE
 	var gap: float = view.y * GAP_SHARE
 
-	var title_cap: float = view.y * _title_share
+	var title_cap: float = view.y * (TITLE_CAP_SHARE if _sheet else _title_share)
+
+	if _sheet:
+		_canvas.draw_rect(Rect2(Vector2.ZERO, view), Color(HudStyle.SHADE, SHEET_SHADE * shown))
 
 	_canvas.draw_texture_rect(
 		_shade_side,
@@ -402,6 +452,9 @@ func _draw_panel(view: Vector2, shown: float) -> void:
 	var tall: float = title_cap + gap * 2.0 + row_tall * _rows.size()
 	if _rows.has(&"start"):
 		tall += gap
+
+	if _sheet:
+		tall += ControlsSheet.height(view.y) + gap * 2.0
 
 	for table in [_times, _standings]:
 		if not table.is_empty():
@@ -420,8 +473,13 @@ func _draw_panel(view: Vector2, shown: float) -> void:
 	)
 
 	top += title_cap + gap
-	_draw_rule(Vector2(left, top), wide, shown)
+	_draw_rule(Vector2(left, top), ControlsSheet.width(view.y) if _sheet else wide, shown)
 	top += gap
+
+	if _sheet:
+		var from := Vector2(left, top)
+		ControlsSheet.paint(_canvas, _slanted, _box, from, view.y, shown)
+		top += ControlsSheet.height(view.y) + gap * 2.0
 
 	if not _times.is_empty():
 		top = _draw_results(view, Vector2(left, top), wide, shown)
@@ -587,7 +645,7 @@ func _draw_prompt(view: Vector2, shown: float) -> void:
 	_write(_prompt, _slanted, cap, _faded(TEXT_COLOR, shown), Vector2(key.end.x + gap, middle.y), 0.0)
 
 
-func _draw_flash(view: Vector2) -> void:
+func _draw_flash(view: Vector2, shown: float) -> void:
 	var fade_in: float = clampf((FLASH_S - _flash_s) / FADE_IN_S, 0.0, 1.0)
 	var fade_out: float = clampf(_flash_s / FLASH_FADE_S, 0.0, 1.0)
 
@@ -595,7 +653,7 @@ func _draw_flash(view: Vector2) -> void:
 		_flash,
 		_slanted,
 		view.y * COUNT_CAP_SHARE,
-		_faded(HudStyle.ACCENT if _flash == "GO" else TEXT_COLOR, fade_in * fade_out),
+		_faded(HudStyle.ACCENT if _flash == "GO" else TEXT_COLOR, fade_in * fade_out * shown),
 		Vector2(view.x * 0.5, view.y * COUNT_DOWN_SHARE),
 		0.5,
 	)

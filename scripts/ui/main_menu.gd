@@ -82,7 +82,7 @@ static func return_to(tree: SceneTree) -> void:
 
 func _open_title() -> void:
 	_title_share = MAIN_TITLE_SHARE
-	_open(ProjectSettings.get_setting("application/config/name"), [&"start"], 0)
+	_open(ProjectSettings.get_setting("application/config/name"), [&"start", &"controls"], 0)
 
 
 func _open_maps() -> void:
@@ -121,12 +121,14 @@ func _enter_map() -> void:
 
 
 func _cancel() -> void:
-	if _rows.has(&"title"):
+	if _sheet:
+		super()
+	elif _rows.has(&"title"):
 		_open_title()
 
 
 func _label(id: StringName) -> String:
-	return NAMES[id]
+	return NAMES.get(id, LABELS.get(id, ""))
 
 
 func _draw_canvas() -> void:

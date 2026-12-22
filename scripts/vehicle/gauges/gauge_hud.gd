@@ -53,6 +53,7 @@ var _shifting: bool = false
 func _init() -> void:
 	layer = DRAW_LAYER
 	visible = false
+	add_to_group(HudStyle.GROUP)
 
 	_slanted = HudStyle.slanted()
 	_tracked = HudStyle.slanted(SPACING_PX)
@@ -96,6 +97,11 @@ func show_reading(speed: int, gear: String, shifting: bool) -> void:
 	_shifting = shifting
 
 	_text.queue_redraw()
+
+
+func fade(shown: float) -> void:
+	_panel.modulate.a = shown
+	_text.modulate.a = shown
 
 
 func _fit() -> void:

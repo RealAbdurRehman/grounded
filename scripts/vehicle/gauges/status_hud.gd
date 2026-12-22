@@ -54,6 +54,7 @@ var _alpha: float = 0.0
 func _init() -> void:
 	layer = DRAW_LAYER
 	visible = false
+	add_to_group(HudStyle.GROUP)
 
 	_shapes = StatusShapes.all()
 
@@ -113,6 +114,10 @@ func step(delta: float) -> void:
 
 	if moved:
 		_canvas.queue_redraw()
+
+
+func fade(shown: float) -> void:
+	_canvas.self_modulate.a = shown
 
 
 func color_of(level: float) -> Color:

@@ -189,5 +189,5 @@ void fragment() {
 		}
 	}
 
-	COLOR = o;
+	COLOR = vec4(o.rgb, o.a * COLOR.a);
 }

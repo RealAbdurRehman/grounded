@@ -1,13 +1,11 @@
 class_name RaceCourse
 extends Node3D
 
-signal timed(lap: int, laps: int, time: float)
+signal timed(lap: int, laps: int, time: float, place: int, field: int)
 signal ended
 signal marked(finish: RaceGate, checkpoint: RaceGate)
 
 enum State { ROAM, COUNTDOWN, RACING, FINISHED }
-
-const TRACKS_DIR: String = "res://resources/tracks"
 
 const SPACING_M: float = 200.0
 const LEAST_GATES: int = 3
@@ -18,8 +16,6 @@ const RAY_UP_M: float = 1.5
 const RAY_DOWN_M: float = 3.0
 const RAY_TRIES: int = 4
 
-const CROSS_SPARE_M: float = 3.0
-const CROSS_RISE_M: float = 5.0
 const CROSS_STEP_M: float = 10.0
 
 const PROMPT_BEHIND_M: float = 30.0
@@ -27,7 +23,8 @@ const PROMPT_AHEAD_M: float = 8.0
 const PROMPT_MAX_MPS: float = 2.0
 
 const GRID_BACK_M: float = 8.0
-const GRID_ASIDE_SHARE: float = 0.25
+const GRID_ROW_M: float = 5.5
+const GRID_ASIDE_SHARE: float = 0.3
 
 const COUNT_FROM: int = 3
 const LEAD_IN_S: float = 0.6
@@ -36,12 +33,15 @@ var _car: Vehicle
 var _menu: RaceMenu
 var _traffic: Traffic
 
+var _line: RaceLine
+var _racers: Array[RaceDriver] = []
+var _along: float = 0.0
+var _progress: float = 0.0
+var _final_place: int = 1
+
 var _gates: Array[RaceGate] = []
 var _next: int = 0
 var _past: float = 0.0
-
-var _grid: Vector3 = Vector3.ZERO
-var _grid_facing: Vector3 = Vector3.FORWARD
 
 var _state: State = State.ROAM
 var _staging: bool = false
@@ -50,8 +50,6 @@ var _count_s: float = 0.0
 var _laps: int = 1
 var _lap: int = 1
 var _time: float = 0.0
-
-var _roam_cars: int = -1
 
 
 func _init() -> void:
@@ -69,7 +67,7 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if _staging:
+	if _staging and _field_ready():
 		_staging = false
 		_stage()
 
@@ -85,7 +83,12 @@ func _physics_process(delta: float) -> void:
 		State.RACING:
 			_race(delta)
 
-	timed.emit(_lap, _laps, _time)
+	timed.emit(_lap, _laps, _time, _place(), _racers.size() + 1)
+
+
+func _exit_tree() -> void:
+	if _line != null:
+		_line.release()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -95,7 +98,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if _state != State.ROAM:
 		_menu.open_pause("FINISHED" if _state == State.FINISHED else "PAUSED")
 	elif _at_start():
-		_menu.open_setup(_traffic_available())
+		_menu.open_setup(_traffic != null)
 	else:
 		return
 
@@ -107,11 +110,7 @@ func _load() -> void:
 	if scene == null:
 		return
 
-	var file: String = "%s/%s.tres" % [TRACKS_DIR, scene.scene_file_path.get_file().get_basename()]
-	if not ResourceLoader.exists(file):
-		return
-
-	var track := load(file) as TrackPath
+	var track: TrackPath = TrackPath.of_scene(scene)
 	if track == null or track.points.size() < 3:
 		return
 
@@ -163,11 +162,7 @@ func _build(track: TrackPath) -> void:
 
 	_gates[0].show_gate(true)
 
-	var back: int = mini(run.bsearch(length - GRID_BACK_M), size - 1)
-	var along: Vector3 = points[(back + 1) % size] - points[posmod(back - 1, size)]
-
-	_grid_facing = Vector3(along.x, 0.0, along.z).normalized()
-	_grid = points[back] + _grid_facing.cross(Vector3.UP) * track.half_width * GRID_ASIDE_SHARE
+	_line = RaceLine.new(track, _grip_at)
 
 
 func _on_menu_chosen(id: StringName) -> void:
@@ -198,9 +193,8 @@ func _at_start() -> bool:
 	var past: float = line.distance_past(at)
 
 	return (
-		past > -PROMPT_BEHIND_M and past < PROMPT_AHEAD_M
-		and line.spans(at, CROSS_SPARE_M) and absf(at.y - line.centre.y) < CROSS_RISE_M
-		and _car.linear_velocity.length() < PROMPT_MAX_MPS
+		_field_ready() and past > -PROMPT_BEHIND_M and past < PROMPT_AHEAD_M
+		and line.on_line(at) and _car.linear_velocity.length() < PROMPT_MAX_MPS
 	)
 
 
@@ -209,8 +203,9 @@ func _stage() -> void:
 		gate.hide_now()
 
 	_car.damage.reset()
-	_place_on_grid()
-	_set_traffic(_menu.traffic_on())
+	_hold_traffic(true)
+	_set_field(_menu.opponents(), _menu.difficulty())
+	_place_on_grid(_racers.size())
 
 	_laps = _menu.laps()
 	_lap = 1
@@ -222,6 +217,9 @@ func _stage() -> void:
 	_past = _gates[_next].distance_past(_car.global_position)
 	marked.emit(_gates[0], _gates[_next])
 
+	_along = _line.along_any(_car.global_position)
+	_progress = _line.gap(0.0, _along)
+
 	_car.held = true
 	_count_s = COUNT_FROM + LEAD_IN_S
 	_state = State.COUNTDOWN
@@ -230,15 +228,42 @@ func _stage() -> void:
 	_menu.flash("")
 
 
-func _place_on_grid() -> void:
-	var height: float = _ground(_grid).y - Garage.ground_height(_car) + Garage.DROP_M
+func _set_field(count: int, level: int) -> void:
+	_racers.clear()
+
+	if _traffic == null:
+		return
+
+	_traffic.clear_racers()
+
+	for i in count:
+		var slot: Array = _slot(i)
+		var racer: RaceDriver = _traffic.add_racer(
+			_line,
+			_ground(slot[0]),
+			slot[1],
+			level,
+			RaceDifficulty.skill(level),
+		)
+
+		if racer != null:
+			_racers.append(racer)
+
+
+func _slot(index: int) -> Array:
+	var side: float = 1.0 if index % 2 == 0 else -1.0
+
+	return _line.slot(GRID_BACK_M + index * GRID_ROW_M, side * GRID_ASIDE_SHARE * _line.half_width)
+
+
+func _place_on_grid(index: int) -> void:
+	var slot: Array = _slot(index)
+	var spot: Vector3 = slot[0]
+	var height: float = _ground(spot).y - Garage.ground_height(_car) + Garage.DROP_M
 
 	_car.linear_velocity = Vector3.ZERO
 	_car.angular_velocity = Vector3.ZERO
-	_car.global_transform = Transform3D(
-		Basis.looking_at(_grid_facing),
-		Vector3(_grid.x, height, _grid.z),
-	)
+	_car.global_transform = Transform3D(Basis.looking_at(slot[1]), Vector3(spot.x, height, spot.z))
 	_car.reset_physics_interpolation()
 
 	for wheel in _car.wheels:
@@ -261,6 +286,9 @@ func _count_down(delta: float) -> void:
 		_state = State.RACING
 		_menu.flash("GO")
 
+		for racer in _racers:
+			racer.go()
+
 		return
 
 	var now: int = ceili(_count_s)
@@ -270,6 +298,7 @@ func _count_down(delta: float) -> void:
 
 func _race(delta: float) -> void:
 	_time += delta
+	_track_field()
 
 	var gate: RaceGate = _gates[_next]
 	var at: Vector3 = _car.global_position
@@ -279,7 +308,7 @@ func _race(delta: float) -> void:
 	var late: float = delta * past / (past - _past) if crossed else 0.0
 	_past = past
 
-	if crossed and gate.spans(at, CROSS_SPARE_M) and absf(at.y - gate.centre.y) < CROSS_RISE_M:
+	if crossed and gate.on_line(at):
 		_cross(late)
 
 
@@ -288,7 +317,8 @@ func _cross(late: float) -> void:
 		if _lap == _laps:
 			_time -= late
 			_state = State.FINISHED
-			_menu.flash("FINISH")
+			_final_place = _rank()
+			_menu.flash(_ordinal(_final_place) if not _racers.is_empty() else "FINISH")
 			_menu.prompt("Menu")
 
 			return
@@ -296,6 +326,43 @@ func _cross(late: float) -> void:
 		_lap += 1
 
 	_advance()
+
+
+func _track_field() -> void:
+	var now: float = _line.along(_car.global_position, _along)
+	_progress += _line.gap(_along, now)
+	_along = now
+
+	var goal: float = _laps * _line.length
+	for racer in _racers:
+		if not racer.finished and racer.progress >= goal:
+			racer.finished = true
+
+
+func _place() -> int:
+	return _final_place if _state == State.FINISHED else _rank()
+
+
+func _rank() -> int:
+	var rank: int = 1
+
+	for racer in _racers:
+		if racer.finished or racer.progress > _progress:
+			rank += 1
+
+	return rank
+
+
+func _ordinal(place: int) -> String:
+	match place:
+		1:
+			return "1ST"
+		2:
+			return "2ND"
+		3:
+			return "3RD"
+
+	return "%dTH" % place
 
 
 func _advance() -> void:
@@ -321,43 +388,38 @@ func _leave() -> void:
 			gate.show_gate(false)
 
 	_gates[0].show_gate(true)
-	_restore_traffic()
+
+	if _traffic != null:
+		_traffic.clear_racers()
+
+	_racers.clear()
+	_hold_traffic(false)
 
 	_menu.flash("")
 	marked.emit(_gates[0], null)
 	ended.emit()
 
 
-func _traffic_available() -> bool:
-	return (
-		_traffic != null and _traffic.map != null and not _traffic.map.roads.is_empty()
-		and _traffic.car_count > 0
-	)
+func _field_ready() -> bool:
+	return _traffic == null or _traffic.can_race()
 
 
-func _set_traffic(on: bool) -> void:
-	if _traffic == null:
-		return
-
-	if _roam_cars < 0:
-		_roam_cars = _traffic.car_count
-
-	_traffic.set_count(0)
-	if on:
-		_traffic.set_count(_roam_cars)
-
-
-func _restore_traffic() -> void:
-	if _traffic == null or _roam_cars < 0:
-		return
-
-	if _traffic.car_count != _roam_cars:
-		_traffic.set_count(_roam_cars)
-
-	_roam_cars = -1
+func _hold_traffic(on: bool) -> void:
+	if _traffic != null:
+		_traffic.suspend(on)
 
 
 func _ground(at: Vector3) -> Vector3:
+	return _hit(at).get("position", at)
+
+
+func _grip_at(at: Vector3) -> float:
+	var hit: Dictionary = _hit(at)
+
+	return SurfaceType.of_body(hit["collider_id"]).grip if not hit.is_empty() else 1.0
+
+
+func _hit(at: Vector3) -> Dictionary:
 	var query := PhysicsRayQueryParameters3D.create(
 		at + Vector3.UP * RAY_UP_M,
 		at + Vector3.DOWN * RAY_DOWN_M,
@@ -372,8 +434,8 @@ func _ground(at: Vector3) -> Vector3:
 			break
 
 		if not hit.collider is RigidBody3D:
-			return hit.position
+			return hit
 
 		skip.append(hit.rid)
 
-	return at
+	return { }

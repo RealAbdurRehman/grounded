@@ -224,11 +224,7 @@ func _process(delta: float) -> void:
 	m.set_shader_parameter(&"gear_cell", GaugeFace.GLYPHS.find(gear[0]))
 	m.set_shader_parameter(&"gear_second", second)
 	m.set_shader_parameter(&"gear_dim", 1.0 if drivetrain.is_shifting else 0.0)
-	m.set_shader_parameter(&"shift_light", shift_light)
-	m.set_shader_parameter(&"shift_heat", _shift_heat)
-	m.set_shader_parameter(&"lamp_count", _lamp_count)
-	m.set_shader_parameter(&"lamp_cell", _lamp_cells)
-	m.set_shader_parameter(&"lamp_level", _lamp_out)
+	_push_shared(m, shift_light)
 
 	_update_hud()
 	if _hud.visible:
@@ -243,12 +239,16 @@ func _push_hud(speed_kmh: float, gear: String, shifting: bool, shift_light: floa
 
 	var m: ShaderMaterial = _hud.material
 	m.set_shader_parameter(&"rpm_shown", _rpm_shown)
-	m.set_shader_parameter(&"shift_light", shift_light)
-	m.set_shader_parameter(&"shift_heat", _shift_heat)
 	m.set_shader_parameter(&"temp_frac", _temp_frac)
 	m.set_shader_parameter(&"temp_level", _temp_level)
 	m.set_shader_parameter(&"oil_frac", _oil_frac)
 	m.set_shader_parameter(&"oil_level", _oil_level)
+	_push_shared(m, shift_light)
+
+
+func _push_shared(m: ShaderMaterial, shift_light: float) -> void:
+	m.set_shader_parameter(&"shift_light", shift_light)
+	m.set_shader_parameter(&"shift_heat", _shift_heat)
 	m.set_shader_parameter(&"lamp_count", _lamp_count)
 	m.set_shader_parameter(&"lamp_cell", _lamp_cells)
 	m.set_shader_parameter(&"lamp_level", _lamp_out)

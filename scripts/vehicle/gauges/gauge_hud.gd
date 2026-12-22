@@ -2,16 +2,12 @@ class_name GaugeHud
 extends CanvasLayer
 
 const SHADER: Shader = preload("res://shaders/vehicle/gauge_hud.gdshader")
-const FONT: Font = preload("res://assets/fonts/roboto_condensed/RobotoCondensed-Medium.ttf")
 
 const HEIGHT_SHARE: float = 0.31
 const MARGIN_PX: Vector2 = Vector2(18.0, 14.0)
-const BRIGHTNESS: float = 1.0
 const DRAW_LAYER: int = 5
 
 const RADIUS_SHARE: float = 0.465
-const CAP_PER_SIZE: float = 0.711
-const SLANT: float = 0.2
 const SWEEP: float = 4.712389
 
 const SPACING_PX: int = 1
@@ -30,9 +26,8 @@ const SHIFT_DIM: float = 0.35
 const NUMBER_CAP: float = 0.095
 const NUMBER_R: float = 0.83
 
-const ACCENT_COLOR: Color = Color(0.95, 0.76, 0.26)
-const TEXT_COLOR: Color = Color(0.95, 0.96, 0.97, 0.92)
-const SOFT_COLOR: Color = Color(0.95, 0.96, 0.97, 0.66)
+const TEXT_COLOR: Color = Color(HudStyle.INK, 0.92)
+const SOFT_COLOR: Color = Color(HudStyle.INK, 0.66)
 
 var material: ShaderMaterial
 
@@ -41,7 +36,7 @@ var _text: Control
 
 var _slanted: FontVariation
 var _tracked: FontVariation
-var _box: StyleBoxFlat = StyleBoxFlat.new()
+var _box: StyleBoxFlat = HudStyle.key_box()
 
 var _radius: float = 1.0
 var _rpm_max: float = 8000.0
@@ -56,21 +51,11 @@ func _init() -> void:
 	layer = DRAW_LAYER
 	visible = false
 
-	_slanted = FontVariation.new()
-	_slanted.base_font = FONT
-	_slanted.variation_transform = Transform2D(Vector2(1.0, SLANT), Vector2(0.0, 1.0), Vector2.ZERO)
-
-	_tracked = FontVariation.new()
-	_tracked.base_font = FONT
-	_tracked.variation_transform = _slanted.variation_transform
-	_tracked.spacing_glyph = SPACING_PX
-
-	_box.draw_center = false
-	_box.set_border_width_all(1)
+	_slanted = HudStyle.slanted()
+	_tracked = HudStyle.slanted(SPACING_PX)
 
 	material = ShaderMaterial.new()
 	material.shader = SHADER
-	material.set_shader_parameter(&"brightness", BRIGHTNESS)
 
 	_panel = ColorRect.new()
 	_panel.material = material
@@ -138,8 +123,9 @@ func _paint() -> void:
 
 		var turn: float = rpm * per_rpm
 		var at: Vector2 = NUMBER_R * Vector2(-sin(turn), cos(turn))
+		var color: Color = HudStyle.ACCENT if rpm >= _redline - 1.0 else SOFT_COLOR
 
-		_write(str(k), FONT, NUMBER_CAP, ACCENT_COLOR if rpm >= _redline - 1.0 else SOFT_COLOR, at)
+		_write(str(k), HudStyle.FONT, NUMBER_CAP, color, at)
 
 	var dim: float = SHIFT_DIM if _shifting else 1.0
 	var key: Rect2 = Rect2(
@@ -151,20 +137,20 @@ func _paint() -> void:
 	_box.set_corner_radius_all(roundi(KEY_ROUND * _radius))
 	_text.draw_style_box(_box, key)
 
-	_write(_gear, FONT, GEAR_CAP, Color(TEXT_COLOR, TEXT_COLOR.a * dim), GEAR_AT)
+	_write(_gear, HudStyle.FONT, GEAR_CAP, Color(TEXT_COLOR, TEXT_COLOR.a * dim), GEAR_AT)
 
 
 func _write(text: String, font: Font, cap: float, color: Color, at: Vector2) -> void:
-	var size: int = roundi(cap * _radius / CAP_PER_SIZE)
-	var wide: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, size).x
+	var tall: float = cap * _radius
+	var wide: float = HudStyle.text_width(text, font, tall)
 	var middle: Vector2 = _text.size * 0.5 + at * _radius
 
 	_text.draw_string(
 		font,
-		Vector2(middle.x - wide * 0.5, middle.y + cap * _radius * 0.5).round(),
+		Vector2(middle.x - wide * 0.5, middle.y + tall * 0.5).round(),
 		text,
 		HORIZONTAL_ALIGNMENT_LEFT,
 		-1.0,
-		size,
+		HudStyle.font_size(tall),
 		color,
 	)

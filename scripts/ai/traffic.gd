@@ -33,6 +33,10 @@ const STANDOFF_AFTER_S: float = 3.0
 
 const ROUND_AFTER_SHARE: float = 0.3
 
+const RECOVER_BACK_M: float = 6.0
+const RECOVER_CLEAR_M: float = 7.0
+const RECOVER_TRIES: int = 6
+
 @export_range(0, 64) var car_count: int = 12
 
 @export var car_scenes: Array[PackedScene] = [
@@ -42,6 +46,28 @@ const ROUND_AFTER_SHARE: float = 0.3
 	preload("res://scenes/vehicles/nissan/march.tscn"),
 	preload("res://scenes/vehicles/subaru/impreza_wagon.tscn"),
 	preload("res://scenes/vehicles/volkswagen/golf.tscn"),
+]
+
+@export_group("Racers")
+@export var easy_racers: Array[PackedScene] = [
+	preload("res://scenes/vehicles/jeep/wrangler.tscn"),
+	preload("res://scenes/vehicles/nissan/march.tscn"),
+	preload("res://scenes/vehicles/subaru/impreza_wagon.tscn"),
+]
+
+@export var medium_racers: Array[PackedScene] = [
+	preload("res://scenes/vehicles/nissan/march.tscn"),
+	preload("res://scenes/vehicles/subaru/impreza_wagon.tscn"),
+	preload("res://scenes/vehicles/volkswagen/golf.tscn"),
+	preload("res://scenes/vehicles/honda/civic_fd2.tscn"),
+]
+
+@export var hard_racers: Array[PackedScene] = [
+	preload("res://scenes/vehicles/volkswagen/golf.tscn"),
+	preload("res://scenes/vehicles/honda/civic_fd2.tscn"),
+	preload("res://scenes/vehicles/mitsubishi/lancer_evo6.tscn"),
+	preload("res://scenes/vehicles/subaru/impreza.tscn"),
+	preload("res://scenes/vehicles/porsche/930_turbo.tscn"),
 ]
 
 @export_range(30.0, 500.0, 5.0) var full_physics_m: float = 90.0
@@ -75,10 +101,12 @@ const ROUND_AFTER_SHARE: float = 0.3
 
 var map: RoadMap
 var drivers: Array[AIDriver] = []
+var racers: Array[RaceDriver] = []
 var damage: AIDamage
 var effects: AIEffects
 
 var player: Vehicle
+var suspended: bool = false
 
 var _models: Array[AICarModel] = []
 var _visuals: Array[AITrafficVisuals] = []
@@ -89,6 +117,9 @@ var _road: TrafficRoad
 var _junctions: TrafficJunctions
 var _manoeuvres: TrafficManoeuvres
 var _reactions: TrafficReactions
+var _racing: TrafficRacers
+var _racer_pools: Array = []
+var _racer_bag: Array[int] = []
 
 var _tick: int = 0
 var _ready_to_drive: bool = false
@@ -103,6 +134,7 @@ func _ready() -> void:
 	_junctions = TrafficJunctions.new(_road)
 	_manoeuvres = TrafficManoeuvres.new(_road, _junctions)
 	_reactions = TrafficReactions.new(_road)
+	_racing = TrafficRacers.new(_road)
 
 	await get_tree().physics_frame
 	await get_tree().physics_frame
@@ -113,16 +145,16 @@ func _ready() -> void:
 		player = cars[0]
 		_road.player = player
 
-	if managers.is_empty() or car_scenes.is_empty():
-		push_warning("Traffic needs a RoadManager in the same scene and at least one car scene.")
+	if car_scenes.is_empty():
+		push_warning("Traffic needs at least one car scene.")
 
 		return
 
-	map = RoadMap.build(managers[0])
-	if map.roads.is_empty():
-		push_warning("Traffic found no road lanes to drive on.")
+	if not managers.is_empty():
+		map = RoadMap.build(managers[0])
 
-		return
+	if car_count > 0 and not _has_roads():
+		push_warning("Traffic needs a RoadManager with road lanes to drive on.")
 
 	effects = AIEffects.new()
 	add_child(effects)
@@ -131,7 +163,12 @@ func _ready() -> void:
 	damage.effects = effects
 	add_child(damage)
 
-	for scene in car_scenes:
+	var scenes: Array[PackedScene] = car_scenes.duplicate()
+	for scene in easy_racers + medium_racers + hard_racers:
+		if not scenes.has(scene):
+			scenes.append(scene)
+
+	for scene in scenes:
 		var model: AICarModel = await AICarModel.make(scene, self)
 		var visuals := AITrafficVisuals.new()
 		add_child(visuals)
@@ -140,6 +177,9 @@ func _ready() -> void:
 
 		_models.append(model)
 		_visuals.append(visuals)
+
+	for pool in [easy_racers, medium_racers, hard_racers]:
+		_racer_pools.append(_kinds_of(pool, scenes))
 
 	_ready_to_drive = true
 	set_count(car_count)
@@ -155,6 +195,7 @@ func _exit_tree() -> void:
 		effects.release()
 
 	drivers.clear()
+	racers.clear()
 	_junctions.clear()
 
 	if map != null:
@@ -176,23 +217,117 @@ func set_count(count: int) -> void:
 	if not _ready_to_drive:
 		return
 
-	while drivers.size() > car_count:
-		var driver: AIDriver = drivers.pop_back()
-		_junctions.drop(driver)
-		damage.forget(driver.car)
-		effects.forget(driver.car, drivers)
-		_of_model.erase(driver.car)
-		_colors.erase(driver.car)
-		driver.car.queue_free()
+	var wanted: int = 0 if suspended else car_count
+
+	while drivers.size() - racers.size() > wanted:
+		var at: int = drivers.size() - 1
+		while drivers[at] is RaceDriver:
+			at -= 1
+
+		_remove(drivers[at])
 
 	var tries: int = 0
-	while drivers.size() < car_count and tries < car_count * 4:
+	while drivers.size() - racers.size() < wanted and tries < wanted * 4 and _has_roads():
 		tries += 1
 		_add_car()
 
 
+func suspend(on: bool) -> void:
+	suspended = on
+	set_count(car_count)
+
+
+func can_race() -> bool:
+	return _ready_to_drive and not _models.is_empty()
+
+
+func add_racer(
+		line: RaceLine,
+		at: Vector3,
+		facing: Vector3,
+		level: int,
+		skill: float,
+) -> RaceDriver:
+	if not can_race():
+		return null
+
+	var kind: int = _draw_kind(level)
+
+	var model: AICarModel = _models[kind]
+	var car := AICar.new()
+	car.setup(model)
+
+	var who := AIPersonality.racing(skill, RaceDriver.grip_scale(model))
+	var driver := RaceDriver.new(car, who, line)
+	driver.player = player
+	driver.threat = player
+
+	add_child(car)
+	drivers.append(driver)
+	racers.append(driver)
+	_register(driver, kind)
+
+	var facing_basis := Basis.looking_at(facing, Vector3.UP)
+
+	damage.fresh(car)
+	car.set_rails(false)
+	car.place(Transform3D(facing_basis, at + facing_basis.y * model.ride_height), 0.0)
+	driver.line_up(at)
+
+	return driver
+
+
+func clear_racers() -> void:
+	for racer in racers.duplicate():
+		_racing.forget(racer)
+		_remove(racer)
+
+	racers.clear()
+	_racer_bag.clear()
+
+
+func _kinds_of(pool: Array[PackedScene], scenes: Array[PackedScene]) -> Array[int]:
+	var kinds: Array[int] = []
+
+	for scene in pool:
+		var kind: int = scenes.find(scene)
+		if kind >= 0:
+			kinds.append(kind)
+
+	if kinds.is_empty():
+		for kind in range(_models.size()):
+			kinds.append(kind)
+
+	return kinds
+
+
+func _draw_kind(level: int) -> int:
+	if _racer_bag.is_empty():
+		_racer_bag.assign(_racer_pools[level])
+		_racer_bag.shuffle()
+
+	return _racer_bag.pop_back()
+
+
+func _has_roads() -> bool:
+	return map != null and not map.roads.is_empty()
+
+
+func _remove(driver: AIDriver) -> void:
+	drivers.erase(driver)
+	if driver is RaceDriver:
+		racers.erase(driver)
+
+	_junctions.drop(driver)
+	damage.forget(driver.car)
+	effects.forget(driver.car, drivers)
+	_of_model.erase(driver.car)
+	_colors.erase(driver.car)
+	driver.car.queue_free()
+
+
 func _add_car() -> void:
-	var kind: int = _made % _models.size()
+	var kind: int = _made % car_scenes.size()
 	var car := AICar.new()
 	car.setup(_models[kind])
 
@@ -218,6 +353,12 @@ func _add_car() -> void:
 
 	add_child(car)
 	drivers.append(driver)
+	_register(driver, kind)
+	_put(driver, spot[0], spot[1])
+
+
+func _register(driver: AIDriver, kind: int) -> void:
+	var car: AICar = driver.car
 
 	_of_model[car] = kind
 	_colors[car] = paint_colors[_made % paint_colors.size()] if not paint_colors.is_empty() \
@@ -226,7 +367,6 @@ func _add_car() -> void:
 
 	effects.begin(car)
 	damage.watch(car, kind, _colors[car])
-	_put(driver, spot[0], spot[1])
 
 
 func _put(driver: AIDriver, lane: RoadMap.Lane, at: float) -> void:
@@ -308,8 +448,9 @@ func _physics_process(delta: float) -> void:
 	for i in range(drivers.size()):
 		var driver: AIDriver = drivers[i]
 		var car: AICar = driver.car
+		var racer := driver as RaceDriver
 
-		if (_tick + i) % SORT_EVERY == 0:
+		if racer == null and (_tick + i) % SORT_EVERY == 0:
 			_sort(driver, focus)
 
 		var every: int = RAILS_EVERY if car.on_rails else 1
@@ -321,15 +462,21 @@ func _physics_process(delta: float) -> void:
 
 		var thinks: int = THINK_EVERY * every
 		if (_tick + i) % thinks == 0:
-			_think(driver, delta * thinks)
+			if racer != null:
+				_racing.think(racer, delta * thinks)
+			else:
+				_think(driver, delta * thinks)
 
-		if car.bumped > 0.0:
+		if car.bumped > 0.0 and racer == null:
 			_reactions.shock(driver)
 
 		driver.drive(step, space)
 
 		if driver.needs_road:
-			_rejoin(driver)
+			if racer != null:
+				_recover(racer)
+			else:
+				_rejoin(driver)
 
 		if car.on_rails:
 			var speed: float = maxf(car.speed_mps + driver.wanted_accel * step, 0.0)
@@ -386,6 +533,37 @@ func _sort(driver: AIDriver, focus: Vector3) -> void:
 		var spot: Array = _find_spot(RESPAWN_AWAY_M)
 		if not spot.is_empty():
 			_put(driver, spot[0], spot[1])
+
+
+func _recover(racer: RaceDriver) -> void:
+	var car: AICar = racer.car
+	racer.needs_road = false
+
+	var way: float = -1.0 if racer.skip_ahead_m > 0.0 else 1.0
+	var back: float = RECOVER_BACK_M if way > 0.0 else -racer.skip_ahead_m
+	var at: float = racer.s
+	racer.skip_ahead_m = 0.0
+
+	for i in range(RECOVER_TRIES):
+		at = fposmod(racer.s - back, racer.line.length)
+
+		var spot: Vector3 = racer.line.lane.point_at(at)
+		var crowded: bool = false
+
+		for other in _road.others(racer):
+			if other.global_position.distance_to(spot) < RECOVER_CLEAR_M:
+				crowded = true
+
+				break
+
+		if not crowded:
+			break
+
+		back += RECOVER_CLEAR_M * way
+
+	damage.fresh(car)
+	racer.respawn(at)
+	car.place(_frame_on(racer, car.model), 0.0)
 
 
 func _rejoin(driver: AIDriver) -> void:

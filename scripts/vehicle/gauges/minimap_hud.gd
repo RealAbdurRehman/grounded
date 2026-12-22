@@ -2,7 +2,6 @@ class_name MinimapHud
 extends CanvasLayer
 
 const SHADER: Shader = preload("res://shaders/vehicle/minimap.gdshader")
-const TRACKS_DIR: String = "res://resources/tracks"
 
 const HEIGHT_SHARE: float = 0.2
 const WIDTH_PER_HEIGHT: float = 0.9
@@ -25,16 +24,14 @@ const QUIET_REACH: Vector2 = Vector2(0.46, 0.24)
 
 const CELL_SHARE: float = 0.0033
 const CELLS: int = 4
-const PIN_REACH: float = 0.8
 
 const TARGET_ALPHA: float = 0.8
-const FAR_ALPHA: float = 0.5
 const OTHER_ALPHA: float = 0.5
 const TARGET_QUIET: float = 0.15
 
 const LINE_COLOR: Color = Color(0.93, 0.94, 0.95)
 const MINOR_COLOR: Color = Color(0.76, 0.78, 0.8)
-const DOT_COLOR: Color = Color(0.95, 0.76, 0.26, 0.92)
+const DOT_COLOR: Color = Color(HudStyle.ACCENT, 0.92)
 const CELL_DARK: Color = Color(0.16, 0.17, 0.19)
 
 const HEADING_RATE: float = 10.0
@@ -51,8 +48,10 @@ const BEND_SHARE: float = 0.55
 var _car: Node3D
 
 var _view: SubViewport
+
 var _map: Node2D
 var _screen: TextureRect
+
 var _marker: Node2D
 var _marks: Node2D
 var _readout: LapReadout
@@ -61,9 +60,12 @@ var _roads: Array[PackedVector2Array] = []
 var _lanes: PackedInt32Array = PackedInt32Array()
 
 var _car_px: Vector2 = Vector2.ZERO
+
 var _scale: float = 1.0
+
 var _line_px: float = 1.0
 var _dot_px: float = 1.0
+
 var _heading: float = 0.0
 
 var _finish: RaceGate
@@ -124,11 +126,11 @@ func _ready() -> void:
 	_load.call_deferred()
 
 
-func show_race(lap: int, laps: int, time: float) -> void:
+func show_race(lap: int, laps: int, time: float, place: int, field: int) -> void:
 	if not _readout.visible:
 		(_screen.material as ShaderMaterial).set_shader_parameter(&"quiet", QUIET)
 
-	_readout.show_race(lap, laps, time)
+	_readout.show_race(lap, laps, time, place, field)
 
 
 func hide_race() -> void:
@@ -315,11 +317,7 @@ func _closest_on(line: PackedVector2Array, at: Vector2) -> Vector2:
 
 
 func _read_track(scene: Node) -> void:
-	var file: String = "%s/%s.tres" % [TRACKS_DIR, scene.scene_file_path.get_file().get_basename()]
-	if not ResourceLoader.exists(file):
-		return
-
-	var track := load(file) as TrackPath
+	var track: TrackPath = TrackPath.of_scene(scene)
 	if track == null or track.points.size() < 2:
 		return
 
@@ -422,26 +420,25 @@ func _draw_mark(gate: RaceGate, target: bool, chequered: bool) -> void:
 		gate.centre.x - _car.global_position.x,
 		gate.centre.z - _car.global_position.z,
 	)
-	var offset: Vector2 = (away * _scale / _pixel).rotated(turn)
+	var shift: Vector2 = (away * _scale / _pixel).rotated(turn)
 
-	if target:
-		var reach: Vector2 = _size * 0.5 * PIN_REACH
-		var from: Vector2 = (_car_in_map - _size * 0.5) / reach
-
-		var edge: float = Geometry2D.segment_intersects_circle(from, from + offset / reach, Vector2.ZERO, 1.0)
-		if edge >= 0.0:
-			offset *= edge
-
-	var share: Vector2 = (_car_in_map + offset) / _size
+	var share: Vector2 = (_car_in_map + shift) / _size
 	var near: float = 1.0 - smoothstep(FADE_FROM, 1.0, (share * 2.0 - Vector2.ONE).length())
-	var alpha: float = lerpf(FAR_ALPHA, TARGET_ALPHA, near) if target else OTHER_ALPHA * near
+	if near <= 0.0:
+		return
+
+	var alpha: float = (TARGET_ALPHA if target else OTHER_ALPHA) * near
 
 	if _readout.visible:
-		var under: float = 1.0 - smoothstep(0.55, 1.0, ((share - Vector2(0.5, 0.5)) / QUIET_REACH).length())
+		var under: float = 1.0 - smoothstep(
+			0.55,
+			1.0,
+			((share - Vector2(0.5, 0.5)) / QUIET_REACH).length(),
+		)
 		alpha *= 1.0 - (TARGET_QUIET if target else QUIET) * under
 
 	_marks.draw_set_transform(
-		MARGIN_PX + _car_in_map + offset,
+		MARGIN_PX + _car_in_map + shift,
 		Vector2(gate.across.x, gate.across.z).angle() + turn,
 	)
 

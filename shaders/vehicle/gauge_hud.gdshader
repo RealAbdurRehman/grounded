@@ -31,8 +31,6 @@ const vec3 ALERT = vec3(0.93, 0.3, 0.26);
 
 uniform sampler2D atlas : filter_linear_mipmap_anisotropic, repeat_disable;
 
-uniform float brightness = 1.0;
-
 uniform float rpm_max = 8000.0;
 uniform float redline_rpm = 7000.0;
 
@@ -191,5 +189,5 @@ void fragment() {
 		}
 	}
 
-	COLOR = vec4(o.rgb * brightness, o.a);
+	COLOR = o;
 }

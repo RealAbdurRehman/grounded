@@ -255,11 +255,7 @@ func think(delta: float, gap_m: float, lead_mps: float, stop_m: float) -> void:
 	elif passing_to != 0.0:
 		allowed = minf(allowed, maxf(pass_mps, PASS_SPEED_MPS))
 
-	var share: float = speed / maxf(allowed, 0.5)
-	var free: float = maxf(
-		accel * (1.0 - share * share * share * share),
-		-braking * 1.6,
-	)
+	var free: float = _free_accel(speed, allowed, accel, braking)
 	var wanted: float = free
 
 	if gap_m < INF:
@@ -316,6 +312,12 @@ func think(delta: float, gap_m: float, lead_mps: float, stop_m: float) -> void:
 	held_s = held_s + delta if standing and park != Park.PARKED else 0.0
 	if held_s > GIVE_UP_S:
 		lost = true
+
+
+func _free_accel(speed: float, allowed: float, accel: float, braking: float) -> float:
+	var share: float = speed / maxf(allowed, 0.5)
+
+	return maxf(accel * (1.0 - share * share * share * share), -braking * 1.6)
 
 
 func _hold_back(

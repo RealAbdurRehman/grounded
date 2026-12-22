@@ -60,7 +60,6 @@ var dents: Node3D = null
 var detailed: bool = false
 
 var sliding_w: float = 0.0
-var on_soft_ground: bool = false
 
 var _ray: PhysicsRayQueryParameters3D
 var _shift_wait: float = 0.0
@@ -173,7 +172,6 @@ func glide(frame: Transform3D, speed: float, delta: float) -> void:
 
 func _rest_wheels(speed: float) -> void:
 	sliding_w = 0.0
-	on_soft_ground = false
 
 	for i in range(wheels.size()):
 		var wheel := wheels[i] as AIWheel
@@ -181,8 +179,6 @@ func _rest_wheels(speed: float) -> void:
 		wheel.spring_displacement = model.corners[i].static_travel
 		wheel.angular_velocity_rad_s = speed / wheel.suspension_config.wheel_radius
 		wheel.bottomed_mps = 0.0
-		wheel.sink_m = 0.0
-		wheel.sunk_m = 0.0
 
 
 func drive(delta: float, space: PhysicsDirectSpaceState3D) -> void:
@@ -207,7 +203,6 @@ func drive(delta: float, space: PhysicsDirectSpaceState3D) -> void:
 	var mass_share: float = mass / model.corners.size()
 
 	sliding_w = 0.0
-	on_soft_ground = false
 
 	for i in range(wheels.size()):
 		var wheel := wheels[i] as AIWheel
@@ -233,10 +228,6 @@ func drive(delta: float, space: PhysicsDirectSpaceState3D) -> void:
 		var pressed: float = 0.0
 
 		if not hit.is_empty():
-			var squeezed: float = wheel.spring_displacement / rest
-			wheel.sunk_m = wheel.sink_m * (
-				1.0 - smoothstep(Wheel.SINK_EASE_FROM, Wheel.SINK_EASE_TO, squeezed)
-			)
 			var distance: float = (mount - (hit["position"] as Vector3)).dot(up)
 			pressed = rest - (distance - loaded)
 
@@ -295,8 +286,6 @@ func drive(delta: float, space: PhysicsDirectSpaceState3D) -> void:
 		var aside: float = moving.dot(right)
 
 		var surface: SurfaceType = wheel.surface
-		if surface.spray != null or surface.rut != null:
-			on_soft_ground = true
 
 		var tire: Tire = wheel.tire_model
 		var grip: float = surface.grip * wheel.friction_coef * wheel.inflation.grip_factor

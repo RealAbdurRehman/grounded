@@ -20,6 +20,9 @@ const BEAM_FAR_WIDTH_PER_M: float = 0.006
 
 const FADE_S: float = 0.35
 
+const SPARE_M: float = 3.0
+const RISE_M: float = 5.0
+
 var centre: Vector3 = Vector3.ZERO
 var forward: Vector3 = Vector3.FORWARD
 var across: Vector3 = Vector3.RIGHT
@@ -72,8 +75,8 @@ func distance_past(at: Vector3) -> float:
 	return (at - centre).dot(forward)
 
 
-func spans(at: Vector3, spare_m: float) -> bool:
-	return absf((at - centre).dot(across)) < half_width + spare_m
+func on_line(at: Vector3) -> bool:
+	return absf((at - centre).dot(across)) < half_width + SPARE_M and absf(at.y - centre.y) < RISE_M
 
 
 func _set_strength(value: float) -> void:

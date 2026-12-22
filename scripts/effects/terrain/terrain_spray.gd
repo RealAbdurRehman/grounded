@@ -93,7 +93,6 @@ var dust: DustClouds
 var debris: TireDebris
 
 var _vehicle: RoadCar
-var _shared: bool = false
 var _contact: Contact = Contact.new()
 
 var _owed_trail: PackedFloat32Array = PackedFloat32Array()
@@ -108,21 +107,15 @@ var _share: float = 1.0
 var _age_s: float = 0.0
 
 
-func _init(
-	vehicle: RoadCar,
-	shared_dust: DustClouds = null,
-	shared_debris: TireDebris = null,
-) -> void:
+func _init(vehicle: RoadCar) -> void:
 	_vehicle = vehicle
 	name = "TerrainSpray"
 
-	_shared = shared_dust != null
-	dust = shared_dust if _shared else DustClouds.new(vehicle)
-	debris = shared_debris if _shared else TireDebris.new()
+	dust = DustClouds.new(vehicle)
+	debris = TireDebris.new()
 
-	if not _shared:
-		add_child(debris)
-		add_child(dust)
+	add_child(debris)
+	add_child(dust)
 
 	_owed_trail.resize(vehicle.wheels.size())
 	_owed_swirl.resize(vehicle.wheels.size())
@@ -137,9 +130,8 @@ func _process(_delta: float) -> void:
 func step(delta: float) -> void:
 	_age_s += delta
 
-	if not _shared:
-		dust.advance(delta)
-		debris.advance(delta)
+	dust.advance(delta)
+	debris.advance(delta)
 
 	_share = clampf(1.0 - CROWD_THINNING * float(_stirring - CROWD_FROM), LEAST_SHARE, 1.0)
 	_stirring = 0
@@ -147,9 +139,8 @@ func step(delta: float) -> void:
 	for i in range(_vehicle.wheels.size()):
 		_follow(i, delta)
 
-	if not _shared:
-		dust.settle(delta)
-		debris.settle(delta)
+	dust.settle(delta)
+	debris.settle(delta)
 
 
 func _follow(index: int, delta: float) -> void:

@@ -1,11 +1,14 @@
 class_name AIPersonality
 extends RefCounted
 
-enum Style { CAREFUL, CALM, HURRIED, RECKLESS, DISTRACTED, RACER }
+enum Style { CAREFUL, CALM, HURRIED, RECKLESS, DISTRACTED, RACER, RACING }
 
 enum Temper { STOPS, CARRIES_ON, FLEES, CHASES }
 
 const SPREAD: float = 0.08
+
+const RACING_ACCEL: float = 6.0
+const RACING_HEADWAY_S: float = 0.5
 
 var style: Style = Style.CALM
 var temper: Temper = Temper.STOPS
@@ -113,6 +116,22 @@ static func make(kind: Style) -> AIPersonality:
 			who.launches = true
 			who.slides = true
 			who.pushes = true
+		Style.RACING:
+			who._set_driving(1.0, 1.0, RACING_ACCEL, 5.0, RACING_HEADWAY_S, 2.0)
+			who._set_manners(0.1, 4.0, 1.0, 0.0, 1.0, 0)
+			who.boldness = 1.0
+			who.temper = Temper.CARRIES_ON
+			who.launches = true
+
+	return who
+
+
+static func racing(skill: float, grip: float) -> AIPersonality:
+	var who := make(Style.RACING)
+	who.pace = 1.0
+	who.bend_pace = skill * grip
+	who.accel = RACING_ACCEL
+	who.headway_s = RACING_HEADWAY_S
 
 	return who
 

@@ -4,21 +4,16 @@ extends Node3D
 const RANGE_M: float = 110.0
 const LINGER_S: float = 3.0
 const STIR_W: float = 1500.0
-const CRAWL_MPS: float = 0.3
 const FOCUS_EVERY_S: float = 0.5
 
 
 class Rig extends RefCounted:
 	var smoke: TireSmoke
 	var marks: TireMarks
-	var spray: TerrainSpray
-	var rut: TireRut
 	var cold_s: float = 0.0
 
 
 var smoke: TireSmoke
-var dust: DustClouds
-var debris: TireDebris
 var sparks: ScrapeSparks
 var shards: CrashShards
 
@@ -35,12 +30,6 @@ func begin(first: AICar) -> void:
 
 	smoke = TireSmoke.new(first)
 	add_child(smoke)
-
-	dust = DustClouds.new(first)
-	add_child(dust)
-
-	debris = TireDebris.new()
-	add_child(debris)
 
 	sparks = ScrapeSparks.new()
 	add_child(sparks)
@@ -75,8 +64,6 @@ func _process(_delta: float) -> void:
 	if smoke == null or _focus == null:
 		return
 
-	debris.hide_inside(dust.obstacles)
-
 	if shards.is_showing() and not smoke.obstacles.car_boxes().is_empty():
 		shards.hide_inside(smoke.obstacles.car_boxes())
 
@@ -86,8 +73,6 @@ func open(delta: float) -> void:
 		return
 
 	smoke.open(delta)
-	dust.advance(delta)
-	debris.advance(delta)
 	shards.advance(delta)
 
 
@@ -109,7 +94,7 @@ func step(delta: float, drivers: Array[AIDriver], eye: Vector3) -> void:
 
 		var rig: Rig = _rigs.get(car)
 
-		if car.sliding_w > STIR_W or (car.on_soft_ground and absf(car.speed_mps) > CRAWL_MPS):
+		if car.sliding_w > STIR_W:
 			if rig == null:
 				rig = _make(car)
 
@@ -120,7 +105,8 @@ func step(delta: float, drivers: Array[AIDriver], eye: Vector3) -> void:
 
 		rig.cold_s += delta
 
-		RoadCar.step_tires(delta, rig.smoke, rig.marks, rig.spray, rig.rut)
+		rig.smoke.step(delta)
+		rig.marks.step(delta, rig.smoke.sources)
 
 		if away < near_sq:
 			nearest = car
@@ -137,8 +123,6 @@ func close(delta: float) -> void:
 		return
 
 	smoke.close(delta)
-	dust.settle(delta)
-	debris.settle(delta)
 	shards.settle(delta)
 	sparks.settle(delta)
 
@@ -146,26 +130,20 @@ func close(delta: float) -> void:
 func _look_from(car: AICar) -> void:
 	_focus = car
 	smoke.obstacles.follow(car)
-	dust.obstacles.follow(car)
 
 
 func _drop(car: AICar) -> void:
 	var rig: Rig = _rigs[car]
 	_rigs.erase(car)
 
-	car.terrain_spray = null
 	rig.smoke.free()
-	rig.spray.free()
 
 
 func _make(car: AICar) -> Rig:
 	var rig := Rig.new()
 	rig.smoke = TireSmoke.new(car, smoke)
 	rig.marks = TireMarks.new(car)
-	rig.spray = TerrainSpray.new(car, dust, debris)
-	rig.rut = TireRut.new(car)
 
-	car.terrain_spray = rig.spray
 	_rigs[car] = rig
 
 	return rig

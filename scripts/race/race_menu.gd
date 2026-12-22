@@ -3,17 +3,17 @@ extends CanvasLayer
 
 signal chosen(id: StringName)
 
-const FONT: Font = preload("res://assets/fonts/roboto_condensed/RobotoCondensed-Medium.ttf")
-
 const DRAW_LAYER: int = 10
-const CAP_PER_SIZE: float = 0.711
-const SLANT: float = 0.2
 
 const LAPS: Array[int] = [1, 3, 5]
+const MOST_OPPONENTS: int = 5
+
+const VALUE_ROWS: Array[StringName] = [&"laps", &"opponents", &"difficulty"]
 
 const LABELS: Dictionary = {
 	&"laps": "Laps",
-	&"traffic": "Traffic",
+	&"opponents": "Opponents",
+	&"difficulty": "Difficulty",
 	&"start": "Start",
 	&"back": "Back",
 	&"resume": "Resume",
@@ -31,6 +31,7 @@ const SHADE_SHARE: float = 1.05
 const TITLE_CAP_SHARE: float = 0.038
 const TEXT_CAP_SHARE: float = 0.017
 const DOT_SHARE: float = 0.0038
+const VALUE_ROOM: float = 5.8
 
 const COUNT_CAP_SHARE: float = 0.085
 const COUNT_DOWN_SHARE: float = 0.24
@@ -41,13 +42,12 @@ const FLASH_S: float = 1.0
 const FLASH_FADE_S: float = 0.3
 const FADE_IN_S: float = 0.18
 
-const ACCENT_COLOR: Color = Color(0.95, 0.76, 0.26)
-const TEXT_COLOR: Color = Color(0.95, 0.96, 0.97, 0.94)
-const SOFT_COLOR: Color = Color(0.95, 0.96, 0.97, 0.66)
-const OFF_COLOR: Color = Color(0.95, 0.96, 0.97, 0.3)
+const TEXT_COLOR: Color = Color(HudStyle.INK, 0.94)
+const SOFT_COLOR: Color = Color(HudStyle.INK, 0.66)
+const OFF_COLOR: Color = Color(HudStyle.INK, 0.3)
 
 var _canvas: Control
-var _box: StyleBoxFlat = StyleBoxFlat.new()
+var _box: StyleBoxFlat = HudStyle.key_box()
 var _slanted: FontVariation
 
 var _shade_side: GradientTexture2D
@@ -57,11 +57,13 @@ var _shine: GradientTexture2D
 var _title: String = ""
 var _rows: Array[StringName] = []
 var _row_rects: Array[Rect2] = []
+var _zone_rects: Array[Rect2] = []
 var _picked: int = 0
 
 var _laps_at: int = 1
-var _traffic_wanted: bool = false
-var _traffic_allowed: bool = false
+var _opponents: int = 3
+var _level: int = RaceDifficulty.Level.MEDIUM
+var _racing_allowed: bool = false
 
 var _prompt: String = ""
 var _flash: String = ""
@@ -75,19 +77,16 @@ func _init() -> void:
 	layer = DRAW_LAYER
 	process_mode = Node.PROCESS_MODE_ALWAYS
 
-	_slanted = FontVariation.new()
-	_slanted.base_font = FONT
-	_slanted.variation_transform = Transform2D(Vector2(1.0, SLANT), Vector2(0.0, 1.0), Vector2.ZERO)
+	_slanted = HudStyle.slanted()
 
-	_shade_side = _gradient(Color(0.02, 0.03, 0.04, 0.6), Color(0.02, 0.03, 0.04, 0.38), 0.45)
-	_shade_spot = _gradient(Color(0.02, 0.03, 0.04, 0.5), Color(0.02, 0.03, 0.04, 0.3), 0.5)
-	_shade_spot.fill = GradientTexture2D.FILL_RADIAL
-	_shade_spot.fill_from = Vector2(0.5, 0.5)
-	_shade_spot.fill_to = Vector2(1.0, 0.5)
-	_shine = _gradient(Color(1.0, 1.0, 1.0, 0.16), Color(1.0, 1.0, 1.0, 0.06), 0.55)
-
-	_box.draw_center = false
-	_box.set_border_width_all(1)
+	_shade_side = HudStyle.gradient(Color(HudStyle.SHADE, 0.6), Color(HudStyle.SHADE, 0.38), 0.45)
+	_shade_spot = HudStyle.gradient(
+		Color(HudStyle.SHADE, 0.5),
+		Color(HudStyle.SHADE, 0.3),
+		0.5,
+		true,
+	)
+	_shine = HudStyle.gradient(Color(1.0, 1.0, 1.0, 0.16), Color(1.0, 1.0, 1.0, 0.06), 0.55)
 
 	_canvas = Control.new()
 	_canvas.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -145,13 +144,17 @@ func laps() -> int:
 	return LAPS[_laps_at]
 
 
-func traffic_on() -> bool:
-	return _traffic_wanted and _traffic_allowed
+func opponents() -> int:
+	return _opponents if _racing_allowed else 0
 
 
-func open_setup(traffic_allowed: bool) -> void:
-	_traffic_allowed = traffic_allowed
-	_open("Race", [&"laps", &"traffic", &"start", &"back"], 2)
+func difficulty() -> int:
+	return _level
+
+
+func open_setup(racing_allowed: bool) -> void:
+	_racing_allowed = racing_allowed
+	_open("Race", [&"laps", &"opponents", &"difficulty", &"start", &"back"], 3)
 
 
 func open_pause(title: String) -> void:
@@ -191,6 +194,7 @@ func _open(title: String, rows: Array[StringName], picked: int) -> void:
 	_rows = rows
 	_picked = picked
 	_row_rects.clear()
+	_zone_rects.clear()
 	_shown_s = 0.0
 
 	_mouse_was = Input.mouse_mode
@@ -208,23 +212,73 @@ func _pick(at: int) -> void:
 
 
 func _change(step: int) -> void:
-	match _rows[_picked]:
-		&"laps":
-			_laps_at = posmod(_laps_at + step, LAPS.size())
+	var id: StringName = _rows[_picked]
+	if not _can_step(id, step):
+		return
 
-		&"traffic":
-			if _traffic_allowed:
-				_traffic_wanted = not _traffic_wanted
+	match id:
+		&"laps":
+			_laps_at += step
+
+		&"opponents":
+			_opponents += step
+
+		&"difficulty":
+			_level += step
 
 	_canvas.queue_redraw()
+
+
+func _usable(id: StringName) -> bool:
+	return _racing_allowed or id == &"laps"
+
+
+func _value(id: StringName) -> int:
+	match id:
+		&"laps":
+			return _laps_at
+
+		&"opponents":
+			return _opponents
+
+	return _level
+
+
+func _most(id: StringName) -> int:
+	match id:
+		&"laps":
+			return LAPS.size() - 1
+
+		&"opponents":
+			return MOST_OPPONENTS
+
+	return RaceDifficulty.NAMES.size() - 1
+
+
+func _can_step(id: StringName, step: int) -> bool:
+	if not VALUE_ROWS.has(id) or not _usable(id):
+		return false
+
+	return clampi(_value(id) + step, 0, _most(id)) != _value(id)
+
+
+func _text(id: StringName) -> String:
+	match id:
+		&"laps":
+			return str(laps())
+
+		&"opponents":
+			return str(_opponents) if _racing_allowed and _opponents > 0 else "None"
+
+	return RaceDifficulty.NAMES[_level] if _racing_allowed else "-"
 
 
 func _press() -> void:
 	var id: StringName = _rows[_picked]
 
 	match id:
-		&"laps", &"traffic":
-			_change(1)
+		&"laps", &"opponents", &"difficulty":
+			_pick(_rows.find(&"start"))
 
 		&"back", &"resume":
 			close()
@@ -249,10 +303,22 @@ func _on_gui_input(event: InputEvent) -> void:
 			and event.button_index == MOUSE_BUTTON_LEFT
 		):
 			_canvas.accept_event()
-			_pick(i)
-			_press()
+			_click(i, event.position)
 
 		return
+
+
+func _click(at: int, point: Vector2) -> void:
+	_pick(at)
+
+	if not VALUE_ROWS.has(_rows[at]):
+		_press()
+
+		return
+
+	var zone: Rect2 = _zone_rects[at]
+	if zone.has_point(point):
+		_change(1 if point.x > zone.get_center().x else -1)
 
 
 func _draw_canvas() -> void:
@@ -312,6 +378,9 @@ func _draw_panel(view: Vector2, shown: float) -> void:
 	top += gap
 
 	_row_rects.clear()
+	_zone_rects.clear()
+
+	var room: float = view.y * TEXT_CAP_SHARE * VALUE_ROOM
 
 	for i in _rows.size():
 		if _rows[i] == &"start":
@@ -319,13 +388,14 @@ func _draw_panel(view: Vector2, shown: float) -> void:
 
 		var row := Rect2(left - pad, top, wide + pad * 2.0, row_tall)
 		_row_rects.append(row)
+		_zone_rects.append(Rect2(left + wide - room, row.position.y, room, row.size.y))
 
 		if i == _picked:
 			_canvas.draw_texture_rect(_shine, row, false, Color(1.0, 1.0, 1.0, shown))
 			_canvas.draw_circle(
 				Vector2(row.position.x + pad * 0.45, row.get_center().y),
 				view.y * DOT_SHARE,
-				_faded(ACCENT_COLOR, shown),
+				_faded(HudStyle.ACCENT, shown),
 				true,
 				-1.0,
 				true,
@@ -347,37 +417,49 @@ func _draw_row(
 	var color: Color = TEXT_COLOR if picked else SOFT_COLOR
 
 	if id == &"start":
-		color = ACCENT_COLOR
+		color = HudStyle.ACCENT
 
-	_write(LABELS[id], FONT, cap, _faded(color, shown), at, 0.0)
+	_write(LABELS[id], HudStyle.FONT, cap, _faded(color, shown), at, 0.0)
 
-	if id != &"laps" and id != &"traffic":
+	if not VALUE_ROWS.has(id):
 		return
 
-	var value: String = str(laps())
-	if id == &"traffic":
-		value = "None" if not _traffic_allowed else ("On" if _traffic_wanted else "Off")
-		if not _traffic_allowed:
-			color = OFF_COLOR
+	var usable: bool = _usable(id)
+	if not usable:
+		color = OFF_COLOR
 
-	var room: float = cap * 4.2
+	var room: float = cap * VALUE_ROOM
 	var middle := Vector2(at.x + wide - room * 0.5, at.y)
 
-	_write(value, FONT, cap, _faded(color, shown), middle, 0.5)
+	_write(_text(id), HudStyle.FONT, cap, _faded(color, shown), middle, 0.5)
 
-	if not picked or color == OFF_COLOR:
+	if not picked or not usable:
 		return
 
-	_write("‹", FONT, cap * 1.25, _faded(SOFT_COLOR, shown), middle - Vector2(room * 0.5, 0.0), 0.0)
-	_write("›", FONT, cap * 1.25, _faded(SOFT_COLOR, shown), middle + Vector2(room * 0.5, 0.0), 1.0)
+	_write(
+		"‹",
+		HudStyle.FONT,
+		cap * 1.25,
+		_faded(SOFT_COLOR if _can_step(id, -1) else OFF_COLOR, shown),
+		middle - Vector2(room * 0.5, 0.0),
+		0.0,
+	)
+	_write(
+		"›",
+		HudStyle.FONT,
+		cap * 1.25,
+		_faded(SOFT_COLOR if _can_step(id, 1) else OFF_COLOR, shown),
+		middle + Vector2(room * 0.5, 0.0),
+		1.0,
+	)
 
 
 func _draw_prompt(view: Vector2, shown: float) -> void:
 	var cap: float = view.y * TEXT_CAP_SHARE
 	var key_cap: float = cap * 0.78
 
-	var key_wide: float = _width("ENTER", FONT, key_cap) + cap * 1.2
-	var word_wide: float = _width(_prompt, _slanted, cap)
+	var key_wide: float = HudStyle.text_width("ENTER", HudStyle.FONT, key_cap) + cap * 1.2
+	var word_wide: float = HudStyle.text_width(_prompt, _slanted, cap)
 	var gap: float = cap * 0.85
 	var across: float = key_wide + gap + word_wide
 
@@ -399,7 +481,7 @@ func _draw_prompt(view: Vector2, shown: float) -> void:
 	_box.set_corner_radius_all(roundi(cap * 0.45))
 	_canvas.draw_style_box(_box, key)
 
-	_write("ENTER", FONT, key_cap, _faded(TEXT_COLOR, shown), key.get_center(), 0.5)
+	_write("ENTER", HudStyle.FONT, key_cap, _faded(TEXT_COLOR, shown), key.get_center(), 0.5)
 	_write(_prompt, _slanted, cap, _faded(TEXT_COLOR, shown), Vector2(key.end.x + gap, middle.y), 0.0)
 
 
@@ -411,38 +493,25 @@ func _draw_flash(view: Vector2) -> void:
 		_flash,
 		_slanted,
 		view.y * COUNT_CAP_SHARE,
-		_faded(ACCENT_COLOR if _flash == "GO" else TEXT_COLOR, fade_in * fade_out),
+		_faded(HudStyle.ACCENT if _flash == "GO" else TEXT_COLOR, fade_in * fade_out),
 		Vector2(view.x * 0.5, view.y * COUNT_DOWN_SHARE),
 		0.5,
 	)
-
-
-func _gradient(from: Color, middle: Color, at: float) -> GradientTexture2D:
-	var gradient := Gradient.new()
-	gradient.offsets = PackedFloat32Array([0.0, at, 1.0])
-	gradient.colors = PackedColorArray([from, middle, Color(middle, 0.0)])
-
-	var texture := GradientTexture2D.new()
-	texture.gradient = gradient
-	texture.width = 128
-	texture.height = 128
-
-	return texture
 
 
 func _faded(color: Color, alpha: float) -> Color:
 	return Color(color, color.a * alpha)
 
 
-func _size(cap: float) -> int:
-	return roundi(cap / CAP_PER_SIZE)
-
-
-func _width(text: String, font: Font, cap: float) -> float:
-	return font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, _size(cap)).x
-
-
 func _write(text: String, font: Font, cap: float, color: Color, at: Vector2, align: float) -> void:
-	var from := Vector2(at.x - _width(text, font, cap) * align, at.y + cap * 0.5)
+	var from := Vector2(at.x - HudStyle.text_width(text, font, cap) * align, at.y + cap * 0.5)
 
-	_canvas.draw_string(font, from, text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, _size(cap), color)
+	_canvas.draw_string(
+		font,
+		from,
+		text,
+		HORIZONTAL_ALIGNMENT_LEFT,
+		-1.0,
+		HudStyle.font_size(cap),
+		color,
+	)

@@ -255,7 +255,10 @@ func _is_touched(car: AICar) -> bool:
 
 
 func _prepare(player: Vehicle) -> void:
-	for kind in _kinds:
+	if is_prepared():
+		return
+
+	for kind in _of_car.values() + _kinds:
 		if kind.ready:
 			continue
 

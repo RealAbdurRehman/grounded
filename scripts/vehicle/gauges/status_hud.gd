@@ -6,9 +6,8 @@ const DIAL_PAD_SHARE: float = 0.035
 const DRAW_LAYER: int = 5
 
 const SHADE_SHARE: float = 1.7
-const SHADE_COLOR: Color = Color(0.02, 0.03, 0.04)
 
-const OUTLINE_COLOR: Color = Color(0.95, 0.96, 0.97, 0.7)
+const OUTLINE_COLOR: Color = Color(HudStyle.INK, 0.7)
 
 const OUTLINE_MIN_PX: float = 0.8
 const OUTLINE_PER_UNIT: float = 1.2
@@ -23,13 +22,11 @@ const FADE_IN_S: float = 0.2
 const HOLD_S: float = 4.0
 const FADE_OUT_S: float = 1.2
 
-const HEALTHY: Color = Color(0.95, 0.96, 0.97)
-
 const RAMP_LEVELS: Array[float] = [0.0, 0.06, 0.2, 0.5, 0.9]
 const RAMP_COLORS: Array[Color] = [
-	HEALTHY,
+	HudStyle.INK,
 	Color(0.96, 0.86, 0.5),
-	Color(0.95, 0.76, 0.26),
+	HudStyle.ACCENT,
 	Color(0.94, 0.52, 0.2),
 	Color(0.9, 0.28, 0.25),
 ]
@@ -61,19 +58,7 @@ func _init() -> void:
 	_target.resize(CarStatus.Item.COUNT)
 	_shown.resize(CarStatus.Item.COUNT)
 
-	var gradient := Gradient.new()
-	gradient.offsets = PackedFloat32Array([0.0, 0.5, 1.0])
-	gradient.colors = PackedColorArray(
-		[Color(SHADE_COLOR, 0.42), Color(SHADE_COLOR, 0.26), Color(SHADE_COLOR, 0.0)],
-	)
-
-	_shade = GradientTexture2D.new()
-	_shade.gradient = gradient
-	_shade.fill = GradientTexture2D.FILL_RADIAL
-	_shade.fill_from = Vector2(0.5, 0.5)
-	_shade.fill_to = Vector2(1.0, 0.5)
-	_shade.width = 128
-	_shade.height = 128
+	_shade = HudStyle.gradient(Color(HudStyle.SHADE, 0.42), Color(HudStyle.SHADE, 0.26), 0.5, true)
 
 	_canvas = Control.new()
 	_canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE

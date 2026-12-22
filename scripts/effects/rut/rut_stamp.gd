@@ -83,12 +83,29 @@ func press(data: PackedFloat32Array, origin: Vector2) -> PackedFloat32Array:
 
 	var wall: float = style.wall
 	var berm: float = style.berm
+	var berm_max: float = style.berm_max_m
+	var clods: float = style.clods
+	var tears: bool = style.tear > 0.0
+	var slide_only: bool = style.slide_only > 0.0
+
+	var band: float = reach + (ragged + MEANDER_M) * 0.5
+	var shift: float = from.x - origin.x
 
 	for j in range(first_z, last_z + 1):
 		var z: float = origin.y + j * STEP_M
 		var off_z: float = z - from.y
+		var grain_row: int = (floori(z / NOISE_CELL_M) & (NOISE_SIZE - 1)) * NOISE_SIZE
 
-		for i in range(first_x, last_x + 1):
+		var ahead: Vector2 = _span(along.x, off_z * along.y, -over, length + over)
+		var aside: Vector2 = _span(-along.y, off_z * along.x, -band, band)
+
+		var start: float = (maxf(ahead.x, aside.x) + shift) / STEP_M
+		var stop: float = (minf(ahead.y, aside.y) + shift) / STEP_M
+
+		var row_from: int = floori(clampf(start, first_x, last_x + 1))
+		var row_to: int = ceili(clampf(stop, first_x - 1, last_x))
+
+		for i in range(row_from, row_to + 1):
 			var x: float = origin.x + i * STEP_M
 			var off_x: float = x - from.x
 
@@ -97,12 +114,10 @@ func press(data: PackedFloat32Array, origin: Vector2) -> PackedFloat32Array:
 				continue
 
 			var sideways: float = off_z * along.x - off_x * along.y
+			if absf(sideways) >= band:
+				continue
 
-			var cell_x: int = floori(x / NOISE_CELL_M)
-			var cell_z: int = floori(z / NOISE_CELL_M)
-			var grain: float = _noise[
-				(cell_z & (NOISE_SIZE - 1)) * NOISE_SIZE + (cell_x & (NOISE_SIZE - 1))
-			]
+			var grain: float = _noise[grain_row + (floori(x / NOISE_CELL_M) & (NOISE_SIZE - 1))]
 
 			var slow: float = _slow(x, z)
 			var across: float = absf(sideways) + grain * ragged + slow * MEANDER_M
@@ -135,13 +150,13 @@ func press(data: PackedFloat32Array, origin: Vector2) -> PackedFloat32Array:
 					data[k] = height
 
 				var floor_here: float = inside * smoothstep(0.0, 0.7, end)
-				if style.slide_only > 0.0:
+				if slide_only:
 					floor_here *= smoothstep(0.1, 0.7, churn)
 
 				if floor_here > 0.5 or data[k + 1] < 0.5:
 					data[k + 2] = pattern
 
-					if style.tear > 0.0:
+					if tears:
 						data[k + 3] = maxf(data[k + 3], churn)
 					else:
 						data[k + 3] = churn
@@ -158,8 +173,8 @@ func press(data: PackedFloat32Array, origin: Vector2) -> PackedFloat32Array:
 
 				var side: float = 1.0 if sideways >= 0.0 else -1.0
 				var raised: float = depth * berm * (1.0 + shove * side) * bump * end
-				raised *= maxf(1.0 + grain * style.clods + slow * 1.4, 0.2)
-				raised = style.berm_max_m * tanh(raised / style.berm_max_m)
+				raised *= maxf(1.0 + grain * clods + slow * 1.4, 0.2)
+				raised = berm_max * tanh(raised / berm_max)
 
 				if raised > data[k]:
 					data[k] = raised
@@ -200,6 +215,16 @@ func _heap(data: PackedFloat32Array, origin: Vector2, cells: Rect2i) -> PackedFl
 				data[k + 3] = 1.0
 
 	return data
+
+
+static func _span(slope: float, base: float, low: float, high: float) -> Vector2:
+	if absf(slope) < 0.001:
+		return Vector2(-TILE_M * 4.0, TILE_M * 4.0)
+
+	var first: float = (low - base) / slope
+	var second: float = (high - base) / slope
+
+	return Vector2(minf(first, second), maxf(first, second))
 
 
 func _wall_m(depth: float) -> float:

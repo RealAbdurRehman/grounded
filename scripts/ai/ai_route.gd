@@ -28,6 +28,7 @@ var passing: float = 0.0
 var passing_to: float = 0.0
 var skirting: RigidBody3D = null
 var steady: bool = false
+var route_ahead_m: float = ROUTE_AHEAD_M
 var peek: float = 0.0
 var park: Park = Park.NONE
 
@@ -53,7 +54,7 @@ func extend() -> void:
 	for lane in route:
 		ahead += lane.length
 
-	while ahead < ROUTE_AHEAD_M:
+	while ahead < route_ahead_m:
 		var choices: Array[RoadMap.Lane] = route[-1].next
 		if choices.is_empty():
 			return

@@ -64,8 +64,7 @@ func _draw() -> void:
 
 	_count_row("lap", str(_lap), "/%d" % _laps, top)
 
-	var seconds: int = floori(_time_ms / 1000.0)
-	var whole: String = str(seconds) if seconds < 60 else "%d:%02d" % [floori(seconds / 60.0), seconds % 60]
+	var whole: String = HudStyle.clock(_time_ms)
 	var part: String = ".%03d" % (_time_ms % 1000)
 
 	var whole_wide: float = _width(whole, HudStyle.FONT, TIME_CAP)

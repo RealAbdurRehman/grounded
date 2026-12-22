@@ -28,6 +28,14 @@ static func text_width(text: String, font: Font, cap: float) -> float:
 	return font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size(cap)).x
 
 
+static func clock(time_ms: int) -> String:
+	var seconds: int = floori(time_ms / 1000.0)
+	if seconds < 60:
+		return str(seconds)
+
+	return "%d:%02d" % [floori(seconds / 60.0), seconds % 60]
+
+
 static func key_box() -> StyleBoxFlat:
 	var box := StyleBoxFlat.new()
 	box.draw_center = false

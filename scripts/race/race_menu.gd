@@ -19,10 +19,13 @@ const LABELS: Dictionary = {
 	&"resume": "Resume",
 	&"restart": "Restart",
 	&"quit": "Quit race",
+	&"roam": "Free roam",
 }
 
 const LEFT_SHARE: float = 0.085
 const COLUMN_SHARE: float = 0.3
+const RESULT_SHARE: float = 0.5
+const ENTRY_SHARE: float = 0.034
 const ROW_SHARE: float = 0.054
 const PAD_SHARE: float = 0.022
 const GAP_SHARE: float = 0.02
@@ -32,6 +35,7 @@ const TITLE_CAP_SHARE: float = 0.038
 const TEXT_CAP_SHARE: float = 0.017
 const DOT_SHARE: float = 0.0038
 const VALUE_ROOM: float = 5.8
+const PLACE_ROOM: float = 2.0
 
 const COUNT_CAP_SHARE: float = 0.085
 const COUNT_DOWN_SHARE: float = 0.24
@@ -59,6 +63,10 @@ var _rows: Array[StringName] = []
 var _row_rects: Array[Rect2] = []
 var _zone_rects: Array[Rect2] = []
 var _picked: int = 0
+
+var _times: Array[PackedStringArray] = []
+var _standings: Array[PackedStringArray] = []
+var _own: int = 0
 
 var _laps_at: int = 1
 var _opponents: int = 3
@@ -157,8 +165,20 @@ func open_setup(racing_allowed: bool) -> void:
 	_open("Race", [&"laps", &"opponents", &"difficulty", &"start", &"back"], 3)
 
 
-func open_pause(title: String) -> void:
-	_open(title.capitalize(), [&"resume", &"restart", &"quit"], 0)
+func open_pause() -> void:
+	_open("Paused", [&"resume", &"restart", &"quit"], 0)
+
+
+func open_results(
+	title: String,
+	times: Array[PackedStringArray],
+	standings: Array[PackedStringArray],
+	own: int,
+) -> void:
+	_open(title, [&"restart", &"roam"], 0)
+	_times = times
+	_standings = standings
+	_own = own
 
 
 func close() -> void:
@@ -193,6 +213,8 @@ func _open(title: String, rows: Array[StringName], picked: int) -> void:
 	_title = title
 	_rows = rows
 	_picked = picked
+	_times = []
+	_standings = []
 	_row_rects.clear()
 	_zone_rects.clear()
 	_shown_s = 0.0
@@ -339,7 +361,7 @@ func _draw_canvas() -> void:
 
 func _draw_panel(view: Vector2, shown: float) -> void:
 	var left: float = view.y * LEFT_SHARE
-	var wide: float = view.y * COLUMN_SHARE
+	var wide: float = view.y * (COLUMN_SHARE if _times.is_empty() else RESULT_SHARE)
 	var row_tall: float = view.y * ROW_SHARE
 	var pad: float = view.y * PAD_SHARE
 	var gap: float = view.y * GAP_SHARE
@@ -356,6 +378,10 @@ func _draw_panel(view: Vector2, shown: float) -> void:
 	if _rows.has(&"start"):
 		tall += gap
 
+	for table in [_times, _standings]:
+		if not table.is_empty():
+			tall += view.y * ENTRY_SHARE * table.size() + gap * 2.0
+
 	var top: float = roundf((view.y - tall) * 0.5)
 	left -= (1.0 - shown) * gap
 
@@ -369,13 +395,11 @@ func _draw_panel(view: Vector2, shown: float) -> void:
 	)
 
 	top += title_cap + gap
-	_canvas.draw_texture_rect(
-		_shine,
-		Rect2(left, roundf(top), wide, 1.0),
-		false,
-		Color(1.0, 1.0, 1.0, shown),
-	)
+	_draw_rule(Vector2(left, top), wide, shown)
 	top += gap
+
+	if not _times.is_empty():
+		top = _draw_results(view, Vector2(left, top), wide, shown)
 
 	_row_rects.clear()
 	_zone_rects.clear()
@@ -403,6 +427,58 @@ func _draw_panel(view: Vector2, shown: float) -> void:
 
 		_draw_row(_rows[i], view, Vector2(left, row.get_center().y), wide, i == _picked, shown)
 		top += row_tall
+
+
+func _draw_rule(at: Vector2, wide: float, shown: float) -> void:
+	_canvas.draw_texture_rect(
+		_shine,
+		Rect2(at.x, roundf(at.y), wide, 1.0),
+		false,
+		Color(1.0, 1.0, 1.0, shown),
+	)
+
+
+func _draw_results(view: Vector2, from: Vector2, wide: float, shown: float) -> float:
+	var cap: float = view.y * TEXT_CAP_SHARE
+	var entry: float = view.y * ENTRY_SHARE
+	var gap: float = view.y * GAP_SHARE
+
+	var left: float = from.x
+	var right: float = from.x + wide
+	var top: float = from.y
+
+	for time in _times:
+		var middle: float = top + entry * 0.5
+		_write(time[0], HudStyle.FONT, cap, _faded(SOFT_COLOR, shown), Vector2(left, middle), 0.0)
+		_write(time[1], HudStyle.FONT, cap, _faded(TEXT_COLOR, shown), Vector2(right, middle), 1.0)
+		top += entry
+
+	top += gap
+	_draw_rule(Vector2(left, top), wide, shown)
+	top += gap
+
+	if _standings.is_empty():
+		return top
+
+	for i in _standings.size():
+		var color: Color = _faded(HudStyle.ACCENT if i == _own else TEXT_COLOR, shown)
+		var middle: float = top + entry * 0.5
+		_write(str(i + 1), _slanted, cap, color, Vector2(left, middle), 0.0)
+		_write(
+			_standings[i][0],
+			HudStyle.FONT,
+			cap,
+			color,
+			Vector2(left + cap * PLACE_ROOM, middle),
+			0.0,
+		)
+		_write(_standings[i][1], HudStyle.FONT, cap, color, Vector2(right, middle), 1.0)
+		top += entry
+
+	top += gap
+	_draw_rule(Vector2(left, top), wide, shown)
+
+	return top + gap
 
 
 func _draw_row(

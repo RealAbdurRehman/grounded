@@ -21,6 +21,7 @@ var line: RaceLine
 
 var progress: float = 0.0
 var finished: bool = false
+var finish_s: float = 0.0
 var holding: bool = true
 var pass_s: float = 0.0
 var aside_to: float = 0.0

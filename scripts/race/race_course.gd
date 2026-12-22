@@ -29,6 +29,8 @@ const GRID_ASIDE_SHARE: float = 0.3
 const COUNT_FROM: int = 3
 const LEAD_IN_S: float = 0.6
 
+const RESULTS_WAIT_S: float = 2.5
+
 var _car: Vehicle
 var _menu: RaceMenu
 var _traffic: Traffic
@@ -50,6 +52,11 @@ var _count_s: float = 0.0
 var _laps: int = 1
 var _lap: int = 1
 var _time: float = 0.0
+
+var _lap_from_s: float = 0.0
+var _best_lap_s: float = INF
+var _after_s: float = 0.0
+var _results_due: bool = false
 
 
 func _init() -> void:
@@ -83,6 +90,9 @@ func _physics_process(delta: float) -> void:
 		State.RACING:
 			_race(delta)
 
+		State.FINISHED:
+			_run_on(delta)
+
 	timed.emit(_lap, _laps, _time, _place(), _racers.size() + 1)
 
 
@@ -95,8 +105,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not event.is_action_pressed("race_menu"):
 		return
 
-	if _state != State.ROAM:
-		_menu.open_pause("FINISHED" if _state == State.FINISHED else "PAUSED")
+	if _state == State.FINISHED:
+		_show_results()
+	elif _state != State.ROAM:
+		_menu.open_pause()
 	elif _at_start():
 		_menu.open_setup(_traffic != null)
 	else:
@@ -170,7 +182,7 @@ func _on_menu_chosen(id: StringName) -> void:
 		&"start", &"restart":
 			_staging = true
 
-		&"quit":
+		&"quit", &"roam":
 			_leave()
 
 
@@ -210,6 +222,8 @@ func _stage() -> void:
 	_laps = _menu.laps()
 	_lap = 1
 	_time = 0.0
+	_lap_from_s = 0.0
+	_best_lap_s = INF
 
 	_next = 1
 	_gates[0].show_gate(true)
@@ -298,7 +312,7 @@ func _count_down(delta: float) -> void:
 
 func _race(delta: float) -> void:
 	_time += delta
-	_track_field()
+	_track_field(_time)
 
 	var gate: RaceGate = _gates[_next]
 	var at: Vector3 = _car.global_position
@@ -314,12 +328,12 @@ func _race(delta: float) -> void:
 
 func _cross(late: float) -> void:
 	if _next == 0:
+		var crossed_s: float = _time - late
+		_best_lap_s = minf(_best_lap_s, crossed_s - _lap_from_s)
+		_lap_from_s = crossed_s
+
 		if _lap == _laps:
-			_time -= late
-			_state = State.FINISHED
-			_final_place = _rank()
-			_menu.flash(_ordinal(_final_place) if not _racers.is_empty() else "FINISH")
-			_menu.prompt("Menu")
+			_finish(crossed_s)
 
 			return
 
@@ -328,7 +342,69 @@ func _cross(late: float) -> void:
 	_advance()
 
 
-func _track_field() -> void:
+func _finish(at_s: float) -> void:
+	_time = at_s
+	_state = State.FINISHED
+	_after_s = 0.0
+	_results_due = true
+
+	var ahead := func(racer: RaceDriver) -> bool:
+		return racer.finished and racer.finish_s <= at_s
+	_final_place = 1 + _racers.filter(ahead).size()
+
+	_menu.flash(_ordinal(_final_place) if not _racers.is_empty() else "FINISH")
+	_menu.prompt("Results")
+
+
+func _run_on(delta: float) -> void:
+	_after_s += delta
+	_track_field(_time + _after_s)
+
+	if _results_due and _after_s >= RESULTS_WAIT_S:
+		_show_results()
+
+
+func _show_results() -> void:
+	_results_due = false
+
+	var times: Array[PackedStringArray] = [PackedStringArray(["Time", _clock(_time)])]
+	if _laps > 1:
+		times.append(PackedStringArray(["Best lap", _clock(_best_lap_s)]))
+
+	var order: Array[RaceDriver] = _racers.duplicate()
+	order.sort_custom(_came_before)
+
+	var standings: Array[PackedStringArray] = []
+	for racer in order:
+		var made: String = racer.car.model.spec.car_name.get_slice(" (", 0)
+		var result: String = _clock(racer.finish_s)
+		if not racer.finished:
+			result = "%d m to go" % ceili(_laps * _line.length - racer.progress)
+
+		standings.append(PackedStringArray([made, result]))
+
+	var title: String = "Finished"
+	if not _racers.is_empty():
+		title = "%s place" % _ordinal(_final_place).to_lower()
+		standings.insert(_final_place - 1, PackedStringArray(["You", _clock(_time)]))
+
+	_menu.open_results(title, times, standings, _final_place - 1)
+
+
+func _came_before(a: RaceDriver, b: RaceDriver) -> bool:
+	if a.finished != b.finished:
+		return a.finished
+
+	return a.finish_s < b.finish_s if a.finished else a.progress > b.progress
+
+
+func _clock(seconds: float) -> String:
+	var time_ms: int = int(seconds * 1000.0)
+
+	return "%s.%03d" % [HudStyle.clock(time_ms), time_ms % 1000]
+
+
+func _track_field(clock_s: float) -> void:
 	var now: float = _line.along(_car.global_position, _along)
 	_progress += _line.gap(_along, now)
 	_along = now
@@ -337,6 +413,7 @@ func _track_field() -> void:
 	for racer in _racers:
 		if not racer.finished and racer.progress >= goal:
 			racer.finished = true
+			racer.finish_s = clock_s - (racer.progress - goal) / maxf(racer.car.speed_mps, 1.0)
 
 
 func _place() -> int:

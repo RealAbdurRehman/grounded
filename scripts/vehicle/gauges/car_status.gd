@@ -235,12 +235,12 @@ func _read_wheels() -> void:
 		var wheel: Wheel = state.wheel
 		var corner: int = _corner_of(wheel)
 
-		_raise(Item.WHEEL_FRONT_LEFT + corner, _tyre_level(state))
+		_raise(Item.WHEEL_FRONT_LEFT + corner, _tire_level(state))
 		_raise(Item.HUB_FRONT_LEFT + corner, _hub_level(state, mechanical))
 		_raise(Item.AXLE_FRONT_LEFT + corner, mechanical.damage[mechanical.axle_of(wheel)])
 
 
-func _tyre_level(state: WheelDamage.WheelState) -> float:
+func _tire_level(state: WheelDamage.WheelState) -> float:
 	if state.burst or state.torn:
 		return 1.0
 

@@ -95,6 +95,9 @@ var _gear_holding: bool = false
 
 var _com_applied: Vector3 = Vector3.INF
 
+var _factory_assists: AssistsConfig
+var _factory_gearbox: Drivetrain.TransmissionType
+
 var _wheelbase_m: float = 2.7
 
 var _steer_lever_m: Dictionary[Wheel, float] = { }
@@ -131,6 +134,7 @@ func _ready() -> void:
 	_cache_steering_geometry()
 	steer_cap_rad = deg_to_rad(config.max_steer_angle_deg)
 
+	_take_settings()
 	assists = Assists.new(self, assists_config, _wheelbase_m)
 
 	aero = Aero.new(self)
@@ -233,12 +237,43 @@ func _unhandled_input(event: InputEvent) -> void:
 
 	if event.is_action_pressed("toggle_abs"):
 		assists_config.abs_enabled = not assists_config.abs_enabled
+		GameSettings.remember(&"abs", GameSettings.state(assists_config.abs_enabled))
 
 	if event.is_action_pressed("toggle_tcs"):
 		assists_config.tcs_enabled = not assists_config.tcs_enabled
+		GameSettings.remember(&"tcs", GameSettings.state(assists_config.tcs_enabled))
 
 	if event.is_action_pressed("toggle_esc"):
 		assists_config.esc_enabled = not assists_config.esc_enabled
+		GameSettings.remember(&"esc", GameSettings.state(assists_config.esc_enabled))
+
+
+func apply_setting(_id: StringName) -> void:
+	if assists_config != null:
+		assists_config.abs_enabled = GameSettings.pick(&"abs", _factory_assists.abs_enabled)
+		assists_config.tcs_enabled = GameSettings.pick(&"tcs", _factory_assists.tcs_enabled)
+		assists_config.esc_enabled = GameSettings.pick(&"esc", _factory_assists.esc_enabled)
+
+	match GameSettings.value(&"gearbox"):
+		0:
+			drivetrain_node.transmission_type = _factory_gearbox
+
+		1:
+			drivetrain_node.transmission_type = Drivetrain.TransmissionType.AUTOMATIC
+
+		2:
+			drivetrain_node.transmission_type = Drivetrain.TransmissionType.MANUAL_SEQUENTIAL
+
+
+func _take_settings() -> void:
+	add_to_group(GameSettings.GROUP)
+
+	_factory_gearbox = drivetrain_node.transmission_type
+	_factory_assists = assists_config
+	if assists_config != null:
+		assists_config = assists_config.duplicate() as AssistsConfig
+
+	apply_setting(&"")
 
 
 func corner_wheel(front: bool, right: bool) -> Wheel:

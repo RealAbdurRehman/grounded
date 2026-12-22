@@ -22,8 +22,14 @@ static var _cache: Dictionary = { }
 static var _pending: Dictionary = { }
 
 
-static func bake(host: Node, rpm_max: float, redline: float, speed_max: float) -> Texture2D:
-	var key: String = "face_%d_%d_%d" % [rpm_max, redline, speed_max]
+static func bake(
+	host: Node,
+	rpm_max: float,
+	redline: float,
+	speed_max: float,
+	unit: String,
+) -> Texture2D:
+	var key: String = "face_%d_%d_%d_%s" % [rpm_max, redline, speed_max, unit]
 	if _cache.has(key):
 		return _cache[key]
 
@@ -39,6 +45,7 @@ static func bake(host: Node, rpm_max: float, redline: float, speed_max: float) -
 	painter.rpm_max = rpm_max
 	painter.redline = redline
 	painter.speed_max = speed_max
+	painter.unit = unit
 
 	var texture: Texture2D = await _render(host, painter, SIZE, true)
 
@@ -115,6 +122,7 @@ class Painter extends Control:
 	var rpm_max: float = 8000.0
 	var redline: float = 7000.0
 	var speed_max: float = 240.0
+	var unit: String = "km/h"
 
 	const CAP: float = 0.711
 
@@ -127,7 +135,7 @@ class Painter extends Control:
 		draw_set_transform(Vector2(0.0, TILE))
 		_glyphs()
 		_icons()
-		_write("km/h", Vector2(128.0, 352.0), 46.0, INK, FONT_SEMI)
+		_write(unit, Vector2(128.0, 352.0), 46.0, INK, FONT_SEMI)
 		_write("x1000", Vector2(512.0, 352.0), 46.0, INK, FONT_SEMI)
 
 
@@ -215,7 +223,7 @@ class Painter extends Control:
 		_gearbox(9)
 		_axle(10)
 		_suspension(11)
-		_tyre(12)
+		_tire(12)
 
 
 	func _u(cell: int, x: float, y: float) -> Vector2:
@@ -439,7 +447,7 @@ class Painter extends Control:
 		_stroke(cell, [Vector2(0.26, 0.87), Vector2(0.74, 0.87)], 12.0)
 
 
-	func _tyre(cell: int) -> void:
+	func _tire(cell: int) -> void:
 		_arc(cell, Vector2(0.5, 0.46), 0.34, 125.0, 415.0, 11.0)
 		_stroke(cell, [Vector2(0.18, 0.88), Vector2(0.82, 0.88)], 9.0)
 

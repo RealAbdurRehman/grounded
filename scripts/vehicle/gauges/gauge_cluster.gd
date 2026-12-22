@@ -7,6 +7,7 @@ const LAMP_COUNT: int = 8
 const LAMP_FOR_KIND: Array[int] = [5, 6, 7, 1, 8, 9, 10, 11, 12]
 
 const SPEED_CHOICES: Array[float] = [160.0, 180.0, 200.0, 240.0, 280.0, 320.0, 360.0]
+const MPH_CHOICES: Array[float] = [100.0, 120.0, 140.0, 160.0, 180.0, 200.0, 220.0]
 
 const SPEED_CAP_KMH: float = 300.0
 const REDLINE_BELOW_RPM: float = 400.0
@@ -58,6 +59,7 @@ var _material: ShaderMaterial
 
 var _rpm_max: float = 8000.0
 var _speed_max: float = 240.0
+var _per_mps: float = GameSettings.KMH_PER_MPS
 var _limiter_rpm: float = 7500.0
 
 var _clock: float = 0.0
@@ -145,43 +147,69 @@ func _ready() -> void:
 
 	_limiter_rpm = engine.config.rev_limiter_rpm
 	_rpm_max = ceilf(maxf(engine.config.max_rpm, _limiter_rpm + 100.0) / 1000.0) * 1000.0
-	_speed_max = _speed_scale()
 
-	var face: Texture2D = await GaugeFace.bake(
-		get_tree().root,
-		_rpm_max,
-		_limiter_rpm - REDLINE_BELOW_RPM,
-		_speed_max,
-	)
+	add_to_group(GameSettings.GROUP)
+	await _build_face()
+
 	var shape: Texture2D = await GaugeFace.bake_shape(get_tree().root, _car, _spot.shape)
 
 	if not is_inside_tree():
 		return
 
-	_material.set_shader_parameter(&"atlas", face)
 	_material.set_shader_parameter(&"shape", shape)
-	_material.set_shader_parameter(&"speed_max", _speed_max)
 	_material.set_shader_parameter(&"rpm_max", _rpm_max)
-	_hud.configure(face, _rpm_max, _limiter_rpm - REDLINE_BELOW_RPM)
 
 	set_process(true)
 
 
-func _speed_scale() -> float:
+func apply_setting(id: StringName) -> void:
+	if id == &"units":
+		_build_face()
+
+
+func _build_face() -> void:
+	var per_mps: float = GameSettings.speed_per_mps()
+	var speed_max: float = _speed_scale(per_mps)
+	var redline: float = _limiter_rpm - REDLINE_BELOW_RPM
+
+	var face: Texture2D = await GaugeFace.bake(
+		get_tree().root,
+		_rpm_max,
+		redline,
+		speed_max,
+		GameSettings.speed_unit(),
+	)
+
+	if not is_inside_tree():
+		return
+
+	_per_mps = per_mps
+	_speed_max = speed_max
+
+	_material.set_shader_parameter(&"atlas", face)
+	_material.set_shader_parameter(&"speed_max", _speed_max)
+	_hud.configure(face, _rpm_max, redline)
+
+
+func _speed_scale(per_mps: float) -> float:
 	var drivetrain: DrivetrainConfig = _vehicle.drivetrain_node.config
 
 	var top_gear: float = absf(drivetrain.gear_ratios[drivetrain.gear_ratios.size() - 1])
 	var ratio: float = maxf(top_gear * drivetrain.final_drive_ratio, 0.1)
 	var radius: float = _vehicle.wheels[0].suspension_config.wheel_radius
 
-	var top_kmh: float = _limiter_rpm * TAU / 60.0 * radius / ratio * 3.6
-	top_kmh = minf(top_kmh, SPEED_CAP_KMH)
+	var top: float = _limiter_rpm * TAU / 60.0 * radius / ratio
+	top = minf(top * per_mps, SPEED_CAP_KMH / GameSettings.KMH_PER_MPS * per_mps)
 
-	for choice in SPEED_CHOICES:
-		if choice >= top_kmh * 0.95:
+	var choices: Array[float] = (
+		SPEED_CHOICES if per_mps == GameSettings.KMH_PER_MPS else MPH_CHOICES
+	)
+
+	for choice in choices:
+		if choice >= top * 0.95:
 			return choice
 
-	return SPEED_CHOICES[SPEED_CHOICES.size() - 1]
+	return choices[choices.size() - 1]
 
 
 func _process(delta: float) -> void:
@@ -196,11 +224,11 @@ func _process(delta: float) -> void:
 	var drivetrain: Drivetrain = _vehicle.drivetrain_node
 
 	var sweep: float = sin(PI * clampf((_clock - SWEEP_DELAY_S) / SWEEP_S, 0.0, 1.0))
-	var speed_kmh: float = _vehicle.linear_velocity.length() * 3.6
+	var speed: float = _vehicle.linear_velocity.length() * _per_mps
 
 	_speed_shown = lerpf(
 		_speed_shown,
-		maxf(speed_kmh, sweep * _speed_max),
+		maxf(speed, sweep * _speed_max),
 		1.0 - exp(-SPEED_FOLLOW * delta),
 	)
 	_rpm_shown = lerpf(
@@ -223,7 +251,7 @@ func _process(delta: float) -> void:
 	var m: ShaderMaterial = _material
 	m.set_shader_parameter(&"speed_needle", _speed_shown)
 	m.set_shader_parameter(&"rpm_needle", _rpm_shown)
-	m.set_shader_parameter(&"speed_digits", int(roundf(speed_kmh)))
+	m.set_shader_parameter(&"speed_digits", int(roundf(speed)))
 	m.set_shader_parameter(&"gear_cell", GaugeFace.GLYPHS.find(gear[0]))
 	m.set_shader_parameter(&"gear_second", second)
 	m.set_shader_parameter(&"gear_dim", 1.0 if drivetrain.is_shifting else 0.0)
@@ -231,14 +259,14 @@ func _process(delta: float) -> void:
 
 	_update_hud()
 	if _hud.visible:
-		_push_hud(speed_kmh, gear, drivetrain.is_shifting, _shift_level)
+		_push_hud(speed, gear, drivetrain.is_shifting, _shift_level)
 
 	if _status != null:
 		_status.step(delta)
 
 
-func _push_hud(speed_kmh: float, gear: String, shifting: bool, shift_light: float) -> void:
-	_hud.show_reading(int(roundf(speed_kmh)), gear, shifting)
+func _push_hud(speed: float, gear: String, shifting: bool, shift_light: float) -> void:
+	_hud.show_reading(int(roundf(speed)), gear, shifting)
 
 	var m: ShaderMaterial = _hud.material
 	m.set_shader_parameter(&"rpm_shown", _rpm_shown)

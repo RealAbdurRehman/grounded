@@ -219,6 +219,10 @@ func handle_transmission(
 
 	if input_enabled and Input.is_action_just_pressed("toggle_transmission"):
 		transmission_type = TransmissionType.MANUAL_SEQUENTIAL if transmission_type == TransmissionType.AUTOMATIC else TransmissionType.AUTOMATIC
+		GameSettings.remember(
+			&"gearbox",
+			1 if transmission_type == TransmissionType.AUTOMATIC else 2,
+		)
 
 	if is_shifting or _shift_cooldown > 0.0:
 		return

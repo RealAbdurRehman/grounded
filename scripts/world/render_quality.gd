@@ -43,6 +43,7 @@ var _judge: bool = false
 
 
 func _ready() -> void:
+	add_to_group(GameSettings.GROUP)
 	get_tree().node_added.connect(_on_node_added)
 	_stop_mouse_viewports.call_deferred()
 
@@ -55,8 +56,42 @@ func _ready() -> void:
 	)
 	_smooth_ms = _target_ms
 
+	GameSettings.start(get_tree())
+	_apply_resolution()
+
+
+func apply_setting(id: StringName) -> void:
+	match id:
+		&"resolution":
+			_apply_resolution()
+
+		&"shadows":
+			for sun in get_tree().root.find_children("*", "DirectionalLight3D", true, false):
+				_cast_shadow(sun as DirectionalLight3D)
+
+
+func _apply_resolution() -> void:
+	var fixed: float = GameSettings.resolution()
+	set_process(fixed <= 0.0)
+
+	if fixed > 0.0:
+		_apply(fixed)
+		return
+
+	_floor = LOWEST_SCALE
+	_ceiling = 1.0
+	_retry_s = 0.0
+	_judge = false
+
 	var window: Vector2i = DisplayServer.window_get_size()
 	_apply(sqrt(START_PIXELS / maxf(float(window.x) * float(window.y), 1.0)))
+
+
+func _cast_shadow(sun: DirectionalLight3D) -> void:
+	if not sun.has_meta(&"casts"):
+		sun.set_meta(&"casts", sun.shadow_enabled)
+
+	sun.shadow_enabled = sun.get_meta(&"casts") and GameSettings.value(&"shadows") == 0
 
 
 func _apply(target: float) -> void:
@@ -143,6 +178,8 @@ func _on_node_added(node: Node) -> void:
 	var sun := node as DirectionalLight3D
 	if sun == null:
 		return
+
+	_cast_shadow(sun)
 
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	sun.directional_shadow_max_distance = minf(

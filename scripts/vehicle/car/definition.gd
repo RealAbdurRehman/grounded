@@ -11,7 +11,7 @@ extends Resource
 @export_group("Part names")
 @export var interior_words: Array[String] = []
 
-@export var tire_word: String = "TYRE"
+@export var tire_word: String = "TIRE"
 @export var spinning_words: Array[String] = []
 
 @export var fixed_words: Array[String] = []

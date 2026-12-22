@@ -121,7 +121,7 @@ func _fit() -> void:
 
 func _paint() -> void:
 	_write(str(_speed), _slanted, SPEED_CAP, TEXT_COLOR, SPEED_AT)
-	_write("km/h", _tracked, UNIT_CAP, SOFT_COLOR, UNIT_AT)
+	_write(GameSettings.speed_unit(), _tracked, UNIT_CAP, SOFT_COLOR, UNIT_AT)
 
 	var per_rpm: float = SWEEP / _rpm_max
 

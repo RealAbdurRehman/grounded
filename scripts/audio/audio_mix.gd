@@ -37,6 +37,8 @@ class Settings extends RefCounted:
 
 static var settings: Settings = Settings.new()
 
+static var _levels: Dictionary = { }
+
 
 static func setup() -> void:
 	if AudioServer.get_bus_index(VEHICLES) >= 0:
@@ -60,6 +62,18 @@ static func setup() -> void:
 
 	_add_cabin(_add_bus(TIRES, VEHICLES))
 	_add_cabin(_add_bus(IMPACTS, VEHICLES))
+
+
+static func set_level(bus: StringName, share: float) -> void:
+	setup()
+
+	var index: int = AudioServer.get_bus_index(bus)
+	var db: float = linear_to_db(maxf(share * share, 0.0001))
+	var others_db: float = AudioServer.get_bus_volume_db(index) - float(_levels.get(bus, 0.0))
+
+	AudioServer.set_bus_volume_db(index, others_db + db)
+	AudioServer.set_bus_mute(index, share <= 0.0)
+	_levels[bus] = db
 
 
 static func muffle(bus: StringName, cutoff_hz: float) -> void:
@@ -91,7 +105,8 @@ static func enclose(bus: StringName, amount: float) -> void:
 	AudioServer.set_bus_effect_enabled(index, first + 1, inside)
 
 	var open_db: float = CARS_DB if bus == ENGINE or bus == TRAFFIC else 0.0
-	AudioServer.set_bus_volume_db(index, open_db + float(cabin["db"]) * amount)
+	var level_db: float = _levels.get(bus, 0.0)
+	AudioServer.set_bus_volume_db(index, open_db + float(cabin["db"]) * amount + level_db)
 
 
 static func _add_bus(bus: StringName, send: StringName) -> int:

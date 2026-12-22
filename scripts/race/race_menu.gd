@@ -22,6 +22,8 @@ const LABELS: Dictionary = {
 	&"roam": "Free roam",
 	&"menu": "Main menu",
 	&"controls": "Controls",
+	&"settings": "Settings",
+	&"exit": "Quit game",
 }
 
 const LEFT_SHARE: float = 0.085
@@ -63,6 +65,7 @@ var _canvas: Control
 var _box: StyleBoxFlat = HudStyle.key_box()
 var _slanted: FontVariation
 var _title_share: float = TITLE_CAP_SHARE
+var _column_share: float = COLUMN_SHARE
 
 var _shade_side: GradientTexture2D
 var _shade_spot: GradientTexture2D
@@ -97,6 +100,9 @@ var _hud_share: float = 1.0
 var _is_open: bool = false
 var _sheet: bool = false
 var _back: Callable
+
+var _settings: bool = false
+var _drag: int = -1
 
 var _mouse_was: Input.MouseMode = Input.MOUSE_MODE_VISIBLE
 
@@ -196,7 +202,8 @@ func open_pause(racing: bool) -> void:
 	if racing:
 		rows.append_array([&"restart", &"quit"])
 
-	rows.append_array([&"controls", &"menu"])
+	rows.append_array([&"settings", &"controls", &"menu"])
+	_add_exit(rows)
 	_open("Paused", rows, 0)
 
 
@@ -246,6 +253,8 @@ func _open(title: String, rows: Array[StringName], picked: int) -> void:
 	_rows = rows
 	_picked = picked
 	_sheet = false
+	_settings = false
+	_drag = -1
 	_times = []
 	_standings = []
 	_row_rects.clear()
@@ -264,10 +273,43 @@ func _open(title: String, rows: Array[StringName], picked: int) -> void:
 	get_tree().paused = true
 
 
+func _add_exit(rows: Array[StringName]) -> void:
+	if not OS.has_feature("web"):
+		rows.append(&"exit")
+
+
 func _open_controls() -> void:
 	_back = _open.bind(_title, _rows, _picked)
 	_open("Controls", [&"back"], 0)
 	_sheet = true
+
+
+func _open_settings() -> void:
+	_back = _open.bind(_title, _rows, _picked)
+
+	var rows: Array[StringName] = SettingsSheet.ids()
+	rows.append(&"back")
+
+	_open("Settings", rows, 0)
+	_sheet = true
+	_settings = true
+
+
+func _step_setting(id: StringName, step: int) -> void:
+	var to: int = GameSettings.value(id) + step
+	if not GameSettings.is_volume(id):
+		to = posmod(to, GameSettings.most(id) + 1)
+
+	GameSettings.change(id, to, get_tree())
+	_canvas.queue_redraw()
+
+
+func _slide(x: float) -> void:
+	var share: float = SettingsSheet.share_at(_zone_rects[_drag], _canvas.size.y, x)
+	var to: int = roundi(share * GameSettings.VOLUME_STEPS)
+
+	GameSettings.change(_rows[_drag], to, get_tree())
+	_canvas.queue_redraw()
 
 
 func _fade_hud(delta: float) -> void:
@@ -287,6 +329,10 @@ func _pick(at: int) -> void:
 
 func _change(step: int) -> void:
 	var id: StringName = _rows[_picked]
+	if GameSettings.has(id):
+		_step_setting(id, step)
+		return
+
 	if not _can_step(id, step):
 		return
 
@@ -360,6 +406,11 @@ func _label(id: StringName) -> String:
 
 func _press() -> void:
 	var id: StringName = _rows[_picked]
+	if GameSettings.has(id):
+		if not GameSettings.is_volume(id):
+			_step_setting(id, 1)
+
+		return
 
 	match id:
 		&"laps", &"opponents", &"difficulty":
@@ -374,6 +425,12 @@ func _press() -> void:
 		&"controls":
 			_open_controls()
 
+		&"settings":
+			_open_settings()
+
+		&"exit":
+			get_tree().quit()
+
 		_:
 			close()
 			chosen.emit(id)
@@ -382,6 +439,14 @@ func _press() -> void:
 func _on_gui_input(event: InputEvent) -> void:
 	if not is_open() or not event is InputEventMouse:
 		return
+
+	if _drag >= 0:
+		var motion := event as InputEventMouseMotion
+		if motion != null and motion.button_mask & MOUSE_BUTTON_MASK_LEFT:
+			_slide(motion.position.x)
+			return
+
+		_drag = -1
 
 	for i in _row_rects.size():
 		if not _row_rects[i].has_point(event.position):
@@ -402,7 +467,20 @@ func _on_gui_input(event: InputEvent) -> void:
 func _click(at: int, point: Vector2) -> void:
 	_pick(at)
 
-	if not VALUE_ROWS.has(_rows[at]):
+	var id: StringName = _rows[at]
+	if GameSettings.has(id):
+		if not _zone_rects[at].has_point(point):
+			return
+
+		if GameSettings.is_volume(id):
+			_drag = at
+			_slide(point.x)
+		else:
+			_step_setting(id, 1 if point.x > _zone_rects[at].get_center().x else -1)
+
+		return
+
+	if not VALUE_ROWS.has(id):
 		_press()
 
 		return
@@ -431,7 +509,7 @@ func _draw_canvas() -> void:
 
 func _draw_panel(view: Vector2, shown: float) -> void:
 	var left: float = view.y * LEFT_SHARE
-	var wide: float = view.y * (COLUMN_SHARE if _times.is_empty() else RESULT_SHARE)
+	var wide: float = view.y * (_column_share if _times.is_empty() else RESULT_SHARE)
 
 	var row_tall: float = view.y * ROW_SHARE
 	var pad: float = view.y * PAD_SHARE
@@ -449,12 +527,17 @@ func _draw_panel(view: Vector2, shown: float) -> void:
 		Color(1.0, 1.0, 1.0, shown),
 	)
 
-	var tall: float = title_cap + gap * 2.0 + row_tall * _rows.size()
+	var listed: int = _rows.size() - (SettingsSheet.ids().size() if _settings else 0)
+	var tall: float = title_cap + gap * 2.0 + row_tall * listed
 	if _rows.has(&"start"):
 		tall += gap
 
+	var sheet_tall: float = 0.0
+	var sheet_wide: float = 0.0
 	if _sheet:
-		tall += ControlsSheet.height(view.y) + gap * 2.0
+		sheet_tall = (SettingsSheet.height(view.y) if _settings else ControlsSheet.height(view.y))
+		sheet_wide = SettingsSheet.width(view.y) if _settings else ControlsSheet.width(view.y)
+		tall += sheet_tall + gap * 2.0
 
 	for table in [_times, _standings]:
 		if not table.is_empty():
@@ -473,23 +556,36 @@ func _draw_panel(view: Vector2, shown: float) -> void:
 	)
 
 	top += title_cap + gap
-	_draw_rule(Vector2(left, top), ControlsSheet.width(view.y) if _sheet else wide, shown)
+	_draw_rule(Vector2(left, top), sheet_wide if _sheet else wide, shown)
 	top += gap
-
-	if _sheet:
-		var from := Vector2(left, top)
-		ControlsSheet.paint(_canvas, _slanted, _box, from, view.y, shown)
-		top += ControlsSheet.height(view.y) + gap * 2.0
-
-	if not _times.is_empty():
-		top = _draw_results(view, Vector2(left, top), wide, shown)
 
 	_row_rects.clear()
 	_zone_rects.clear()
 
+	if _sheet:
+		var from := Vector2(left, top)
+		if _settings:
+			SettingsSheet.paint(
+				_canvas,
+				_slanted,
+				_shine,
+				from,
+				_rows[_picked],
+				shown,
+				_row_rects,
+				_zone_rects,
+			)
+		else:
+			ControlsSheet.paint(_canvas, _slanted, _box, from, view.y, shown)
+
+		top += sheet_tall + gap * 2.0
+
+	if not _times.is_empty():
+		top = _draw_results(view, Vector2(left, top), wide, shown)
+
 	var room: float = view.y * TEXT_CAP_SHARE * VALUE_ROOM
 
-	for i in _rows.size():
+	for i in range(_row_rects.size(), _rows.size()):
 		if _rows[i] == &"start":
 			top += gap
 

@@ -20,6 +20,7 @@ const LABELS: Dictionary = {
 	&"restart": "Restart",
 	&"quit": "Quit race",
 	&"roam": "Free roam",
+	&"menu": "Main menu",
 }
 
 const LEFT_SHARE: float = 0.085
@@ -174,8 +175,13 @@ func open_setup(racing_allowed: bool) -> void:
 	_open("Race", [&"laps", &"opponents", &"difficulty", &"start", &"back"], 3)
 
 
-func open_pause() -> void:
-	_open("Paused", [&"resume", &"restart", &"quit"], 0)
+func open_pause(racing: bool) -> void:
+	var rows: Array[StringName] = [&"resume"]
+	if racing:
+		rows.append_array([&"restart", &"quit"])
+
+	rows.append(&"menu")
+	_open("Paused", rows, 0)
 
 
 func open_results(

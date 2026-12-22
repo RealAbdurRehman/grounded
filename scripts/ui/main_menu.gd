@@ -12,6 +12,7 @@ const NAMES: Dictionary = {
 	&"title": "Back",
 }
 
+const SCENE_PATH: String = "res://scenes/ui/main_menu.tscn"
 const MAP_PATH: String = "res://scenes/world/%s.tscn"
 const PICTURE_PATH: String = "res://assets/menu/%s.jpg"
 
@@ -67,6 +68,16 @@ func _process(delta: float) -> void:
 		and car != ResourceLoader.THREAD_LOAD_IN_PROGRESS
 	):
 		_enter_map()
+
+
+static func return_to(tree: SceneTree) -> void:
+	var world: Node = tree.current_scene
+	var menu: Node = (load(SCENE_PATH) as PackedScene).instantiate()
+
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	tree.root.add_child(menu)
+	tree.current_scene = menu
+	world.queue_free()
 
 
 func _open_title() -> void:

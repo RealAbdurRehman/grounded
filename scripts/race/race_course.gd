@@ -62,6 +62,8 @@ var _best_lap_s: float = INF
 var _after_s: float = 0.0
 var _results_due: bool = false
 
+var _captured: bool = false
+
 
 func _init() -> void:
 	top_level = true
@@ -77,7 +79,15 @@ func _ready() -> void:
 	_load.call_deferred()
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PAUSED:
+		_captured = false
+
+
 func _physics_process(delta: float) -> void:
+	if OS.has_feature("web"):
+		_watch_mouse()
+
 	if _staging and _field_ready():
 		_staging = false
 		_stage()
@@ -106,13 +116,14 @@ func _exit_tree() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not event.is_action_pressed("race_menu"):
+	if event.is_action_pressed("ui_cancel"):
+		_pause()
+	elif not event.is_action_pressed("race_menu"):
 		return
-
-	if _state == State.FINISHED:
+	elif _state == State.FINISHED:
 		_show_results()
 	elif _state != State.ROAM:
-		_menu.open_pause()
+		_pause()
 	elif _at_start():
 		_menu.open_setup(_traffic != null)
 	else:
@@ -188,6 +199,22 @@ func _on_menu_chosen(id: StringName) -> void:
 
 		&"quit", &"roam":
 			_leave()
+
+		&"menu":
+			MainMenu.return_to(get_tree())
+
+
+func _pause() -> void:
+	_menu.open_pause(_state != State.ROAM)
+
+
+func _watch_mouse() -> void:
+	var captured: bool = Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+	var lost: bool = _captured and not captured
+	_captured = captured
+
+	if lost and not _car.has_node(^"Loading"):
+		_pause()
 
 
 func _on_car_visibility_changed() -> void:

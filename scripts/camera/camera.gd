@@ -162,9 +162,6 @@ func _unhandled_input(event: InputEvent) -> void:
 			_follow_pitch -= event.relative.y * mouse_sensitivity
 			_follow_pitch = clamp(_follow_pitch, deg_to_rad(-80.0), deg_to_rad(80.0))
 
-	if event.is_action_pressed("ui_cancel"):
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-
 
 func is_inside() -> bool:
 	return _cockpit and current_mode == CameraMode.FOLLOW

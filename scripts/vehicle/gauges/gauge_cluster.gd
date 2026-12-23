@@ -78,8 +78,6 @@ var _lamp_base: PackedFloat32Array = PackedFloat32Array()
 var _lamp_blink: PackedByteArray = PackedByteArray()
 var _lamp_out: PackedFloat32Array = PackedFloat32Array()
 
-var _equipped: PackedByteArray = PackedByteArray([0, 0, 0])
-
 var _temp_frac: float = 0.4
 var _temp_level: float = 0.0
 
@@ -342,6 +340,7 @@ func _update_hud() -> void:
 func _read_slow() -> void:
 	var vehicle: Vehicle = _vehicle
 	var found: Array[Vector3i] = []
+	var switched_off: Array[Vector3i] = []
 
 	var moving: bool = vehicle.linear_velocity.length() > PARKED_MPS
 	if vehicle.handbrake_latched or vehicle.handbrake_input > 0.05:
@@ -349,9 +348,9 @@ func _read_slow() -> void:
 
 	if vehicle.assists != null:
 		var config: AssistsConfig = vehicle.assists_config
-		_assist(found, 2, config.abs_enabled, vehicle.assists.abs_active)
-		_assist(found, 3, config.tcs_enabled, vehicle.assists.tcs_active)
-		_assist(found, 4, config.esc_enabled, vehicle.assists.esc_active)
+		_assist(found, switched_off, 2, config.abs_enabled, vehicle.assists.abs_active)
+		_assist(found, switched_off, 3, config.tcs_enabled, vehicle.assists.tcs_active)
+		_assist(found, switched_off, 4, config.esc_enabled, vehicle.assists.esc_active)
 
 	var mechanical: MechanicalDamage = vehicle.mechanical_damage
 	if mechanical != null:
@@ -374,6 +373,7 @@ func _read_slow() -> void:
 		func(a: Vector3i, b: Vector3i) -> bool:
 			return a.y > b.y or (a.y == b.y and a.x < b.x),
 	)
+	found.append_array(switched_off)
 
 	_lamp_count = mini(found.size(), LAMP_COUNT)
 	for i in range(_lamp_count):
@@ -382,11 +382,14 @@ func _read_slow() -> void:
 		_lamp_blink[i] = found[i].z
 
 
-func _assist(found: Array[Vector3i], cell: int, enabled: bool, active: bool) -> void:
-	if enabled:
-		_equipped[cell - 2] = 1
-
+func _assist(
+	found: Array[Vector3i],
+	switched_off: Array[Vector3i],
+	cell: int,
+	enabled: bool,
+	active: bool,
+) -> void:
 	if active:
 		found.append(Vector3i(cell, 1, 1))
-	elif not enabled and _equipped[cell - 2] == 1:
-		found.append(Vector3i(cell, 1, 0))
+	elif not enabled:
+		switched_off.append(Vector3i(cell, 1, 0))

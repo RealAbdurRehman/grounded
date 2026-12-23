@@ -11,7 +11,6 @@ const NAMES: Dictionary = {
 	&"wetlands": "Wetlands",
 	&"title": "Back",
 	&"random": "Random car",
-	&"maps": "Back",
 }
 
 const SCENE_PATH: String = "res://scenes/ui/main_menu.tscn"
@@ -26,6 +25,20 @@ const READING_SHARE: float = 0.2
 
 const CAR_COLUMN_SHARE: float = 0.37
 
+const MAP_TRAFFIC: Dictionary = { &"world": 3, &"highway": 18, &"canyon": 0 }
+const TRAFFIC_COUNTS: Array[int] = [0, 3, 6, 12, 18, 24, 32]
+
+const DRIVERS: Array[String] = ["Calm", "Mixed", "Wild"]
+const DRIVER_SHARES: Array[Array] = [[40, 60, 0, 0, 0, 0], [], [0, 0, 30, 40, 0, 30]]
+const SHARE_NAMES: Array[StringName] = [
+	&"careful_share",
+	&"calm_share",
+	&"hurried_share",
+	&"reckless_share",
+	&"distracted_share",
+	&"racer_share",
+]
+
 const SETTLE_S: float = 0.12
 const LIGHTS_UP_S: float = 0.35
 
@@ -33,6 +46,9 @@ const DIMMED: float = 0.14
 const DARK_AT_FIRST: float = 0.15
 
 static var _last_car: String = ""
+
+static var _traffic_picks: Dictionary = { }
+static var _drivers_at: int = 1
 
 var _pictures: Dictionary = { }
 var _shown_picture: StringName = &"title"
@@ -120,7 +136,15 @@ func _open_maps() -> void:
 	_title_share = TITLE_CAP_SHARE
 	_column_share = COLUMN_SHARE
 	_leave_showroom()
-	_open("Select map", rows, maxi(rows.find(StringName(_map_path.get_file().get_basename())), 0))
+	_open("Select map", rows, maxi(rows.find(_map_id()), 0))
+
+
+func _open_setup() -> void:
+	_shown_picture = _map_id()
+	_column_share = COLUMN_SHARE
+
+	_leave_showroom()
+	_open("Free roam", [&"traffic", &"drivers", &"start", &"back"], 2)
 
 
 func _open_cars() -> void:
@@ -129,7 +153,7 @@ func _open_cars() -> void:
 		rows.append(StringName(path))
 		_car_names[StringName(path)] = _car_name(path)
 
-	rows.append_array([&"random", &"maps"])
+	rows.append_array([&"random", &"back"])
 
 	_showroom = CarShowroom.new()
 	add_child(_showroom)
@@ -149,6 +173,65 @@ func _leave_showroom() -> void:
 
 func _on_cars() -> bool:
 	return _showroom != null
+
+
+func _map_id() -> StringName:
+	return StringName(_map_path.get_file().get_basename())
+
+
+func _traffic_at() -> int:
+	var map: StringName = _map_id()
+
+	return _traffic_picks.get(map, TRAFFIC_COUNTS.find(MAP_TRAFFIC[map]))
+
+
+func _set_up_traffic(world: Node) -> void:
+	if not MAP_TRAFFIC.has(_map_id()):
+		return
+
+	var traffic := world.get_node(^"Traffic") as Traffic
+	traffic.car_count = TRAFFIC_COUNTS[_traffic_at()]
+
+	var shares: Array = DRIVER_SHARES[_drivers_at]
+	for i in shares.size():
+		traffic.set(SHARE_NAMES[i], shares[i])
+
+
+func _usable(id: StringName) -> bool:
+	return id == &"traffic" or TRAFFIC_COUNTS[_traffic_at()] > 0
+
+
+func _value(id: StringName) -> int:
+	return _traffic_at() if id == &"traffic" else _drivers_at
+
+
+func _most(id: StringName) -> int:
+	return (TRAFFIC_COUNTS.size() if id == &"traffic" else DRIVERS.size()) - 1
+
+
+func _text(id: StringName) -> String:
+	var count: int = TRAFFIC_COUNTS[_traffic_at()]
+	if id == &"traffic":
+		return str(count) if count > 0 else "None"
+
+	return DRIVERS[_drivers_at] if count > 0 else "-"
+
+
+func _change(step: int) -> void:
+	var id: StringName = _rows[_picked]
+	if not VALUE_ROWS.has(id):
+		super(step)
+		return
+
+	if not _can_step(id, step):
+		return
+
+	if id == &"traffic":
+		_traffic_picks[_map_id()] = _traffic_at() + step
+	else:
+		_drivers_at += step
+
+	_canvas.queue_redraw()
 
 
 func _car_name(path: String) -> String:
@@ -189,8 +272,11 @@ func _drive(path: String) -> void:
 
 func _on_chosen(id: StringName) -> void:
 	match id:
-		&"start", &"maps":
-			_open_maps()
+		&"start":
+			if _rows.has(&"traffic"):
+				_open_cars()
+			else:
+				_open_maps()
 
 		&"title":
 			_open_title()
@@ -203,7 +289,10 @@ func _on_chosen(id: StringName) -> void:
 				_drive(String(id))
 			else:
 				_map_path = MAP_PATH % id
-				_open_cars()
+				if MAP_TRAFFIC.has(id):
+					_open_setup()
+				else:
+					_open_cars()
 
 
 func _enter_map() -> void:
@@ -211,6 +300,7 @@ func _enter_map() -> void:
 
 	var world: Node = (ResourceLoader.load_threaded_get(_map_path) as PackedScene).instantiate()
 	Garage.place_in(world, ResourceLoader.load_threaded_get(_car_path) as PackedScene)
+	_set_up_traffic(world)
 
 	LoadingScreen.head_share = READING_SHARE
 	get_tree().root.add_child(world)
@@ -221,7 +311,9 @@ func _enter_map() -> void:
 func _cancel() -> void:
 	if _sheet:
 		super()
-	elif _rows.has(&"maps"):
+	elif _on_cars() and MAP_TRAFFIC.has(_map_id()):
+		_open_setup()
+	elif _on_cars() or _rows.has(&"traffic"):
 		_open_maps()
 	elif _rows.has(&"title"):
 		_open_title()
@@ -230,6 +322,9 @@ func _cancel() -> void:
 func _label(id: StringName) -> String:
 	if _car_names.has(id):
 		return _car_names[id]
+
+	if id == &"start" and _rows.has(&"traffic"):
+		return "Choose car"
 
 	return NAMES.get(id, LABELS.get(id, ""))
 

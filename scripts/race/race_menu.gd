@@ -8,12 +8,14 @@ const DRAW_LAYER: int = 10
 const LAPS: Array[int] = [1, 3, 5]
 const MOST_OPPONENTS: int = 5
 
-const VALUE_ROWS: Array[StringName] = [&"laps", &"opponents", &"difficulty"]
+const VALUE_ROWS: Array[StringName] = [&"laps", &"opponents", &"difficulty", &"traffic", &"drivers"]
 
 const LABELS: Dictionary = {
 	&"laps": "Laps",
 	&"opponents": "Opponents",
 	&"difficulty": "Difficulty",
+	&"traffic": "AI cars",
+	&"drivers": "Drivers",
 	&"start": "Start",
 	&"back": "Back",
 	&"resume": "Resume",
@@ -413,7 +415,7 @@ func _press() -> void:
 		return
 
 	match id:
-		&"laps", &"opponents", &"difficulty":
+		&"laps", &"opponents", &"difficulty", &"traffic", &"drivers":
 			_pick(_rows.find(&"start"))
 
 		&"resume":

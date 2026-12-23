@@ -25,9 +25,15 @@ const STRAY_M: float = 3.0
 
 const CLOSED_SLACK_DEG: float = 3.0
 
+const FOOT_SPREAD_M: float = 0.02
+
 const SPRING_SAG_RAD: float = 0.075
 const SPRING_PROP_RAD: float = 0.1
 const SPRING_DAMPING: float = 1.0
+
+const DOOR_AJAR_RAD: float = 0.6
+const DOOR_SWING_RATE: float = 4.0
+const DOOR_DAMPING: float = 0.6
 
 const AIR_DRAG_COEF: float = 1.2
 const AIR_MIN_MPS: float = 3.0
@@ -87,6 +93,8 @@ class PanelState extends RefCounted:
 	var area_m2: float = 0.0
 
 	var air_s: float = 0.0
+
+	var foot_shift: Vector3
 
 	var spring_axis: Vector3
 	var spring_sign: float = 1.0
@@ -155,13 +163,18 @@ func _init(car: RigidBody3D, model: Node3D, definitions: Array[CarPanel]) -> voi
 func on_crash(points: PackedVector3Array, push: Vector3, delta_v: float) -> void:
 	delta_v = minf(delta_v, _slowed_by().length() * SLOWED_RATIO + SLOWED_SLACK_MPS)
 
+	var area: PackedVector3Array = (_car as RoadCar).deformer._probe(points, push)
+
 	for state in panels:
 		if state.broken:
 			continue
 
 		var facing: float = _facing(state.def, push)
 		if state.def.is_pane():
-			_hit_glass(state, points, delta_v, facing, push)
+			var from_side: bool = absf(state.def.load_direction.x) > 0.5
+			_hit_glass(state, area if from_side else points, delta_v, facing, push)
+		elif _is_side_door(state.def):
+			_hit_panel(state, _level_with(state, area), delta_v, facing)
 		else:
 			_hit_panel(state, points, delta_v, facing)
 
@@ -195,6 +208,9 @@ func step(delta: float) -> void:
 	_head = (_head + 1) % HISTORY_TICKS
 
 	for state in panels:
+		if state.def.hinge_at != Vector3.ZERO:
+			_follow_dent(state)
+
 		if state.body == null:
 			continue
 
@@ -235,6 +251,7 @@ func repair() -> void:
 		state.fold = 0.0
 		state.pushed = 0.0
 		state.air_s = 0.0
+		state.foot_shift = Vector3.ZERO
 		state.strength = _roll_strength()
 
 		for mount in state.mounts:
@@ -317,6 +334,10 @@ func _make_mounts(state: PanelState) -> void:
 
 		var edge_middle: Vector3 = middle + edge * to_edge
 
+		if def.hinge_at != Vector3.ZERO:
+			edge_middle = def.hinge_at
+			along = FOOT_SPREAD_M
+
 		state.mounts.append(_mount(def, edge_middle - axis * along, true))
 		state.mounts.append(_mount(def, edge_middle + axis * along, true))
 		state.mounts.append(_mount(def, middle - edge * to_edge, false))
@@ -327,6 +348,40 @@ func _make_mounts(state: PanelState) -> void:
 		for i in range(def.clip_count):
 			var t: float = lerpf(-1.0, 1.0, float(i) / float(def.clip_count - 1))
 			state.mounts.append(_mount(def, middle + row * span * t, false))
+
+
+func _follow_dent(state: PanelState) -> void:
+	var at: Vector3 = state.def.hinge_at
+	var shift: Vector3 = (_car as RoadCar).deformer.crushed(at) - at
+
+	if shift.is_equal_approx(state.foot_shift):
+		return
+
+	state.foot_shift = shift
+
+	if state.joint == null:
+		return
+
+	var foot: Vector3 = at + shift
+	var held: Vector3 = state.body.global_transform * (foot - state.bounds.get_center())
+	state.body.global_position += _seat(state) * foot - held
+
+	_connect(state)
+
+
+func _is_side_door(def: CarPanel) -> bool:
+	return def.kind == CarPanel.Kind.HINGED and absf(def.open_direction.x) > 0.5
+
+
+func _level_with(state: PanelState, points: PackedVector3Array) -> PackedVector3Array:
+	var door_x: float = state.bounds.get_center().x
+	var level: PackedVector3Array = points.duplicate()
+
+	for i in range(level.size()):
+		if level[i].x * door_x > 0.0:
+			level[i].x = door_x
+
+	return level
 
 
 func _mount(def: CarPanel, point: Vector3, is_hinge: bool) -> Mount:
@@ -668,7 +723,9 @@ func _connect(state: PanelState) -> void:
 					first = a
 					second = b
 
-		pivot = body.global_transform * ((first.on_panel + second.on_panel) * 0.5)
+		pivot = body.global_transform * (
+			(first.on_panel + second.on_panel) * 0.5 + state.foot_shift
+		)
 
 		var axis: Vector3 = (body.global_basis * (second.on_panel - first.on_panel)).normalized()
 		basis = _basis_along(axis)
@@ -678,7 +735,11 @@ func _connect(state: PanelState) -> void:
 		now.x = _turned_about(axis, car_basis, body.global_basis)
 
 		var lever: float = (body.global_position - pivot).length()
-		state.springy = def.kind == CarPanel.Kind.HINGED and absf(axis.y) < 0.5 and lever > 0.05
+		var door: bool = _is_side_door(def)
+
+		state.springy = (
+			def.kind == CarPanel.Kind.HINGED and lever > 0.05 and (absf(axis.y) < 0.5 or door)
+		)
 
 		if state.springy:
 			var weight: float = def.mass_kg * 9.8 * lever
@@ -691,6 +752,11 @@ func _connect(state: PanelState) -> void:
 			state.spring_damping = 2.0 * SPRING_DAMPING * sqrt(state.spring_stiffness * inertia)
 			state.spring_stiffness = weight / SPRING_SAG_RAD
 
+			if door:
+				state.spring_target = maxf(DOOR_AJAR_RAD, stuck)
+				state.spring_stiffness = inertia * DOOR_SWING_RATE * DOOR_SWING_RATE
+				state.spring_damping = 2.0 * DOOR_DAMPING * inertia * DOOR_SWING_RATE
+
 		lowest = Vector3.ZERO
 		highest = Vector3.ZERO
 
@@ -701,7 +767,7 @@ func _connect(state: PanelState) -> void:
 			lowest.x = -most
 			highest.x = -stuck
 	else:
-		pivot = body.global_transform * held[0].on_panel
+		pivot = body.global_transform * (held[0].on_panel + state.foot_shift)
 
 		var turned: Vector3 = (
 			car_basis.inverse() * body.global_basis.orthonormalized()

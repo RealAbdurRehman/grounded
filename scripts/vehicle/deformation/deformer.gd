@@ -168,6 +168,7 @@ class Piece extends RefCounted:
 
 	var painted: bool = false
 	var worn: bool = false
+	var foot: Vector3
 
 	var coat: Material
 	var worn_coat: Material
@@ -364,8 +365,10 @@ func _init(car: RigidBody3D, model: Node3D) -> void:
 		return
 
 	var body := car.get_node_or_null(^"Body") as CarBody
+	var panels: Array[CarPanel] = []
 	if body != null and body.definition != null:
 		use_definition(body.definition)
+		panels = body.definition.damage_panels()
 
 	CrashGrit.overlay()
 
@@ -384,6 +387,10 @@ func _init(car: RigidBody3D, model: Node3D) -> void:
 		var piece := Piece.new()
 		piece.node = mesh_node
 		piece.material = mesh_node.mesh.surface_get_material(0)
+
+		for panel in panels:
+			if panel.hinge_at != Vector3.ZERO and panel.matches(mesh_node):
+				piece.foot = panel.hinge_at
 
 		var paint := piece.material as BaseMaterial3D
 		if paint != null and paint.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED:
@@ -1184,7 +1191,9 @@ func _crush_slab(piece: Piece, job: Job, x: int, low: Vector3i, high: Vector3i) 
 				var near: float = clampf(1.0 - depth / SCUFF_DEPTH_M, 0.0, 1.0)
 
 				furthest = maxf(furthest, (now - rest).length())
-				now_of[w] = now
+				if piece.foot == Vector3.ZERO:
+					now_of[w] = now
+
 				dirt_of[w] = minf(1.0, dirt_of[w] + weight * near * scuff)
 
 				moved.append(w)
@@ -1788,12 +1797,31 @@ func _finish_job(job: Job) -> void:
 			piece.dirty = true
 
 	_applied.append(job)
+	_carry_feet()
 
 	_hull_due = true
 	_hull_restore = false
 	_last_change = _clock
 
 	dented.emit(job.box)
+
+
+func _carry_feet() -> void:
+	for piece in pieces:
+		if piece.foot == Vector3.ZERO or not piece.ready:
+			continue
+
+		var shift: Vector3 = crushed(piece.foot) - piece.foot
+		if shift.is_equal_approx(piece.w_pos[0] - piece.w_rest[0]):
+			continue
+
+		var carry := Transform3D(Basis.IDENTITY, shift)
+
+		piece.w_pos = carry * piece.w_rest
+		piece.pos = carry * piece.rest_pos
+
+		piece.deformed = true
+		piece.dirty = true
 
 
 func bounds() -> AABB:

@@ -23,6 +23,7 @@ const TAIL_RED: Color = Color(0.6, 0.02, 0.02)
 
 @export var hinge_edge: Vector3 = Vector3.BACK
 @export var hinge_axis: Vector3 = Vector3.RIGHT
+@export var hinge_at: Vector3
 
 @export var clips_along: Vector3 = Vector3.RIGHT
 @export_range(2, 6) var clip_count: int = 3
@@ -165,7 +166,7 @@ static func defaults() -> Array[CarPanel]:
 	door_left.open_limit_deg = 70.0
 	door_left.swing_front_deg = 40.0
 	door_left.jam_deg = 6.0
-	door_left.latch_grip_mps = 11.0
+	door_left.latch_grip_mps = 9.0
 	door_left.hinge_grip_mps = 34.0
 	door_left.reach_m = Vector3(0.6, 0.8, 1.2)
 	door_left.load_direction = from_left
@@ -185,7 +186,7 @@ static func defaults() -> Array[CarPanel]:
 	door_right.open_limit_deg = 70.0
 	door_right.swing_front_deg = 40.0
 	door_right.jam_deg = 6.0
-	door_right.latch_grip_mps = 11.0
+	door_right.latch_grip_mps = 9.0
 	door_right.hinge_grip_mps = 34.0
 	door_right.reach_m = Vector3(0.6, 0.8, 1.2)
 	door_right.load_direction = from_right
@@ -202,8 +203,8 @@ static func defaults() -> Array[CarPanel]:
 		1.5,
 	)
 
-	mirror_left.open_limit_deg = 85.0
-	mirror_left.swing_front_deg = 40.0
+	mirror_left.open_limit_deg = 20.0
+	mirror_left.swing_front_deg = 10.0
 	mirror_left.latch_grip_mps = 2.0
 	mirror_left.hinge_grip_mps = 6.0
 	mirror_left.swing_damping = 5.0
@@ -225,8 +226,8 @@ static func defaults() -> Array[CarPanel]:
 		1.5,
 	)
 
-	mirror_right.open_limit_deg = 85.0
-	mirror_right.swing_front_deg = 40.0
+	mirror_right.open_limit_deg = 20.0
+	mirror_right.swing_front_deg = 10.0
 	mirror_right.latch_grip_mps = 2.0
 	mirror_right.hinge_grip_mps = 6.0
 	mirror_right.swing_damping = 5.0

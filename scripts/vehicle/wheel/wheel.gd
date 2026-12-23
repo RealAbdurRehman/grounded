@@ -376,6 +376,17 @@ func update_squash(chassis: RigidBody3D, delta: float) -> void:
 	_visual.update(self, chassis, delta)
 
 
+func settle() -> void:
+	spring_displacement = suspension_config.alignment_compression
+	angular_velocity_rad_s = 0.0
+
+	_hub_speed = 0.0
+	_stop_peak_mps = 0.0
+
+	_stick_x = 0.0
+	_stick_y = 0.0
+
+
 func detach() -> void:
 	if detached:
 		return

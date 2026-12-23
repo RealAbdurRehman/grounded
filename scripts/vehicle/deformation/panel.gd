@@ -243,6 +243,26 @@ func update_visuals() -> void:
 				state.nodes[i].global_transform = at * state.offsets[i]
 
 
+func follow(shift: Transform3D) -> void:
+	var hanging: Array[PanelState] = []
+	for state in panels:
+		if state.joint == null:
+			continue
+
+		if _anchor(state) == _car or state.carrier.joint != null:
+			hanging.append(state)
+
+	for state in hanging:
+		state.body.global_transform = shift * state.body.global_transform
+		state.body.force_update_transform()
+		state.body.linear_velocity = Vector3.ZERO
+		state.body.angular_velocity = Vector3.ZERO
+		state.body.reset_physics_interpolation()
+
+	for state in hanging:
+		_connect(state)
+
+
 func repair() -> void:
 	for state in panels:
 		_free_physics(state)

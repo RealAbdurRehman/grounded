@@ -31,6 +31,14 @@ const HOLD_LIMIT_RAD: float = 0.0087
 const HOLD_FADE_START_RAD_S: float = 0.035
 const HOLD_FADE_END_RAD_S: float = 0.07
 
+const UNFLIP_BELOW_UP_Y: float = 0.7
+const UNFLIP_MAX_MPS: float = 3.0
+const UNFLIP_RAY_UP_M: float = 1.0
+const UNFLIP_RAY_DOWN_M: float = 20.0
+const UNFLIP_MAX_STEP_M: float = 0.6
+const UNFLIP_FREE_PASSES: int = 4
+const UNFLIP_SAFE_MS: int = 500
+
 
 class WheelPair extends RefCounted:
 	var left: Wheel
@@ -232,6 +240,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("repair_car"):
 		damage.reset()
 
+	if event.is_action_pressed("unflip_car"):
+		unflip()
+
 	if assists_config == null:
 		return
 
@@ -246,6 +257,113 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("toggle_esc"):
 		assists_config.esc_enabled = not assists_config.esc_enabled
 		GameSettings.remember(&"esc", GameSettings.state(assists_config.esc_enabled))
+
+
+func unflip() -> void:
+	if global_basis.y.y > UNFLIP_BELOW_UP_Y or linear_velocity.length() > UNFLIP_MAX_MPS:
+		return
+
+	var nose: Vector3 = -global_basis.z
+	if Vector2(nose.x, nose.z).length() < 0.5:
+		nose = global_basis.y * -signf(nose.y)
+
+	nose.y = 0.0
+
+	var heading := Basis.looking_at(nose.normalized())
+	var middle: Vector3 = to_global(center_of_mass)
+
+	var cars: Array[RID] = []
+	for car: CollisionObject3D in get_tree().get_nodes_in_group(CarDamage.CAR_GROUP):
+		cars.append(car.get_rid())
+
+	var below: Dictionary = _ground_under(middle, cars)
+	if below.is_empty():
+		return
+
+	var normal: Vector3 = below["normal"]
+	if normal.y < UNFLIP_BELOW_UP_Y:
+		normal = Vector3.UP
+
+	var ground := Plane(normal, below["position"])
+
+	var lows: Array[Vector3] = []
+	var heights: Array[float] = []
+
+	var along: Vector3 = Vector3.ZERO
+	var across: Vector3 = Vector3.ZERO
+
+	for w in wheels:
+		var suspension: SuspensionConfig = w.suspension_config
+
+		var low: Vector3 = to_local(w.global_position) - center_of_mass
+		low.y += (
+			suspension.alignment_compression
+			- suspension.suspension_rest_length - suspension.wheel_radius
+		)
+
+		var spot: Vector3 = middle + heading * Vector3(low.x, 0.0, low.z)
+		var slope_y: float = (ground.d - normal.x * spot.x - normal.z * spot.z) / normal.y
+
+		var hit: Dictionary = _ground_under(spot, cars)
+		spot.y = slope_y
+		if not hit.is_empty() and absf(hit["position"].y - slope_y) < UNFLIP_MAX_STEP_M:
+			spot.y = hit["position"].y
+
+		lows.append(low)
+		heights.append(spot.y)
+
+		along += spot if w.is_front else -spot
+		across += spot * signf(low.x)
+
+	var level := Basis.looking_at(along, across.cross(along))
+
+	var height: float = -INF
+	for i in range(lows.size()):
+		height = maxf(height, heights[i] - (level * lows[i]).y)
+
+	var held_at := Vector3(middle.x, height + Garage.DROP_M, middle.z)
+	_move_clear(Transform3D(level, held_at - level * center_of_mass))
+
+
+func _ground_under(at: Vector3, exclude: Array[RID]) -> Dictionary:
+	var query := PhysicsRayQueryParameters3D.create(
+		at + Vector3.UP * UNFLIP_RAY_UP_M,
+		at + Vector3.DOWN * UNFLIP_RAY_DOWN_M,
+		wheels[0].collision_mask,
+		exclude,
+	)
+
+	return get_world_3d().direct_space_state.intersect_ray(query)
+
+
+func _move_clear(pose: Transform3D) -> void:
+	var probe := PhysicsTestMotionParameters3D.new()
+	var found := PhysicsTestMotionResult3D.new()
+	probe.from = pose
+
+	for i in UNFLIP_FREE_PASSES:
+		PhysicsServer3D.body_test_motion(get_rid(), probe, found)
+
+		var free: Transform3D = probe.from
+		free.origin += found.get_travel()
+		probe.from = free
+
+	var shift: Transform3D = probe.from * global_transform.affine_inverse()
+
+	linear_velocity = Vector3.ZERO
+	angular_velocity = Vector3.ZERO
+	global_transform = probe.from
+	force_update_transform()
+	reset_physics_interpolation()
+
+	for w in wheels:
+		w.settle()
+
+	if panel_damage != null:
+		panel_damage.follow(shift)
+		remember_motion(Vector3.ZERO)
+
+	damage.protect(UNFLIP_SAFE_MS)
 
 
 func apply_setting(_id: StringName) -> void:

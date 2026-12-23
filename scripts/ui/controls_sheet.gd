@@ -14,7 +14,12 @@ const COLUMNS: Array[Dictionary] = [
 	},
 	{
 		"Assists": { "ABS": ["T"], "Traction control": ["Y"], "Stability control": ["U"] },
-		"Car and camera": { "Repair car": ["R"], "Cockpit view": ["C"], "Look around": ["Mouse"] },
+		"Car and camera": {
+			"Repair car": ["R"],
+			"Unflip car": ["F"],
+			"Cockpit view": ["C"],
+			"Look around": ["Mouse"],
+		},
 		"Race and menus": { "Start a race": ["Enter"], "Pause": ["Esc"] },
 	},
 ]

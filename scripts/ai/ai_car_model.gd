@@ -517,9 +517,14 @@ static func _join(parts: Dictionary) -> ArrayMesh:
 static func _triangles(mesh: ArrayMesh) -> int:
 	var total: int = 0
 	for surface in range(mesh.get_surface_count()):
-		total += floori(mesh.surface_get_array_index_len(surface) / 3.0)
+		if not _is_bay(mesh, surface):
+			total += floori(mesh.surface_get_array_index_len(surface) / 3.0)
 
 	return total
+
+
+static func _is_bay(mesh: ArrayMesh, surface: int) -> bool:
+	return mesh.surface_get_material(surface).resource_name == "bay"
 
 
 static func _simplify(source: ArrayMesh, wanted: int) -> ArrayMesh:
@@ -527,6 +532,9 @@ static func _simplify(source: ArrayMesh, wanted: int) -> ArrayMesh:
 	var mesh := ArrayMesh.new()
 
 	for surface in range(source.get_surface_count()):
+		if _is_bay(source, surface):
+			continue
+
 		var arrays: Array = source.surface_get_arrays(surface)
 		arrays[Mesh.ARRAY_INDEX] = _thinned(arrays, share)
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)

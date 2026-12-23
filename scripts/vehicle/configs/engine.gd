@@ -21,6 +21,12 @@ extends Resource
 ## How wide the torque curve is.
 @export var bandwidth: float = 3000.0
 
+@export_group("Turbo")
+@export var turbo_gain: float = 0.0
+
+@export var turbo_from_rpm: float = 2500.0
+@export var turbo_full_rpm: float = 4000.0
+
 @export_group("RPM Limits")
 @export var max_rpm: float = 6800.0
 
@@ -46,4 +52,6 @@ func torque_nm(rpm: float, peak_nm: float) -> float:
 	var width: float = low_bandwidth if diff_rpm < 0.0 and low_bandwidth > 0.0 else bandwidth
 	var exponent: float = -pow(falloff * diff_rpm, 2.0) / maxf(pow(width, 2.0), 1.0)
 
-	return maxf(displacement + (peak_nm - displacement) * exp(exponent), 0.0)
+	var spooled: float = 1.0 + turbo_gain * smoothstep(turbo_from_rpm, turbo_full_rpm, rpm)
+
+	return maxf(displacement + (peak_nm - displacement) * exp(exponent), 0.0) * spooled

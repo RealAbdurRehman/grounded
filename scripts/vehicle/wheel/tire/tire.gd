@@ -1,6 +1,8 @@
 class_name Tire
 extends Resource
 
+const LOOSE_ROLLING_SCALE: float = 1.5
+
 # Longitudinal Pacejka Magic Formula Coefficients
 @export_group("Longitudinal Slip")
 ## Stiffness factor.
@@ -28,6 +30,9 @@ extends Resource
 
 ## Curvature factor, negative values will result in a sharper peak.
 @export var lat_E: float = -1.0
+
+@export_group("Surfaces")
+@export var loose_grip: float = 1.0
 
 @export_group("Load Sensitivity")
 ## Weight resting on a single car tire.
@@ -302,6 +307,14 @@ func pneumatic_trail(
 
 func peak_longitudinal_force_n(fz: float, grip_scale: float = 1.0) -> float:
 	return _get_peak_mu(fz) * maxf(fz, 0.0) * long_D * grip_scale
+
+
+func surface_grip(surface: SurfaceType) -> float:
+	var grip: float = surface.grip
+	if surface.rolling_resistance_scale > LOOSE_ROLLING_SCALE:
+		grip *= loose_grip
+
+	return grip
 
 
 func peak_lateral_force_n(fz: float, grip_scale: float = 1.0, lean_rad: float = 0.0) -> float:

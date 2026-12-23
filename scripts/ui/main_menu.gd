@@ -24,6 +24,7 @@ const DRAW_FIRST_FRAMES: int = 2
 const READING_SHARE: float = 0.2
 
 const CAR_COLUMN_SHARE: float = 0.37
+const REFIT_S: float = 0.18
 
 const MAP_TRAFFIC: Dictionary = { &"world": 3, &"highway": 18, &"canyon": 0 }
 const TRAFFIC_COUNTS: Array[int] = [0, 3, 6, 12, 18, 24, 32]
@@ -59,6 +60,10 @@ var _car_path: String = ""
 var _showroom: CarShowroom
 var _car_names: Dictionary = { }
 
+var _tune: TunePage
+var _tune_path: String = ""
+var _refit_s: float = 0.0
+
 var _car_shown: String = ""
 var _figures: Dictionary = { }
 
@@ -84,7 +89,9 @@ func _process(delta: float) -> void:
 	super(delta)
 
 	if _car_path.is_empty():
-		if _on_cars():
+		if _tune != null:
+			_keep_tuning(delta)
+		elif _on_cars():
 			_show_picked(delta)
 
 		return
@@ -155,14 +162,171 @@ func _open_cars() -> void:
 
 	rows.append_array([&"random", &"back"])
 
-	_showroom = CarShowroom.new()
-	add_child(_showroom)
+	if _showroom == null:
+		_showroom = CarShowroom.new()
+		add_child(_showroom)
 
-	_car_shown = ""
-	_figures = { }
+		_car_shown = ""
+		_figures = { }
 
 	_column_share = CAR_COLUMN_SHARE
 	_open("Select car", rows, maxi(rows.find(StringName(_last_car)), 0))
+
+
+func _open_tune(path: String) -> void:
+	if _car_shown != path:
+		_car_shown = path
+		_wanted = path
+		_figures = _showroom.show_car(path)
+
+	_lights = 1.0
+	_last_car = path
+
+	_tune_path = path
+	_tune = TunePage.new(CarSetup.of(path))
+	_refit_s = 0.0
+
+	_showroom.frame(true)
+	_open("Tune", _tune.rows(), 1)
+
+
+func _close_tune() -> void:
+	if _refit_s > 0.0:
+		_figures = _showroom.refit(_tune_path)
+
+	_tune = null
+	_showroom.frame(false)
+	_open_cars()
+
+
+func _keep_tuning(delta: float) -> void:
+	if _refit_s <= 0.0:
+		return
+
+	_refit_s -= delta
+	if _refit_s <= 0.0:
+		_figures = _showroom.refit(_tune_path)
+		_canvas.queue_redraw()
+
+
+func _tuned() -> void:
+	_tune.setup.save()
+	_tune.refresh()
+
+	var id: StringName = _rows[_picked]
+	_rows = _tune.rows()
+	_picked = maxi(_rows.find(id), 0)
+
+	_row_rects.resize(mini(_row_rects.size(), _rows.size()))
+	_zone_rects.resize(mini(_zone_rects.size(), _rows.size()))
+
+	_refit_s = REFIT_S
+	_canvas.queue_redraw()
+
+
+func _step_tab(by: int) -> void:
+	var on_tabs: bool = _rows[_picked] == TunePage.TABS_ROW
+
+	_tune.open_tab(_tune.tab + by)
+	_rows = _tune.rows()
+	_pick(0 if on_tabs else 1)
+
+
+func _press() -> void:
+	if _tune == null:
+		super()
+
+		return
+
+	var id: StringName = _rows[_picked]
+	var setup: CarSetup = _tune.setup
+
+	match id:
+		TunePage.TABS_ROW:
+			_step_tab(1)
+
+		&"drive":
+			_tune = null
+			close()
+			_drive(_tune_path)
+
+		&"reset":
+			setup.reset_all()
+			_tuned()
+
+		&"back":
+			_close_tune()
+
+		_:
+			if setup.is_choice(id):
+				_change(1)
+			elif setup.changed(id):
+				setup.reset(id)
+				_tuned()
+
+
+func _click(at: int, point: Vector2) -> void:
+	if _tune == null:
+		super(at, point)
+
+		return
+
+	_pick(at)
+
+	var id: StringName = _rows[at]
+	if id == TunePage.TABS_ROW:
+		for i in _tune.tab_rects.size():
+			if _tune.tab_rects[i].has_point(point):
+				_step_tab(i - _tune.tab)
+
+		return
+
+	if TunePage.ACTIONS.has(id):
+		_press()
+
+		return
+
+	var zone: Rect2 = _zone_rects[at]
+	if not zone.has_point(point) or not _tune.setup.usable(id):
+		return
+
+	if _tune.setup.is_choice(id):
+		_change(1 if point.x > zone.get_center().x else -1)
+	else:
+		_drag = at
+		_slide(point.x)
+
+
+func _slide(x: float) -> void:
+	if _tune == null:
+		super(x)
+
+		return
+
+	var id: StringName = _rows[_drag]
+	var to: float = _tune.share_at(_zone_rects[_drag], _canvas.size.y, x)
+	if is_equal_approx(to, _tune.setup.share(id, _tune.setup.value(id))):
+		return
+
+	_tune.setup.set_share(id, to)
+	_tuned()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if _tune != null and is_open():
+		var by: int = 0
+		if event.is_action_pressed("gear_down"):
+			by = -1
+		elif event.is_action_pressed("gear_up"):
+			by = 1
+
+		if by != 0:
+			_step_tab(by)
+			get_viewport().set_input_as_handled()
+
+			return
+
+	super(event)
 
 
 func _leave_showroom() -> void:
@@ -219,6 +383,11 @@ func _text(id: StringName) -> String:
 
 func _change(step: int) -> void:
 	var id: StringName = _rows[_picked]
+	if _tune != null:
+		_change_tune(id, step)
+
+		return
+
 	if not VALUE_ROWS.has(id):
 		super(step)
 		return
@@ -232,6 +401,29 @@ func _change(step: int) -> void:
 		_drivers_at += step
 
 	_canvas.queue_redraw()
+
+
+func _change_tune(id: StringName, step: int) -> void:
+	if id == TunePage.TABS_ROW:
+		_step_tab(step)
+
+		return
+
+	if TunePage.ACTIONS.has(id):
+		var at: int = TunePage.ACTIONS.find(id) + step
+		if at >= 0 and at < TunePage.ACTIONS.size():
+			_pick(_picked + step)
+
+		return
+
+	if not _tune.setup.usable(id):
+		return
+
+	var before: float = _tune.setup.value(id)
+	_tune.setup.step(id, step)
+
+	if not is_equal_approx(before, _tune.setup.value(id)):
+		_tuned()
 
 
 func _car_name(path: String) -> String:
@@ -286,7 +478,7 @@ func _on_chosen(id: StringName) -> void:
 
 		_:
 			if _car_names.has(id):
-				_drive(String(id))
+				_open_tune(String(id))
 			else:
 				_map_path = MAP_PATH % id
 				if MAP_TRAFFIC.has(id):
@@ -299,7 +491,8 @@ func _enter_map() -> void:
 	set_process(false)
 
 	var world: Node = (ResourceLoader.load_threaded_get(_map_path) as PackedScene).instantiate()
-	Garage.place_in(world, ResourceLoader.load_threaded_get(_car_path) as PackedScene)
+	var scene := ResourceLoader.load_threaded_get(_car_path) as PackedScene
+	Garage.place_in(world, scene, CarSetup.of(_car_path).build())
 	_set_up_traffic(world)
 
 	LoadingScreen.head_share = READING_SHARE
@@ -309,7 +502,9 @@ func _enter_map() -> void:
 
 
 func _cancel() -> void:
-	if _sheet:
+	if _tune != null:
+		_close_tune()
+	elif _sheet:
 		super()
 	elif _on_cars() and MAP_TRAFFIC.has(_map_id()):
 		_open_setup()
@@ -332,9 +527,10 @@ func _label(id: StringName) -> String:
 func _on_gui_input(event: InputEvent) -> void:
 	var motion := event as InputEventMouseMotion
 
-	if _on_cars() and motion != null and motion.button_mask & MOUSE_BUTTON_MASK_LEFT:
-		_showroom.spin(motion.relative.x)
-		return
+	if _on_cars() and motion != null and motion.button_mask & MOUSE_BUTTON_MASK_LEFT and _drag < 0:
+		if _tune == null or motion.position.x > _canvas.size.y * TunePage.RIGHT_SHARE:
+			_showroom.spin(motion.relative.x)
+			return
 
 	super(event)
 
@@ -342,6 +538,11 @@ func _on_gui_input(event: InputEvent) -> void:
 func _draw_canvas() -> void:
 	if not _car_path.is_empty():
 		LoadingScreen.paint(_canvas, _loading_font, READING_SHARE * _read_share)
+
+		return
+
+	if _tune != null:
+		_draw_tune()
 
 		return
 
@@ -360,7 +561,25 @@ func _draw_canvas() -> void:
 	super()
 
 
-func _draw_showroom() -> void:
+func _draw_tune() -> void:
+	_row_rects.clear()
+	_zone_rects.clear()
+
+	_draw_stage()
+	_tune.paint(
+		_canvas,
+		_slanted,
+		_shine,
+		_shade_side,
+		_shade_spot,
+		_rows[_picked],
+		smoothstep(0.0, FADE_IN_S, _shown_s),
+		_row_rects,
+		_zone_rects,
+	)
+
+
+func _draw_stage() -> void:
 	var view := Rect2(Vector2.ZERO, _canvas.size)
 
 	_canvas.draw_rect(view, HudStyle.SHADE)
@@ -370,6 +589,10 @@ func _draw_showroom() -> void:
 		false,
 		Color(_lights, _lights, _lights),
 	)
+
+
+func _draw_showroom() -> void:
+	_draw_stage()
 
 	if _figures.is_empty():
 		return

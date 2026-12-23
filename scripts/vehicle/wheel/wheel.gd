@@ -155,6 +155,13 @@ func _ready() -> void:
 	_mesh_rest = _visual.rest_basis
 
 
+func parked_basis() -> Basis:
+	spring_displacement = suspension_config.alignment_compression
+	_side = signf(position.x)
+
+	return _alignment_basis()
+
+
 func _design_camber_rad() -> float:
 	var config: SuspensionConfig = suspension_config
 	var offset: float = spring_displacement - config.alignment_compression
@@ -207,7 +214,7 @@ func _update_visual(delta: float) -> void:
 func grip_scale() -> float:
 	return (
 		friction_coef * thermal.grip_factor * inflation.grip_factor
-		* wear.grip_factor * surface.grip * water_grip
+		* wear.grip_factor * tire_model.surface_grip(surface) * water_grip
 	)
 
 

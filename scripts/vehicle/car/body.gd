@@ -43,6 +43,8 @@ const WHEEL_FOLLOW_RATE: float = 12.0
 const WHEEL_SPEED_HANDS_ON_RAD_S: float = 5.5
 const WHEEL_SPEED_HANDS_OFF_RAD_S: float = 8.0
 
+var drop_m: float = 0.0
+
 var _made: Array[Node] = []
 var _holders: Array[Dictionary] = []
 
@@ -299,6 +301,11 @@ func _process(delta: float) -> void:
 			holder.basis = wheel.call("_alignment_basis")
 
 
+func park_wheels() -> void:
+	for entry in _tires:
+		(entry["node"] as Node3D).basis = (entry["wheel"] as Wheel).parked_basis()
+
+
 func driver_eye(car_basis: Basis) -> Vector3:
 	if _steering_wheel == null:
 		return global_position + car_basis * Vector3(0.0, 1.2, 0.2)
@@ -386,7 +393,7 @@ func _fit(model: Node3D, vehicle: Node3D, wheels: Array[Node3D]) -> void:
 		hub_y /= float(counted)
 
 	var axle_middle := Vector3(0.0, height, (front + rear) * 0.5)
-	position = Vector3(0.0, hub_y - axle_middle.y, spot.z - axle_middle.z)
+	position = Vector3(0.0, hub_y - axle_middle.y - drop_m, spot.z - axle_middle.z)
 	_base_y = position.y
 
 
@@ -475,6 +482,10 @@ func _sizes(wheel: Node3D) -> Vector3:
 	)
 
 
+func _rim_scale(wheel: Node3D) -> float:
+	return wheel.get_meta(CarBuild.RIM_META, 1.0)
+
+
 func _refit(entry: Dictionary) -> void:
 	entry["sizes"] = _sizes(entry["wheel"])
 	entry["node"].mesh = _tire_mesh(entry)
@@ -525,7 +536,7 @@ func _tire_mesh(entry: Dictionary) -> ArrayMesh:
 	entry["inner"] = inner
 	entry["outer"] = outer
 
-	var rim: float = inner * radius / maxf(outer, 0.001)
+	var rim: float = minf(inner * radius / maxf(outer, 0.001) * _rim_scale(wheel), radius - 0.02)
 	var width_scale: float = width * 0.5 / maxf(half, 0.001)
 
 	var mesh := ArrayMesh.new()
@@ -705,9 +716,11 @@ func _place_spinning(spinning: Dictionary, entry: Dictionary) -> void:
 	var size: float = sizes.x / maxf(float(entry["outer"]), 0.001)
 
 	var base: Basis = spinning["basis"]
+	var around: float = size * _rim_scale(entry["wheel"])
+	var by := Vector3(size, around, around)
 
-	spinning["node"].basis = base.scaled(Vector3.ONE * size)
-	spinning["node"].position = (spinning["position"] as Vector3) * size
+	spinning["node"].basis = base.scaled(by)
+	spinning["node"].position = (spinning["position"] as Vector3) * by
 
 
 func _holder_of(wheel: Node3D, carrier: Node3D) -> Node3D:

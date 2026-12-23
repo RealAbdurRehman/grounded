@@ -52,9 +52,11 @@ static func switch_to(old: Vehicle, scene: PackedScene) -> void:
 	world.get_tree().call_group("car_followers", "follow_car", car)
 
 
-static func place_in(world: Node, scene: PackedScene) -> void:
+static func place_in(world: Node, scene: PackedScene, build: CarBuild = null) -> void:
 	var old := world.get_node(^"Vehicle") as Vehicle
 	var car := scene.instantiate() as Vehicle
+	if build != null:
+		build.fit(car)
 
 	car.transform = old.transform
 	car.position.y += ground_height(old) - ground_height(car)

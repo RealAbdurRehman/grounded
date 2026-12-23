@@ -17,6 +17,10 @@ const CAMERA_FOV: float = 28.0
 const CAMERA_SHIFT: Vector2 = Vector2(-0.95, -0.24)
 const FRAMED_ASPECT: float = 1.59
 
+const TUNE_SHIFT: Vector2 = Vector2(-1.75, -0.92)
+const TUNE_FOV: float = 31.0
+const REFRAME_RATE: float = 8.0
+
 const FLOOR_M: float = 16.0
 const FOOTPRINT_SHARE: Vector2 = Vector2(0.43, 0.47)
 
@@ -29,6 +33,9 @@ var _floor: ShaderMaterial = ShaderMaterial.new()
 
 var _cars: Dictionary = { }
 var _held_s: float = 0.0
+
+var _shift: Vector2 = CAMERA_SHIFT
+var _fov: float = CAMERA_FOV
 
 
 func _init() -> void:
@@ -61,6 +68,7 @@ func _init() -> void:
 
 func _process(delta: float) -> void:
 	_fit()
+	_reframe(delta)
 
 	_held_s -= delta
 	if _held_s <= 0.0:
@@ -81,6 +89,21 @@ func show_car(path: String) -> Dictionary:
 	return _cars[path]
 
 
+func refit(path: String) -> Dictionary:
+	if _cars.has(path):
+		_cars[path]["car"].free()
+
+	_cars[path] = _build_car(path)
+	_floor.set_shader_parameter(&"footprint", _cars[path]["footprint"])
+
+	return _cars[path]
+
+
+func frame(tuning: bool) -> void:
+	_shift = TUNE_SHIFT if tuning else CAMERA_SHIFT
+	_fov = TUNE_FOV if tuning else CAMERA_FOV
+
+
 func spin(units: float) -> void:
 	_turntable.rotate_y(units * DRAG_RAD_PER_UNIT)
 	_held_s = HELD_S
@@ -94,8 +117,15 @@ func _fit() -> void:
 	size = window
 	scaling_3d_scale = minf(sqrt(MOST_PIXELS / maxf(float(window.x) * window.y, 1.0)), 1.0)
 
-	var aspect: float = float(window.x) / maxi(window.y, 1)
-	_camera.fov = CAMERA_FOV * maxf(FRAMED_ASPECT / aspect, 1.0)
+
+func _reframe(delta: float) -> void:
+	var share: float = 1.0 - exp(-REFRAME_RATE * delta)
+	var aspect: float = float(size.x) / maxi(size.y, 1)
+	var fov: float = _fov * maxf(FRAMED_ASPECT / aspect, 1.0)
+
+	_camera.h_offset = lerpf(_camera.h_offset, _shift.x, share)
+	_camera.v_offset = lerpf(_camera.v_offset, _shift.y, share)
+	_camera.fov = lerpf(_camera.fov, fov, share)
 
 
 func _build_studio(stage: Node3D) -> void:
@@ -136,13 +166,21 @@ func _add_light(stage: Node3D, turn_deg: Vector3, color: Color, energy: float) -
 
 func _build_car(path: String) -> Dictionary:
 	var car := (load(path) as PackedScene).instantiate() as RigidBody3D
+	var setup: CarSetup = CarSetup.of(path)
+	setup.build().fit(car)
+
 	var made: Dictionary = _figures(car)
+	if setup.is_tuned():
+		made["year"] += "  ·  Tuned"
 
 	for part: Node in [car, car.get_node(^"Engine"), car.get_node(^"Drivetrain")]:
 		part.set_script(null)
 
 	car.freeze = true
 	_turntable.add_child(car)
+
+	(car.get_node(^"Body") as CarBody).park_wheels()
+	car.rotation.x = _rake(car)
 
 	var bounds: AABB = _bounds(car)
 	var middle: Vector3 = bounds.get_center()
@@ -154,8 +192,23 @@ func _build_car(path: String) -> Dictionary:
 	return made
 
 
+func _rake(car: Node3D) -> float:
+	var bottoms: Array[float] = []
+	var places: Array[float] = []
+
+	for wheel_name: String in ["WheelFL", "WheelRL"]:
+		var wheel := car.get_node("Wheels/" + wheel_name) as Wheel
+		var config: SuspensionConfig = wheel.suspension_config
+		var hang: float = config.suspension_rest_length - config.alignment_compression
+
+		bottoms.append(wheel.position.y - hang - config.wheel_radius)
+		places.append(wheel.position.z)
+
+	return atan2(bottoms[1] - bottoms[0], places[1] - places[0])
+
+
 func _bounds(car: Node3D) -> AABB:
-	var into: Transform3D = car.global_transform.affine_inverse()
+	var into: Transform3D = _turntable.global_transform.affine_inverse()
 	var bounds := AABB()
 
 	for node in car.find_children("*", "MeshInstance3D", true, false):

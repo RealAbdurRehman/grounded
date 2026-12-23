@@ -66,6 +66,7 @@ var _releases: Array[AudioStream] = []
 
 var _crackle: float = 0.0
 var _shift_pop: float = 0.0
+var _loud: float = 1.0
 
 var _turbo_size: float = 0.0
 var _spool: Array = [3000.0, 4500.0]
@@ -116,7 +117,8 @@ func _init(vehicle: Vehicle) -> void:
 func _ready() -> void:
 	var body := _vehicle.get_node_or_null(^"Body") as CarBody
 	var definition: CarDefinition = body.definition if body != null else null
-	var bank: EngineBank = EngineBank.of(definition)
+	var voice: CarDefinition = _vehicle.get_meta(CarBuild.VOICE_META, definition)
+	var bank: EngineBank = EngineBank.of(voice)
 	if bank == null:
 		set_process(false)
 
@@ -135,22 +137,25 @@ func _ready() -> void:
 	_life.popped.connect(func(trim_db: float) -> void: _pop(trim_db + 6.0))
 	add_child(_life)
 
-	_read_character(EngineBank.car_id(definition))
+	_read_character(EngineBank.car_id(voice), EngineBank.car_id(definition))
 	add_child(RoadAudio.new(_vehicle))
 	_rpm = _vehicle.engine_node.current_rpm
 	_gear = _vehicle.drivetrain_node.current_gear_index
 
 
-func _read_character(car: String) -> void:
-	var traits: Dictionary = CHARACTER.get(car, { })
+func _read_character(engine_car: String, body_car: String) -> void:
+	var traits: Dictionary = CHARACTER.get(engine_car, { }).duplicate()
+	traits.merge(_vehicle.get_meta(CarBuild.SOUND_META, { }), true)
+	var cabin: Dictionary = CHARACTER.get(body_car, { })
 
 	_crackle = traits.get("crackle", 0.0)
 	_shift_pop = traits.get("shift_pop", 0.0)
+	_loud = db_to_linear(traits.get("loud_db", 0.0))
 	_turbo_size = traits.get("turbo", 0.0)
 	_spool = traits.get("spool", _spool)
 	_lag_s = traits.get("lag", _lag_s)
-	_seal = traits.get("seal", 1.0)
-	_firewall = traits.get("firewall", 1.0)
+	_seal = cabin.get("seal", 1.0)
+	_firewall = cabin.get("firewall", 1.0)
 
 	for i in range(6):
 		_pops.append(load(EFFECTS + "pop_%d.wav" % i))
@@ -238,7 +243,7 @@ func _process(delta: float) -> void:
 
 	var pitch: float = 1.0 + _pitch_wander * lerpf(0.006, 0.0018, rev_share) * (1.0 + 4.0 * rough)
 	var level: float = (
-		db_to_linear(ENGINE_DB) * running * minf(_age_s / FADE_IN_S, 1.0) * _dip
+		db_to_linear(ENGINE_DB) * _loud * running * minf(_age_s / FADE_IN_S, 1.0) * _dip
 		* (1.0 + _level_wander * (0.045 + 0.15 * rough)) * lerpf(0.8, 1.0, _power)
 		* AudioMix.settings.engine_volume * _near * _life.level
 	)

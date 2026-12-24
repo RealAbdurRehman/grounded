@@ -13,13 +13,16 @@ const TICKS_Y: int = 3
 
 const TEXT_COLOR: Color = Color(HudStyle.INK, 0.94)
 const SOFT_COLOR: Color = Color(HudStyle.INK, 0.5)
+
 const GRID_COLOR: Color = Color(HudStyle.INK, 0.07)
 const BASE_COLOR: Color = Color(HudStyle.INK, 0.2)
 const TRACK_COLOR: Color = Color(HudStyle.INK, 0.1)
+
 const WORSE_COLOR: Color = Color(0.93, 0.5, 0.43)
 
 const RUBBER: Color = Color(0.135, 0.145, 0.168)
 const RUBBER_EDGE: Color = Color(HudStyle.INK, 0.2)
+
 const METAL: Color = Color(0.68, 0.71, 0.74)
 const HOLLOW: Color = Color(0.085, 0.095, 0.115)
 
@@ -92,6 +95,7 @@ static func _lines(canvas: Control, body: Rect2, graph: Dictionary, shown: float
 
 	var x: Vector2 = graph["x"]
 	var reach: Vector2 = graph["y"]
+
 	var step_y: float = _step_for(reach.y - reach.x, graph.get("ticks", TICKS_Y))
 	var y: Vector2 = reach
 
@@ -213,8 +217,10 @@ static func _tags(
 
 		var wide: float = HudStyle.text_width(tag[1], HudStyle.FONT, cap)
 		var size := Vector2(wide, cap * 1.2)
+
 		var over: float = -cap * 2.0
 		var under: float = cap * 0.8
+
 		var box := Rect2()
 
 		for offset: Vector2 in [
@@ -346,6 +352,7 @@ static func _wheels(canvas: Control, body: Rect2, graph: Dictionary, shown: floa
 
 		var center: float = body.position.x + body.size.x * (0.25 + 0.5 * end)
 		var middle: float = body.position.y + cap * 2.4 + room
+
 		var wheel := Vector2(center - (gap + thick) * 0.5, middle)
 		var tread := Rect2(wheel.x + outer + gap, middle - outer, thick, outer * 2.0)
 
@@ -443,6 +450,7 @@ static func _layout(
 
 	var middle := Vector2(body.get_center().x, body.position.y + body.size.y * 0.5)
 	var base: float = minf(tall * 0.13, body.size.x * 0.5 - tall * 0.165)
+
 	var half: float = tall * 0.064
 	var nose: float = tall * 0.056
 

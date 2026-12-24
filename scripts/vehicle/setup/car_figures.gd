@@ -3,22 +3,26 @@ extends RefCounted
 
 const GRAVITY: float = 9.81
 const AIR_DENSITY: float = 1.2
+
 const ROLLING: float = 0.015
 const DRAG_USE: float = 1.12
 
 const KW_TO_HP: float = 1.341
 const NM_RPM_PER_KW: float = 9549.0
+
 const RPM_STEP: float = 50.0
 const RAD_S_TO_RPM: float = 30.0 / PI
 
 const MOST_MPS: float = 140.0
 const TOP_STEP_MPS: float = 0.25
+
 const STEP_S: float = 0.01
 const MOST_S: float = 60.0
 
 const TRACTION_USE: float = 0.95
 const CORNER_USE: float = 0.81
 const LOAD_SHIFT_USE: float = 0.65
+
 const BRAKE_USE: float = 0.95
 const AWD_USE: float = 0.97
 
@@ -122,14 +126,18 @@ static func tire_n(build: CarBuild, end: int, load_n: float) -> float:
 
 static func seconds_to(build: CarBuild, target: float) -> float:
 	var mass: float = build.chassis.vehicle_mass
+
 	var engine: EngineConfig = build.engine
 	var drivetrain: DrivetrainConfig = build.drivetrain
+
 	var radius: float = rolling_radius(build)
 
 	var speed: float = 0.0
 	var gained: float = 0.0
+
 	var time: float = 0.0
 	var shifting: float = 0.0
+
 	var gear: int = 2
 
 	var spinning: float = 0.0
@@ -164,7 +172,9 @@ static func seconds_to(build: CarBuild, target: float) -> float:
 
 		var down: float = downforce_n(build, speed)
 		var weight: float = mass * GRAVITY + down
+
 		var moved: float = mass * gained * build.cg_height_m / build.wheelbase_m
+
 		var front_n: float = maxf(weight * build.front_weight - moved, 0.0)
 		var rear_n: float = maxf(weight - front_n, 0.0)
 

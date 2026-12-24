@@ -177,4 +177,4 @@ static func _apply_window() -> void:
 	var size := Vector2i(Vector2(room.size) * WINDOW_SHARE)
 
 	DisplayServer.window_set_size(size)
-	DisplayServer.window_set_position(room.position + (room.size - size) / 2)
+	DisplayServer.window_set_position(room.position + Vector2i(Vector2(room.size - size) * 0.5))

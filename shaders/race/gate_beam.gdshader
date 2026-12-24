@@ -2,8 +2,10 @@ shader_type spatial;
 render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, shadows_disabled;
 
 uniform vec4 tint : source_color = vec4(1.0);
+
 uniform float width_m = 0.7;
 uniform float far_width_per_m = 0.006;
+
 uniform float strength : hint_range(0.0, 1.0) = 1.0;
 
 

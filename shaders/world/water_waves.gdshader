@@ -8,6 +8,7 @@ uniform sampler2D source : filter_nearest, repeat_disable;
 
 uniform int job = 0;
 uniform int done = 1;
+
 uniform int radix = 16;
 uniform bool down = false;
 uniform int cascade = -1;

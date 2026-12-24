@@ -3,8 +3,10 @@ render_mode blend_mix, cull_disabled, depth_draw_never, specular_disabled;
 
 uniform vec4 tint : source_color = vec4(1.0);
 uniform vec4 dark : source_color = vec4(0.06, 0.065, 0.075, 1.0);
+
 uniform float width_m = 8.0;
 uniform float square_m = 0.0;
+
 uniform float strength : hint_range(0.0, 1.0) = 1.0;
 
 

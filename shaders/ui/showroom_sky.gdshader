@@ -2,6 +2,7 @@ shader_type sky;
 
 uniform vec3 backdrop : source_color = vec3(0.066, 0.074, 0.09);
 uniform vec3 glow : source_color = vec3(0.2, 0.22, 0.25);
+
 uniform vec3 studio_low : source_color = vec3(0.09, 0.09, 0.1);
 uniform vec3 studio_high : source_color = vec3(0.36, 0.38, 0.42);
 

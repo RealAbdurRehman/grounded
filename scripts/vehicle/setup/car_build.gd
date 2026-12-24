@@ -15,6 +15,7 @@ var suspension: Array[SuspensionConfig] = []
 var tires: Array[Tire] = []
 
 var driven: Array[bool] = []
+
 var rim_scale: Array[float] = [1.0, 1.0]
 var drop_m: Array[float] = [0.0, 0.0]
 var spacer_m: Array[float] = [0.0, 0.0]
@@ -26,8 +27,10 @@ var voice: CarDefinition
 var mass_share: float = 1.0
 
 var front_weight: float = 0.5
+
 var wheelbase_m: float = 2.6
 var track_m: float = 1.5
+
 var cg_height_m: float = 0.5
 
 

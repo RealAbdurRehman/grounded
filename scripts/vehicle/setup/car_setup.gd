@@ -42,6 +42,7 @@ const GEAR: String = "gear_"
 const SWAP_CENTER_LOCK: float = 45.0
 const SWAP_CENTER_PRELOAD_NM: float = 120.0
 const SWAP_FRONT_SHARE: float = 40.0
+
 const COAST_PER_POWER: float = 0.45
 
 const INCH_M: float = 0.0254
@@ -269,6 +270,7 @@ func stock_value(id: StringName) -> float:
 		return stock.drivetrain.gear_ratios[_gear_at(id)]
 
 	var end: int = 1 if key.ends_with("_r") else 0
+
 	var suspension: SuspensionConfig = stock.suspension[end]
 	var drivetrain: DrivetrainConfig = stock.drivetrain
 	var chassis: ChassisConfig = stock.chassis
@@ -886,6 +888,7 @@ func _build_end(made: CarBuild, end: int) -> void:
 
 	var load_share: float = made.mass_share * carried
 	var settled: float = sag * from.wheel_rate() / suspension.wheel_rate() * load_share
+
 	var drop: float = -value(StringName("ride" + side)) / 1000.0
 	var moved: float = settled - sag - drop
 
@@ -938,6 +941,7 @@ func _read() -> void:
 	var front: Vector3 = (car.get_node(^"Wheels/WheelFL") as Node3D).position
 	var rear: Vector3 = (car.get_node(^"Wheels/WheelRL") as Node3D).position
 	var center: Vector3 = (car.find_child("CenterOfMass", true, false) as Node3D).position
+
 	var suspension: SuspensionConfig = made.suspension[0]
 
 	made.wheelbase_m = rear.z - front.z

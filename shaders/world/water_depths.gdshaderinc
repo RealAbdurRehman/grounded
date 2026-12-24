@@ -1,6 +1,7 @@
 uniform vec3 absorption = vec3(0.42, 0.09, 0.07);
 uniform vec3 water_up : source_color = vec3(0.14, 0.6, 0.58);
 uniform vec3 water_down : source_color = vec3(0.025, 0.24, 0.28);
+
 uniform vec3 sun_direction = vec3(0.45, 0.46, 0.77);
 uniform float haze = 0.048;
 

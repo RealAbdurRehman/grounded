@@ -39,6 +39,7 @@ const STARTER_DB: float = -8.0
 const LOUDER: float = 1.7
 
 const STARTER_PITCH: Vector2 = Vector2(0.75, 1.05)
+
 const STARTER_RATE: int = 22050
 const STARTER_HZ: int = 88
 const STARTER_WHINE_HZ: int = 1056

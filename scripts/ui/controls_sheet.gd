@@ -164,6 +164,7 @@ static func _arrow(
 	var tip: Vector2 = middle + toward * cap * 0.55
 	var neck: Vector2 = tip - toward * cap * 0.45
 	var side: Vector2 = toward.orthogonal() * cap * 0.42
+
 	var stroke: float = maxf(cap * STROKE, 1.0)
 
 	canvas.draw_line(middle - toward * cap * 0.55, tip, color, stroke, true)

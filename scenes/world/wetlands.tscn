@@ -19,29 +19,45 @@
 [ext_resource type="ArrayMesh" uid="uid://dd303ronugbbc" path="res://resources/terrain_wetlands/spring_water.res" id="17_pawwk"]
 [ext_resource type="ArrayMesh" uid="uid://cosbln01i7jr" path="res://resources/terrain_wetlands/river_water.res" id="18_j0edv"]
 [ext_resource type="Script" uid="uid://bhgsn172bgcop" path="res://scripts/ai/traffic.gd" id="19_ytl2r"]
+[ext_resource type="Shader" uid="uid://csi0xteax5a1p" path="res://shaders/world/sky.gdshader" id="sky_shader"]
+[ext_resource type="Texture2D" uid="uid://cf3cpmq3v22hx" path="res://assets/textures/sky/clouds.png" id="sky_clouds"]
+[ext_resource type="Script" path="res://scripts/world/grass.gd" id="90_grass"]
 
-[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_ncsti"]
-sky_top_color = Color(0.24, 0.46, 0.78, 1)
-sky_horizon_color = Color(0.86, 0.86, 0.82, 1)
-sky_curve = 0.17
-ground_bottom_color = Color(0.36, 0.42, 0.4, 1)
-ground_horizon_color = Color(0.74, 0.78, 0.76, 1)
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_sky"]
+shader = ExtResource("sky_shader")
+shader_parameter/cloud_map = ExtResource("sky_clouds")
+shader_parameter/top_color = Color(0.295, 0.438, 0.635, 1)
+shader_parameter/horizon_color = Color(0.66, 0.8, 0.93, 1)
+shader_parameter/ground_color = Color(0.45, 0.5, 0.45, 1)
+shader_parameter/horizon_reach = 3.0
+shader_parameter/sun_tint = Color(1, 0.9, 0.68, 1)
+shader_parameter/cloud_lit = Color(0.99, 0.97, 0.93, 1)
+shader_parameter/cloud_dark = Color(0.55, 0.64, 0.76, 1)
+shader_parameter/cloud_edge = 0.28
+shader_parameter/cloud_amount = 0.95
+shader_parameter/cloud_scale = 0.18
+shader_parameter/wisp_amount = 0.5
 
 [sub_resource type="Sky" id="Sky_gccch"]
-sky_material = SubResource("ProceduralSkyMaterial_ncsti")
+sky_material = SubResource("ShaderMaterial_sky")
 
 [sub_resource type="Environment" id="Environment_nlkbg"]
 background_mode = 2
 sky = SubResource("Sky_gccch")
+tonemap_mode = 4
+tonemap_exposure = 1.34
+tonemap_agx_contrast = 1.3
 ambient_light_source = 3
-ambient_light_energy = 1.3
+ambient_light_energy = 1.08
 fog_enabled = true
-fog_light_color = Color(0.72, 0.8, 0.86, 1)
-fog_density = 0.0013
+fog_light_color = Color(0.59, 0.66, 0.79, 1)
+fog_density = 0.0005
 fog_sky_affect = 0.0
 adjustment_enabled = true
-adjustment_contrast = 1.05
-adjustment_saturation = 1.08
+adjustment_contrast = 1.04
+adjustment_saturation = 0.93
+ambient_light_color = Color(0.62, 0.72, 0.83, 1)
+ambient_light_sky_contribution = 0.85
 
 [sub_resource type="Gradient" id="Gradient_xg0hg"]
 offsets = PackedFloat32Array(0.2, 1)
@@ -66,13 +82,13 @@ seamless = true
 
 [sub_resource type="Terrain3DMaterial" id="Terrain3DMaterial_gvs20"]
 _shader_parameters = {
-&"blend_sharpness": 0.55,
+&"blend_sharpness": 0.35,
 &"cliff_projection": 1.0,
 &"distant_normal_scale": null,
 &"general_uniforms": null,
 &"macro_variation": null,
-&"macro_variation1": Color(1, 1, 0.94, 1),
-&"macro_variation2": Color(0.92, 0.96, 0.9, 1),
+&"macro_variation1": Color(0.8, 0.92, 0.74, 1),
+&"macro_variation2": Color(1.02, 1, 0.9, 1),
 &"macro_variation_slope": null,
 &"noise1_offset": null,
 &"noise1_scale": null,
@@ -148,12 +164,13 @@ target_vehicle = NodePath("../Vehicle")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="Environment" unique_id=1868460916]
 transform = Transform3D(0.6, 0.5458546, -0.58484423, 0, 0.7310553, 0.6823183, 0.8, -0.409391, 0.43863317, 0, 0, 0)
-light_color = Color(1, 0.92, 0.8, 1)
-light_energy = 2.3
+light_color = Color(1, 0.955, 0.88, 1)
+light_energy = 2.9
 shadow_enabled = true
 directional_shadow_max_distance = 240.0
 script = ExtResource("3_sfdad")
 compatibility_color = Color(1, 0.95, 0.88, 1)
+compatibility_energy = 1.08
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="Environment" unique_id=1268186463]
 environment = SubResource("Environment_nlkbg")
@@ -3317,3 +3334,17 @@ script = ExtResource("19_ytl2r")
 car_count = 0
 
 [editable path="Telemetry"]
+
+[node name="Grass" type="Node3D" parent="."]
+script = ExtResource("90_grass")
+cover = Dictionary[String, float]({
+"grass": 1.0,
+"grass green": 0.9
+})
+height_m = 0.26
+blade_m = 0.013
+tip_tint = Vector3(1.08, 1.14, 0.88)
+dry_tint = Vector3(1.45, 1.3, 0.62)
+dry_share = 0.25
+reeds_m = 0.85
+wade_m = 0.3

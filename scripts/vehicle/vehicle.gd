@@ -33,9 +33,11 @@ const HOLD_FADE_END_RAD_S: float = 0.07
 
 const UNFLIP_BELOW_UP_Y: float = 0.7
 const UNFLIP_MAX_MPS: float = 3.0
+
 const UNFLIP_RAY_UP_M: float = 1.0
 const UNFLIP_RAY_DOWN_M: float = 20.0
 const UNFLIP_MAX_STEP_M: float = 0.6
+
 const UNFLIP_FREE_PASSES: int = 4
 const UNFLIP_SAFE_MS: int = 500
 

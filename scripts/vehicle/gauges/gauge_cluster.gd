@@ -58,8 +58,10 @@ var _camera: GameCamera
 var _material: ShaderMaterial
 
 var _rpm_max: float = 8000.0
+
 var _speed_max: float = 240.0
 var _per_mps: float = GameSettings.KMH_PER_MPS
+
 var _limiter_rpm: float = 7500.0
 
 var _clock: float = 0.0

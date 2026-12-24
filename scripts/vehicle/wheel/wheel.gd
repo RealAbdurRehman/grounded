@@ -91,6 +91,7 @@ var damage_radial_m: float = 0.0
 var grip_limit_n: float = 0.0
 
 var pneumatic_trail_m: float = 0.0
+
 var aligning_torque_nm: float = 0.0
 var steering_torque_nm: float = 0.0
 var obstacle_steer_torque_nm: float = 0.0

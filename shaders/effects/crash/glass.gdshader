@@ -16,6 +16,7 @@ uniform float glint_light = 3.5;
 
 varying flat int matter;
 varying flat float chance;
+
 varying flat vec3 sun_view;
 varying flat vec3 face;
 

@@ -9,6 +9,7 @@ uniform sampler2D depth_map : hint_depth_texture, repeat_disable, filter_nearest
 
 uniform float surface_y = 0.0;
 uniform float near_m = 0.05;
+
 uniform float wobble = 0.012;
 uniform float caustics = 3.0;
 uniform float shafts = 1.8;

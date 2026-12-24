@@ -100,11 +100,6 @@ func _apply(target: float) -> void:
 		return
 
 	scale = target
-	print(
-		"RenderQuality: 3D scale %.2f (smoothed frame %.1f ms, target %.1f ms)"
-		% [scale, _smooth_ms, _target_ms]
-	)
-
 	var viewport: Viewport = get_viewport()
 	viewport.scaling_3d_scale = scale
 	viewport.texture_mipmap_bias = log(scale) / log(2.0) * MIPMAP_BIAS_SHARE

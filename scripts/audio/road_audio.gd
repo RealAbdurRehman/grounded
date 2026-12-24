@@ -38,6 +38,7 @@ const STILL_MPS: float = 0.4
 
 const SKID_DB: float = -13.0
 const SCRUB_DB: float = -16.0
+
 const LOOSE_SKID_DB: float = -16.0
 const WET_SKID_DB: float = -20.0
 

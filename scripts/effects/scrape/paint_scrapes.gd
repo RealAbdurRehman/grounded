@@ -119,6 +119,7 @@ class Stroke extends RefCounted:
 
 	var middle: Vector3
 	var along: Vector3
+
 	var normal: Vector3
 	var across: Vector3
 
@@ -676,6 +677,7 @@ func _touching(one: Rub, into: Vector3) -> Array[Rub]:
 
 	var owners: Array[CarDeformer.Piece] = []
 	var welds := PackedInt32Array()
+
 	var facings := PackedVector3Array()
 	var depths := PackedFloat32Array()
 

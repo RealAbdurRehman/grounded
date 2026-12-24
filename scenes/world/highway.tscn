@@ -90,6 +90,7 @@
 [ext_resource type="MultiMesh" uid="uid://b2vn0rxb2w6yo" path="res://resources/terrain_highway/props/rail_029_multi.res" id="88_ki2h0"]
 [ext_resource type="Shape3D" uid="uid://c7b86djcjmpxa" path="res://resources/terrain_highway/props/rail_029_shape.res" id="89_6umuv"]
 [ext_resource type="MultiMesh" uid="uid://bybnxnl4rkx5" path="res://resources/terrain_highway/props/rail_030_multi.res" id="90_6y4ai"]
+[ext_resource type="Script" uid="uid://b12ymtnsqdnxi" path="res://scripts/world/grass.gd" id="90_grass"]
 [ext_resource type="Shape3D" uid="uid://bbb56ttlxhyix" path="res://resources/terrain_highway/props/rail_030_shape.res" id="91_wuf6l"]
 [ext_resource type="MultiMesh" uid="uid://cempe54uso0tx" path="res://resources/terrain_highway/props/rail_031_multi.res" id="92_cek0w"]
 [ext_resource type="Shape3D" uid="uid://4l7t5mkga66e" path="res://resources/terrain_highway/props/rail_031_shape.res" id="93_5tnmy"]
@@ -162,29 +163,45 @@
 [ext_resource type="ArrayMesh" uid="uid://d1kl4cbmskv3j" path="res://resources/terrain_highway/props/sign_stop_mesh.res" id="160_odeqp"]
 [ext_resource type="ArrayMesh" uid="uid://cxb1i04hcx1yb" path="res://resources/terrain_highway/props/sign_yield_mesh.res" id="161_3f3q3"]
 [ext_resource type="Script" uid="uid://bhgsn172bgcop" path="res://scripts/ai/traffic.gd" id="162_efhgl"]
+[ext_resource type="Texture2D" uid="uid://cf3cpmq3v22hx" path="res://assets/textures/sky/clouds.png" id="sky_clouds"]
+[ext_resource type="Shader" uid="uid://csi0xteax5a1p" path="res://shaders/world/sky.gdshader" id="sky_shader"]
 
-[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_n2qgi"]
-sky_top_color = Color(0.25, 0.45, 0.76, 1)
-sky_horizon_color = Color(0.84, 0.86, 0.88, 1)
-sky_curve = 0.17
-ground_bottom_color = Color(0.4, 0.42, 0.4, 1)
-ground_horizon_color = Color(0.74, 0.76, 0.76, 1)
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_sky"]
+shader = ExtResource("sky_shader")
+shader_parameter/top_color = Color(0.271, 0.427, 0.651, 1)
+shader_parameter/horizon_color = Color(0.7, 0.81, 0.93, 1)
+shader_parameter/ground_color = Color(0.55, 0.53, 0.46, 1)
+shader_parameter/horizon_reach = 3.6
+shader_parameter/sun_tint = Color(1, 0.9, 0.68, 1)
+shader_parameter/sun_radius = 0.02
+shader_parameter/cloud_map = ExtResource("sky_clouds")
+shader_parameter/cloud_lit = Color(1, 0.97, 0.91, 1)
+shader_parameter/cloud_dark = Color(0.66, 0.71, 0.82, 1)
+shader_parameter/cloud_edge = 0.5
+shader_parameter/cloud_amount = 0.9
+shader_parameter/cloud_scale = 0.15
+shader_parameter/wisp_amount = 0.6
 
 [sub_resource type="Sky" id="Sky_0h1xa"]
-sky_material = SubResource("ProceduralSkyMaterial_n2qgi")
+sky_material = SubResource("ShaderMaterial_sky")
 
 [sub_resource type="Environment" id="Environment_hqi5q"]
 background_mode = 2
 sky = SubResource("Sky_0h1xa")
 ambient_light_source = 3
-ambient_light_energy = 1.3
+ambient_light_color = Color(0.64, 0.71, 0.84, 1)
+ambient_light_sky_contribution = 0.85
+ambient_light_energy = 1.05
+tonemap_mode = 4
+tonemap_exposure = 1.29
+tonemap_agx_contrast = 1.3
 fog_enabled = true
-fog_light_color = Color(0.7, 0.78, 0.88, 1)
-fog_density = 0.0011
+fog_light_color = Color(0.59, 0.66, 0.79, 1)
+fog_density = 0.00045
 fog_sky_affect = 0.0
 adjustment_enabled = true
-adjustment_contrast = 1.05
-adjustment_saturation = 1.05
+adjustment_contrast = 1.04
+adjustment_saturation = 0.93
 
 [sub_resource type="Gradient" id="Gradient_nnbg8"]
 offsets = PackedFloat32Array(0.2, 1)
@@ -209,13 +226,13 @@ seamless = true
 
 [sub_resource type="Terrain3DMaterial" id="Terrain3DMaterial_6tr4e"]
 _shader_parameters = {
-&"blend_sharpness": 0.55,
+&"blend_sharpness": 0.35,
 &"cliff_projection": 1.0,
 &"distant_normal_scale": null,
 &"general_uniforms": null,
 &"macro_variation": null,
-&"macro_variation1": Color(1, 0.97, 0.88, 1),
-&"macro_variation2": Color(0.95, 0.92, 0.82, 1),
+&"macro_variation1": Color(0.84, 0.92, 0.76, 1),
+&"macro_variation2": Color(1.04, 0.98, 0.84, 1),
 &"macro_variation_slope": null,
 &"noise1_offset": null,
 &"noise1_scale": null,
@@ -1036,12 +1053,13 @@ target_vehicle = NodePath("../Vehicle")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="Environment" unique_id=1939413204]
 transform = Transform3D(0.71344817, 0.4343304, -0.54986256, 0, 0.78472424, 0.61984503, 0.70070803, -0.4422273, 0.55986005, 0, 0, 0)
-light_color = Color(1, 0.93, 0.82, 1)
-light_energy = 2.4
+light_color = Color(1, 0.95, 0.87, 1)
+light_energy = 3.0
 shadow_enabled = true
 directional_shadow_max_distance = 260.0
 script = ExtResource("3_5244s")
-compatibility_color = Color(1, 0.95, 0.88, 1)
+compatibility_color = Color(1, 0.94, 0.85, 1)
+compatibility_energy = 1.08
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="Environment" unique_id=1750368717]
 environment = SubResource("Environment_hqi5q")
@@ -15613,5 +15631,11 @@ shape = SubResource("BoxShape3D_4805h")
 [node name="Traffic" type="Node3D" parent="." unique_id=427637492]
 script = ExtResource("162_efhgl")
 car_count = 18
+
+[node name="Grass" type="Node3D" parent="." unique_id=845191671]
+script = ExtResource("90_grass")
+height_m = 0.18
+tip_tint = Vector3(1.16, 1.18, 0.96)
+dry_share = 0.45
 
 [editable path="Telemetry"]

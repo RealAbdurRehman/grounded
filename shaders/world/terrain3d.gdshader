@@ -9,6 +9,7 @@ uniform int rut_body = 0;
 const float RUT_TILE_M = 1.6;
 const ivec2 RUT_CELLS = ivec2(1280, 1280);
 const int RUT_SLICE = 32;
+
 const float RUT_SINK_M = 0.9;
 const float RUT_TUCK_M = 0.04;
 const float RUT_SINK_RANGE_M = 23.0;

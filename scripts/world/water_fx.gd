@@ -558,7 +558,7 @@ func _light(camera: Camera3D) -> void:
 	if scene == null:
 		return
 
-	var sky := environment.sky.sky_material as ProceduralSkyMaterial
+	var sky := environment.sky.sky_material as ShaderMaterial
 	var suns: Array[Node] = scene.find_children("*", "DirectionalLight3D", true, false)
 
 	var top := Color(0.2, 0.42, 0.76)
@@ -568,8 +568,8 @@ func _light(camera: Camera3D) -> void:
 	var sunlight := Vector3(2.0, 2.2, 2.45)
 
 	if sky != null:
-		top = sky.sky_top_color
-		horizon = sky.sky_horizon_color
+		top = sky.get_shader_parameter("top_color")
+		horizon = sky.get_shader_parameter("horizon_color")
 
 	if not suns.is_empty():
 		var sun := suns[0] as DirectionalLight3D

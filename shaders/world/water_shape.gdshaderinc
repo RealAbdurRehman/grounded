@@ -2,6 +2,7 @@ uniform sampler2D swell_map : filter_linear, repeat_enable;
 uniform sampler2D waves : filter_linear, repeat_enable;
 uniform sampler2D chop_map : filter_linear, repeat_enable;
 uniform sampler2D gust_map : filter_linear, repeat_enable;
+
 uniform sampler2D ripples : filter_linear, repeat_disable;
 
 uniform sampler2D water_map : filter_linear, repeat_disable;
@@ -16,6 +17,7 @@ uniform vec2 wind_to = vec2(0.8, 0.6);
 uniform float ripple_m = 36.0;
 uniform vec2 ripple_origin = vec2(-10000.0);
 uniform vec2 ripple_drift = vec2(0.0);
+
 uniform float ripple_blend = 1.0;
 uniform float ripple_scale = 0.65;
 uniform float ripple_rise = 1.2;
@@ -23,6 +25,7 @@ uniform float ripple_rise = 1.2;
 uniform vec3 strength = vec3(1.0);
 uniform float ruffle = 0.5;
 uniform float patchy = 1.0;
+
 uniform float flow_mps = 0.0;
 
 float ripple_inside(vec2 at) {

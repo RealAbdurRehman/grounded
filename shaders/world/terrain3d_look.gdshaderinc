@@ -19,13 +19,17 @@ group_uniforms private;
 uniform vec3 _target_pos = vec3(0.f);
 uniform float _mesh_size = 48.f;
 uniform float _subdiv = 1.f;
+
 uniform uint _background_mode = 1u;
 uniform uint _mouse_layer = 0x80000000u;
+
 uniform float _vertex_spacing = 1.0;
 uniform float _vertex_density = 1.0;
+
 uniform float _region_size = 1024.0;
 uniform float _region_texel_size = 0.0009765625;
 uniform int _region_map_size = 32;
+
 uniform ivec4 _region_map[256];
 uniform vec2 _region_locations[64];
 #define MAX_REGIONS 1024
@@ -33,10 +37,12 @@ uniform vec2 _region_locations[64];
 uniform float _texture_normal_depth_array[32];
 uniform float _texture_ao_strength_array[32];
 uniform float _texture_ao_affect_array[32];
+
 uniform float _texture_roughness_mod_array[32];
 uniform float _texture_uv_scale_array[32];
 uniform vec2 _texture_detile_array[32];
 uniform vec4 _texture_color_array[32];
+
 uniform highp sampler2DArray _height_maps : repeat_disable;
 uniform highp sampler2DArray _control_maps : repeat_disable;
 #define FILTER_METHOD filter_linear_mipmap_anisotropic
@@ -44,6 +50,7 @@ uniform highp sampler2DArray _control_maps : repeat_disable;
 uniform highp sampler2DArray _color_maps : source_color, FILTER_METHOD, repeat_disable;
 uniform highp sampler2DArray _texture_array_albedo : source_color, FILTER_METHOD, repeat_enable;
 uniform highp sampler2DArray _texture_array_normal : hint_normal, FILTER_METHOD, repeat_enable;
+
 uniform vec3 _light_direction = vec3(0., 0., 0);
 group_uniforms;
 
@@ -57,7 +64,9 @@ group_uniforms macro_variation;
 uniform vec3 macro_variation1 : source_color = vec3(1.);
 uniform vec3 macro_variation2 : source_color = vec3(1.);
 uniform float macro_variation_slope : hint_range(0., 1.)  = 0.333;
+
 uniform highp sampler2D noise_texture : source_color, FILTER_METHOD, repeat_enable;
+
 uniform float noise1_scale : hint_range(0.001, 1.) = 0.04;
 uniform vec2 noise1_offset = vec2(0.5);
 uniform float noise2_scale : hint_range(0.001, 1.) = 0.076;
@@ -470,7 +479,7 @@ TerrainLook terrain_look(vec2 uv, vec2 uv2, vec3 base_ddx, vec3 base_ddy) {
 	}
 
 	float wetness = fma(color_map.a, -2., 1.);
-	float roughness = clamp(mat.normal_rough.a - wetness, 0., 1.);
+	float roughness = mix(1.0, clamp(mat.normal_rough.a - wetness, 0., 1.), clamp(wetness * 10.0, 0., 1.));
 
 	float terrain_facing_light = clamp(dot(w_normal, normalize(_light_direction)), 0.0, 1.0);
 	float specular = 1. - mat.normal_rough.a;

@@ -47,17 +47,20 @@ const PAD_SHARE: float = 0.018
 
 const CAP_SHARE: float = 0.017
 const HINT_CAP_SHARE: float = 0.014
+
 const DOT_SHARE: float = 0.0038
 const ARROW_CAP: float = 1.25
 
 const BAR_PART: float = 0.66
 const BAR_SHARE: float = 0.005
+
 const KNOB_SHARE: float = 0.0075
 const GRAB_SHARE: float = 0.012
 
 const TEXT_COLOR: Color = Color(HudStyle.INK, 0.94)
 const SOFT_COLOR: Color = Color(HudStyle.INK, 0.66)
 const HINT_COLOR: Color = Color(HudStyle.INK, 0.5)
+
 const TRACK_COLOR: Color = Color(HudStyle.INK, 0.18)
 
 
@@ -107,8 +110,10 @@ static func paint(
 	zones: Array[Rect2],
 ) -> void:
 	var view_tall: float = canvas.size.y
+
 	var cap: float = view_tall * CAP_SHARE
 	var line: float = view_tall * LINE_SHARE
+
 	var wide: float = view_tall * COLUMN_SHARE
 	var pad: float = view_tall * PAD_SHARE
 

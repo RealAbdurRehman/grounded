@@ -9,10 +9,12 @@ const MOST_PIXELS: float = 3.5e6
 const TURN_RAD_S: float = 0.22
 const DRAG_RAD_PER_UNIT: float = 0.008
 const HELD_S: float = 2.0
+
 const START_YAW: float = 2.5
 
 const CAMERA_AT: Vector3 = Vector3(0.0, 2.15, 9.7)
 const CAMERA_TARGET: Vector3 = Vector3(0.0, 0.62, 0.0)
+
 const CAMERA_FOV: float = 28.0
 const CAMERA_SHIFT: Vector2 = Vector2(-0.95, -0.24)
 const FRAMED_ASPECT: float = 1.59
@@ -224,6 +226,7 @@ func _bounds(car: Node3D) -> AABB:
 
 static func _figures(car: Node) -> Dictionary:
 	var definition: CarDefinition = car.get_node(^"Body").get("definition")
+
 	var engine: EngineConfig = car.get_node(^"Engine").get("config")
 	var drivetrain: DrivetrainConfig = car.get_node(^"Drivetrain").get("config")
 	var chassis: ChassisConfig = car.get("config")

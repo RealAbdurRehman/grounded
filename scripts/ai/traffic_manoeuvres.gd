@@ -216,8 +216,10 @@ func _overtake(
 	var pull: float = driver.persona.accel * AIDriver.OVERTAKE_PULL
 
 	var need: float = gap_m + OVERTAKE_PAST_M
+
 	var winding: float = gain / pull
 	var wound: float = 0.5 * gain * winding
+
 	var took: float = sqrt(2.0 * need / pull) if need < wound else winding + (need - wound) / gain
 
 	var length: float = maxf(lead_mps, 0.0) * took + need

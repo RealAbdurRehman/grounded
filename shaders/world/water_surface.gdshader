@@ -22,7 +22,9 @@ uniform vec3 body_color : source_color = vec3(0.03, 0.2, 0.22);
 uniform vec3 glow_color : source_color = vec3(0.08, 0.55, 0.45);
 uniform vec3 crest_color = vec3(0.004, 0.045, 0.04);
 uniform vec3 foam_color : source_color = vec3(0.9, 0.94, 0.96);
+
 uniform vec3 sun_light = vec3(2.0, 2.2, 2.45);
+
 uniform vec3 sky_top : source_color = vec3(0.2, 0.42, 0.76);
 uniform vec3 sky_horizon : source_color = vec3(0.7, 0.8, 0.92);
 
@@ -32,9 +34,11 @@ uniform float caustics = 1.4;
 
 varying vec3 world;
 varying vec2 base;
+
 varying float crest;
 varying vec2 swirl;
 varying float ruffled;
+
 varying float beat;
 
 vec3 scene_at(vec2 uv, mat4 inverse_projection) {

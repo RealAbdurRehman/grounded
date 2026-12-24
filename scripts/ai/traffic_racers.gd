@@ -14,6 +14,7 @@ const PASS_SPARE_M: float = 0.45
 
 const SWERVE_SPARE_M: float = 0.15
 const SWERVE_WITHIN_S: float = 2.5
+
 const SWERVE_MIN_MPS: float = 3.0
 const SWERVE_GRIP: float = 0.9
 
@@ -22,6 +23,7 @@ const PLAYER_WIDTH_M: float = 1.8
 
 const PASS_CLEAR_M: float = 10.0
 const PASS_ROOM_M: float = 45.0
+
 const PASS_PAST_M: float = 12.0
 const PASS_KEEP_M: float = 25.0
 

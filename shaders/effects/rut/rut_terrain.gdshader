@@ -5,8 +5,10 @@ render_mode blend_mix, depth_draw_opaque, cull_disabled, diffuse_burley, specula
 #include "res://shaders/world/terrain3d_look.gdshaderinc"
 
 uniform sampler2DArray heights : filter_linear, repeat_disable;
+
 uniform sampler2D noise_tex : filter_linear_mipmap, repeat_enable;
 uniform sampler2D soil_tex : filter_linear_mipmap_anisotropic, repeat_enable;
+
 uniform sampler2DArray rut_cut : filter_nearest;
 uniform int rut_body = 0;
 
@@ -14,9 +16,11 @@ uniform vec3 sun_direction = vec3(0.0, 1.0, 0.0);
 
 uniform vec4 style_a[32];
 uniform vec4 style_b[32];
+
 uniform vec3 floor_tints[32];
 uniform vec3 berm_tints[32];
 uniform vec3 shadow_tints[32];
+
 uniform vec3 scatters[32];
 
 const float TILE_M = 1.6;
@@ -47,6 +51,7 @@ varying float v_apron;
 
 varying vec4 v_style_a;
 varying vec4 v_style_b;
+
 varying vec4 v_tints_a;
 varying vec4 v_tints_b;
 varying vec4 v_tints_c;

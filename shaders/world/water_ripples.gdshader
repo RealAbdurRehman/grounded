@@ -4,6 +4,7 @@ render_mode blend_disabled, unshaded;
 const int SOURCES = 32;
 const int HITS = 24;
 const int REACH = 4;
+
 const float DEEPEST = 0.45;
 const float RIM = 0.575;
 
@@ -17,6 +18,7 @@ uniform sampler2D previous : filter_nearest, repeat_disable;
 
 uniform vec2 origin;
 uniform vec2 shift;
+
 uniform float size_m = 36.0;
 uniform float pixels = 384.0;
 
@@ -28,6 +30,7 @@ uniform float viscosity = 0.012;
 uniform float push_gain = 0.75;
 
 uniform int count = 0;
+
 uniform vec4 now[SOURCES];
 uniform vec4 was[SOURCES];
 uniform vec2 halves[SOURCES];

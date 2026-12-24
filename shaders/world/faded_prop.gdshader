@@ -6,7 +6,9 @@ render_mode cull_disabled;
 uniform sampler2D albedo_texture : source_color, filter_linear_mipmap, repeat_enable;
 uniform sampler2D normal_texture : hint_roughness_normal, filter_linear_mipmap, repeat_enable;
 uniform sampler2D roughness_texture : hint_roughness_g, filter_linear_mipmap, repeat_enable;
+
 uniform float alpha_scissor_threshold : hint_range(0.0, 1.0) = 0.5;
+
 uniform vec2 fade_m = vec2(40.0, 50.0);
 
 varying flat float shown;

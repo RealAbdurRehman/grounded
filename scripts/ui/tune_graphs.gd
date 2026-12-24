@@ -5,8 +5,10 @@ const STOCK_ALPHA: float = 0.32
 
 const NOW: Color = HudStyle.ACCENT
 const OTHER: Color = Color(HudStyle.INK, 0.92)
+
 const STOCK_NOW: Color = Color(HudStyle.ACCENT, STOCK_ALPHA)
 const STOCK_OTHER: Color = Color(HudStyle.INK, STOCK_ALPHA)
+
 const SOFT: Color = Color(HudStyle.INK, 0.6)
 
 const SAMPLES: int = 72
@@ -218,6 +220,7 @@ static func _layout(now: CarBuild) -> Dictionary:
 static func _springs(stock: CarBuild, now: CarBuild) -> Dictionary:
 	var held: Array[Dictionary] = []
 	var made: Array[Dictionary] = []
+
 	var span := Vector2(0.0, 0.0)
 	var top: float = 1.0
 
@@ -310,6 +313,7 @@ static func _corner_load(build: CarBuild, end: int) -> float:
 static func _surfaces(stock: CarBuild, now: CarBuild) -> Dictionary:
 	var names: Array[String] = []
 	var bars: Array = []
+
 	var road: float = 1.0
 	var top: float = 100.0
 

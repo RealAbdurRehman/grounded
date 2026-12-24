@@ -25,6 +25,7 @@ const LAUNCH_ROOM_M: float = 22.0
 
 const SLIDE_S: float = 0.9
 const SLIDE_GRIP: float = 0.68
+
 const SLIDE_FROM_MPS: float = 6.0
 const SLIDE_ROOM_M: float = 22.0
 
@@ -61,6 +62,7 @@ const TIPPED: float = 0.45
 
 const PULL_OUT_M: float = 3.5
 const PASS_WIDTH_M: float = 3.1
+
 const PASS_RATE_MPS: float = 1.6
 const PASS_SPEED_MPS: float = 5.0
 

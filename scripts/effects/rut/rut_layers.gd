@@ -11,6 +11,7 @@ const CUT_MIDDLE: Vector2i = Vector2i(CUT_WIDE >> 1, CUT_LONG >> 1)
 
 const CUT_SLICE: int = 32
 const CUT_BODIES: int = 4
+const RECEIVERS: StringName = &"rut_receivers"
 
 const DETAIL_M: float = 28.0
 const REPLACE_M: float = 4.0
@@ -76,6 +77,10 @@ var _heights: Texture2DArray = Texture2DArray.new()
 var _cuts: Texture2DArray = Texture2DArray.new()
 var _cut_images: Array[Image] = []
 var _cut_changed: Dictionary[int, bool] = { }
+
+var _slots: Texture2DArray = Texture2DArray.new()
+var _slot_images: Array[Image] = []
+var _slot_changed: Dictionary[int, bool] = { }
 
 var _sun: DirectionalLight3D
 
@@ -215,6 +220,7 @@ func _take(ground: Ground, cell: Vector2i) -> Tile:
 	ground.changed = true
 
 	tile.level = _terrain_level(ground, cell)
+	_mark_slot(cell, tile.slot + 1)
 
 	if not _cells.has(cell):
 		_cells[cell] = []
@@ -229,6 +235,7 @@ func _release(tile: Tile) -> void:
 	tile.ground.tiles.erase(tile.cell)
 	tile.ground.changed = true
 
+	_mark_slot(tile.cell, 0)
 	_cells[tile.cell].erase(tile)
 	_cut(tile.cell)
 
@@ -251,6 +258,18 @@ func _cut(cell: Vector2i) -> void:
 	_cut_changed[slice] = true
 
 
+func _mark_slot(cell: Vector2i, value: int) -> void:
+	if _slot_images.is_empty():
+		return
+
+	var pixel: Vector2i = cell + CUT_MIDDLE
+	var slice: int = floori(float(pixel.y) / CUT_SLICE)
+	var code := Color(float(value & 255) / 255.0, float(value >> 8) / 255.0, 0.0)
+
+	_slot_images[slice].set_pixel(pixel.x, pixel.y - slice * CUT_SLICE, code)
+	_slot_changed[slice] = true
+
+
 func _upload() -> void:
 	for tile in _changed:
 		var image: Image = Image.create_from_data(
@@ -269,6 +288,11 @@ func _upload() -> void:
 		_cuts.update_layer(_cut_images[slice], slice)
 
 	_cut_changed.clear()
+
+	for slice in _slot_changed:
+		_slots.update_layer(_slot_images[slice], slice)
+
+	_slot_changed.clear()
 
 
 func _place(ground: Ground, eye: Vector3) -> void:
@@ -326,6 +350,9 @@ func _terrain_ground(terrain: Node3D) -> Ground:
 	RenderingServer.material_set_param(terrain_look, "rut_cut", _cuts.get_rid())
 	RenderingServer.material_set_param(terrain_look, "rut_body", _bodies)
 
+	_make_slots()
+	terrain.get_tree().call_group(RECEIVERS, &"show_ruts", _heights, _slots)
+
 	if _apron_mesh == null:
 		var apron: float = terrain.vertex_spacing * APRON_SPACINGS / RutStamp.TILE_M
 		_apron_mesh = _make_grid(NEAR_QUADS, apron)
@@ -347,6 +374,7 @@ func _send_styles(material: ShaderMaterial, terrain: Node3D) -> void:
 	var floor_tints := PackedVector3Array()
 	var berm_tints := PackedVector3Array()
 	var shadow_tints := PackedVector3Array()
+
 	var scatters := PackedVector3Array()
 
 	for texture in range(TERRAIN_TEXTURES):
@@ -377,6 +405,16 @@ func _copy_terrain_look(material: ShaderMaterial, terrain: Node3D) -> void:
 		var value: Variant = RenderingServer.material_get_param(source, uniform["name"])
 		if value != null:
 			RenderingServer.material_set_param(target, uniform["name"], value)
+
+
+func _make_slots() -> void:
+	if not _slot_images.is_empty():
+		return
+
+	for slice in range(_cut_images.size()):
+		_slot_images.append(Image.create_empty(CUT_WIDE, CUT_SLICE, false, Image.FORMAT_RG8))
+
+	_slots.create_from_images(_slot_images)
 
 
 func _terrain_level(ground: Ground, cell: Vector2i) -> float:

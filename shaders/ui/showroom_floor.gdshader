@@ -4,6 +4,7 @@ render_mode unshaded, fog_disabled, depth_draw_never;
 uniform vec3 pool : source_color = vec3(0.19, 0.2, 0.225);
 uniform vec3 edge : source_color = vec3(0.066, 0.074, 0.09);
 uniform vec3 ring : source_color = vec3(0.95, 0.76, 0.26);
+
 uniform vec2 footprint = vec2(0.9, 2.1);
 
 varying vec2 at;

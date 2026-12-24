@@ -28,13 +28,16 @@ uniform vec4 box_z[MAX_BOXES];
 
 const int CLOD = 0;
 const int STONE = 1;
+
 const int TUFT = 2;
 const int BLADE = 3;
+
 const int GRAIN = 4;
 
 const int SOIL = 0;
 const int GRAVEL = 1;
 const int SAND = 2;
+
 const int SNOW = 3;
 const int GRASS = 4;
 

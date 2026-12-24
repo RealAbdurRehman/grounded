@@ -20,13 +20,16 @@ const SHOWN: Dictionary = {
 const LEFT_SHARE: float = 0.06
 const COLUMN_SHARE: float = 0.56
 const RIGHT_SHARE: float = 0.74
+
 const MARGIN_SHARE: float = 0.06
 
 const TITLE_DOWN: float = 0.072
 const TABS_DOWN: float = 0.14
 const ROWS_DOWN: float = 0.185
+
 const HINT_DOWN: float = 0.855
 const ACTIONS_DOWN: float = 0.928
+
 const FIGURES_DOWN: float = 0.555
 const GRAPH_DOWN: float = 0.665
 const GRAPH_END: float = 0.956
@@ -38,27 +41,32 @@ const TAB_GAP: float = 0.03
 const TITLE_CAP: float = 0.034
 const NAME_CAP: float = 0.018
 const TAB_CAP: float = 0.0165
+
 const HEAD_CAP: float = 0.015
 const CAP: float = 0.0155
 const HINT_CAP: float = 0.0135
+
 const FIGURE_CAP: float = 0.027
 const SMALL_CAP: float = 0.0122
 
 const SLIDER_FROM: float = 0.24
 const SLIDER_WIDE: float = 0.18
 const ARROW_SHARE: float = 0.024
+
 const BAR_SHARE: float = 0.005
 const KNOB_SHARE: float = 0.0072
 const TICK_SHARE: float = 0.016
+
 const GRAB_SHARE: float = 0.012
 const DOT_SHARE: float = 0.0036
 
 const TEXT_COLOR: Color = Color(HudStyle.INK, 0.94)
 const SOFT_COLOR: Color = Color(HudStyle.INK, 0.66)
 const HINT_COLOR: Color = Color(HudStyle.INK, 0.5)
-const OFF_COLOR: Color = Color(HudStyle.INK, 0.28)
+
 const TRACK_COLOR: Color = Color(HudStyle.INK, 0.16)
 const RULE_COLOR: Color = Color(HudStyle.INK, 0.08)
+
 const WORSE_COLOR: Color = Color(0.93, 0.5, 0.43)
 
 var setup: CarSetup
@@ -241,8 +249,10 @@ func _draw_rows(
 	zones: Array[Rect2],
 ) -> void:
 	var tall: float = canvas.size.y
+
 	var left: float = tall * LEFT_SHARE
 	var wide: float = tall * COLUMN_SHARE
+
 	var line: float = tall * LINE_SHARE
 	var pad: float = tall * PAD_SHARE
 
@@ -396,6 +406,7 @@ func _draw_actions(
 	zones: Array[Rect2],
 ) -> void:
 	var tall: float = canvas.size.y
+
 	var left: float = tall * LEFT_SHARE
 	var pad: float = tall * PAD_SHARE
 	var line: float = tall * LINE_SHARE * 1.25
@@ -414,6 +425,7 @@ func _draw_actions(
 		var cap: float = tall * CAP * (1.35 if id == &"drive" else 1.05)
 		var word: String = ACTION_NAMES[id]
 		var font: Font = slanted if id == &"drive" else HudStyle.FONT
+
 		var wide: float = HudStyle.text_width(word, font, cap)
 		var row := Rect2(at - pad, tall * ACTIONS_DOWN - line * 0.5, wide + pad * 2.0, line)
 
@@ -438,6 +450,7 @@ func _draw_figures(canvas: Control, slanted: Font, shown: float) -> void:
 
 	var picks: Array = SHOWN[TuneCatalog.TABS[tab]["name"]]
 	var slot: float = wide / picks.size()
+
 	var fit: float = clampf(wide / (tall * 0.8), 0.6, 1.0)
 	var top: float = tall * FIGURES_DOWN
 
@@ -456,6 +469,7 @@ func _draw_figures(canvas: Control, slanted: Font, shown: float) -> void:
 
 		var big: float = tall * FIGURE_CAP * fit
 		var small: float = tall * SMALL_CAP * fit
+
 		var gap: float = tall * 0.005
 		var from := Vector2(at, top + tall * 0.035)
 		_write(canvas, value, slanted, big, _faded(TEXT_COLOR, shown), from)
@@ -476,6 +490,7 @@ func _draw_figures(canvas: Control, slanted: Font, shown: float) -> void:
 		var better: bool = (by > 0.0) == figure[4]
 		var change: String = ("+" if by > 0.0 else "") + places % by
 		var color: Color = HudStyle.ACCENT if better else WORSE_COLOR
+
 		var below := Vector2(at, top + tall * 0.065)
 		_write(canvas, change, HudStyle.FONT, tall * SMALL_CAP, _faded(color, shown), below)
 

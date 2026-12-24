@@ -121,6 +121,7 @@ class ShapePainter extends Control:
 class Painter extends Control:
 	var rpm_max: float = 8000.0
 	var redline: float = 7000.0
+
 	var speed_max: float = 240.0
 	var unit: String = "km/h"
 

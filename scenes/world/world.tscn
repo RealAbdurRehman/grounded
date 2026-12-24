@@ -31,27 +31,45 @@
 [ext_resource type="ArrayMesh" uid="uid://d0aa1fc5miw44" path="res://resources/terrain/river_water.res" id="35_j0rhc"]
 [ext_resource type="Script" uid="uid://blnkxqxtc3onj" path="res://scripts/world/water_area.gd" id="36_0wrxw"]
 [ext_resource type="ArrayMesh" uid="uid://c7v47v7w05n4m" path="res://resources/terrain/lake_water.res" id="37_lakew"]
+[ext_resource type="Shader" uid="uid://csi0xteax5a1p" path="res://shaders/world/sky.gdshader" id="sky_shader"]
+[ext_resource type="Texture2D" uid="uid://cf3cpmq3v22hx" path="res://assets/textures/sky/clouds.png" id="sky_clouds"]
+[ext_resource type="Script" path="res://scripts/world/grass.gd" id="90_grass"]
 
-[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_sygq6"]
-sky_top_color = Color(0.2, 0.42, 0.76, 1)
-sky_horizon_color = Color(0.7, 0.8, 0.92, 1)
-sky_curve = 0.17
-ground_bottom_color = Color(0.42, 0.48, 0.55, 1)
-ground_horizon_color = Color(0.64, 0.74, 0.86, 1)
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_sky"]
+shader = ExtResource("sky_shader")
+shader_parameter/cloud_map = ExtResource("sky_clouds")
+shader_parameter/top_color = Color(0.247, 0.397, 0.628, 1)
+shader_parameter/horizon_color = Color(0.64, 0.79, 0.95, 1)
+shader_parameter/ground_color = Color(0.5, 0.53, 0.54, 1)
+shader_parameter/horizon_reach = 3.2
+shader_parameter/sun_tint = Color(1, 0.9, 0.7, 1)
+shader_parameter/cloud_lit = Color(1, 0.97, 0.93, 1)
+shader_parameter/cloud_dark = Color(0.6, 0.69, 0.84, 1)
+shader_parameter/cloud_edge = 0.4
+shader_parameter/cloud_amount = 0.92
+shader_parameter/cloud_scale = 0.17
+shader_parameter/wisp_amount = 0.4
 
 [sub_resource type="Sky" id="Sky_0wrxw"]
-sky_material = SubResource("ProceduralSkyMaterial_sygq6")
+sky_material = SubResource("ShaderMaterial_sky")
 
 [sub_resource type="Environment" id="Environment_cmg7y"]
 background_mode = 2
 sky = SubResource("Sky_0wrxw")
+tonemap_mode = 4
+tonemap_exposure = 1.34
+tonemap_agx_contrast = 1.3
 fog_enabled = true
-fog_light_color = Color(0.64, 0.74, 0.88, 1)
-fog_density = 0.0011
+fog_light_color = Color(0.59, 0.66, 0.79, 1)
+fog_density = 0.0005
 fog_sky_affect = 0.0
 adjustment_enabled = true
-adjustment_contrast = 1.06
-adjustment_saturation = 1.12
+adjustment_contrast = 1.04
+adjustment_saturation = 0.93
+ambient_light_source = 3
+ambient_light_color = Color(0.62, 0.7, 0.85, 1)
+ambient_light_sky_contribution = 0.85
+ambient_light_energy = 1.08
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_ovomx"]
 render_priority = 0
@@ -60,7 +78,7 @@ shader_parameter/markings_tex = ExtResource("13_vpa7e")
 shader_parameter/albedo_tex = ExtResource("12_6dbdd")
 shader_parameter/normal_tex = ExtResource("14_8w2e3")
 shader_parameter/orm_tex = ExtResource("15_qx2iy")
-shader_parameter/tint = Color(1, 0.98, 0.95, 1)
+shader_parameter/tint = Color(0.91, 0.95, 1, 1)
 shader_parameter/tile_m = 6.0
 shader_parameter/paint_brightness = 0.8
 shader_parameter/paint_roughness = 0.6
@@ -152,13 +170,13 @@ seamless = true
 
 [sub_resource type="Terrain3DMaterial" id="Terrain3DMaterial_1cxds"]
 _shader_parameters = {
-&"blend_sharpness": 0.6,
+&"blend_sharpness": 0.3,
 &"cliff_projection": null,
 &"distant_normal_scale": null,
 &"general_uniforms": null,
 &"macro_variation": null,
-&"macro_variation1": Color(0.88, 0.93, 0.84, 1),
-&"macro_variation2": Color(1, 0.94, 0.82, 1),
+&"macro_variation1": Color(0.8, 0.9, 0.74, 1),
+&"macro_variation2": Color(1.1, 0.99, 0.76, 1),
 &"macro_variation_slope": null,
 &"noise1_offset": null,
 &"noise1_scale": null,
@@ -201,10 +219,12 @@ target_vehicle = NodePath("../Vehicle")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="Environment" unique_id=693083471]
 transform = Transform3D(0.86337197, 0.2312932, -0.44843322, 0, 0.88874686, 0.45839843, 0.50456804, -0.39576834, 0.7673191, 0, 0, 0)
-light_color = Color(0.9098039, 0.9529412, 1, 1)
-light_energy = 2.45
+light_color = Color(1, 0.95, 0.87, 1)
+light_energy = 3.1
 shadow_enabled = true
 script = ExtResource("3_3uhky")
+compatibility_color = Color(1, 0.94, 0.85, 1)
+compatibility_energy = 1.08
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="Environment" unique_id=1054292808]
 environment = SubResource("Environment_cmg7y")
@@ -1924,3 +1944,7 @@ top_level = true
 metadata/_edit_lock_ = true
 
 [editable path="Telemetry"]
+
+[node name="Grass" type="Node3D" parent="."]
+script = ExtResource("90_grass")
+height_m = 0.17

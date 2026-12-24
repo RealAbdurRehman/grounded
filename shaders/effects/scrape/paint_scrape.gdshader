@@ -9,6 +9,7 @@ uniform sampler2D noise_tex : filter_linear_mipmap_anisotropic, repeat_enable;
 
 uniform vec3 volume_origin;
 uniform vec3 volume_cells = vec3(1.0);
+
 uniform float cell_m = 0.05;
 uniform float depth_m = 0.09;
 
@@ -16,9 +17,12 @@ uniform bool trim = false;
 
 uniform vec3 haze_color : source_color = vec3(0.74, 0.77, 0.8);
 uniform vec3 scuff_color : source_color = vec3(0.86, 0.87, 0.88);
+
 uniform vec3 primer_color : source_color = vec3(0.72, 0.71, 0.68);
 uniform vec3 metal_color : source_color = vec3(0.66, 0.64, 0.61);
+
 uniform vec3 grime_color : source_color = vec3(0.11, 0.1, 0.095);
+
 uniform vec3 trim_scuff_color : source_color = vec3(0.5, 0.5, 0.49);
 uniform vec3 trim_under_color : source_color = vec3(0.33, 0.33, 0.32);
 uniform vec3 trim_raw_color : source_color = vec3(0.15, 0.15, 0.15);

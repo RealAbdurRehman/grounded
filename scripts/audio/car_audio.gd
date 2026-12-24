@@ -117,6 +117,7 @@ func _init(vehicle: Vehicle) -> void:
 func _ready() -> void:
 	var body := _vehicle.get_node_or_null(^"Body") as CarBody
 	var definition: CarDefinition = body.definition if body != null else null
+
 	var voice: CarDefinition = _vehicle.get_meta(CarBuild.VOICE_META, definition)
 	var bank: EngineBank = EngineBank.of(voice)
 	if bank == null:

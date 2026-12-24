@@ -132,6 +132,7 @@ var _racer_bag: Array[int] = []
 
 var _tick: int = 0
 var _ready_to_drive: bool = false
+
 var _made: int = 0
 var _scene_count: int = 0
 

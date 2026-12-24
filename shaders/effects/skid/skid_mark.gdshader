@@ -19,6 +19,7 @@ const float FADE_FROM = 0.85;
 
 const float STREAK_REPEAT_M = 3.0;
 const float RIB_AT = 0.42;
+
 const float START_FADE_M = 0.3;
 const int BIAS_LEVELS = 5;
 

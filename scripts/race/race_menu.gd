@@ -54,6 +54,7 @@ const PROMPT_DOWN_SHARE: float = 0.87
 
 const FLASH_S: float = 1.0
 const FLASH_FADE_S: float = 0.3
+
 const FADE_IN_S: float = 0.18
 const HUD_FADE_S: float = 0.25
 
@@ -66,6 +67,7 @@ const OFF_COLOR: Color = Color(HudStyle.INK, 0.3)
 var _canvas: Control
 var _box: StyleBoxFlat = HudStyle.key_box()
 var _slanted: FontVariation
+
 var _title_share: float = TITLE_CAP_SHARE
 var _column_share: float = COLUMN_SHARE
 

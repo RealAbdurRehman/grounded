@@ -44,6 +44,7 @@ var model: AICarModel
 var throttle: float = 0.0
 var brake: float = 0.0
 var handbrake: float = 0.0
+
 var steer: float = 0.0
 
 var reversing: bool = false

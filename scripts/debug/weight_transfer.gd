@@ -67,6 +67,7 @@ func _measure_geometry() -> void:
 
 	var front_left: Wheel = vehicle.axles[0][0]
 	var front_right: Wheel = vehicle.axles[0][1]
+
 	var rear_left: Wheel = vehicle.axles[1][0]
 	var rear_right: Wheel = vehicle.axles[1][1]
 
@@ -76,6 +77,7 @@ func _measure_geometry() -> void:
 
 	var fl: Vector3 = vehicle.to_local(front_left.global_position)
 	var fr: Vector3 = vehicle.to_local(front_right.global_position)
+
 	var rl: Vector3 = vehicle.to_local(rear_left.global_position)
 	var rr: Vector3 = vehicle.to_local(rear_right.global_position)
 

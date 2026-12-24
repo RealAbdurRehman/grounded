@@ -140,7 +140,7 @@ lod0_range = 70.0
 
 [sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_reylp"]
 name = "Grass"
-albedo_color = Color(0.86, 0.9, 0.74, 1)
+albedo_color = Color(0.88, 0.91, 0.76, 1)
 albedo_texture = ExtResource("11_c6iry")
 normal_texture = ExtResource("12_5njd5")
 ao_strength = 0.6
@@ -150,7 +150,7 @@ detiling_shift = 0.15
 [sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_yyi66"]
 name = "Grass Green"
 id = 1
-albedo_color = Color(0.8, 0.86, 0.72, 1)
+albedo_color = Color(0.82, 0.88, 0.74, 1)
 albedo_texture = ExtResource("13_1378y")
 normal_texture = ExtResource("14_acwuc")
 ao_strength = 0.6
@@ -206,7 +206,7 @@ detiling_shift = 0.15
 [sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_uus6k"]
 name = "Rock"
 id = 6
-albedo_color = Color(0.56, 0.54, 0.5, 1)
+albedo_color = Color(0.66, 0.61, 0.54, 1)
 albedo_texture = ExtResource("23_6x5ae")
 normal_texture = ExtResource("24_lxbnf")
 ao_strength = 0.6

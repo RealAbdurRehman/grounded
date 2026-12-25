@@ -10,6 +10,13 @@ const COLUMNS: Array[Dictionary] = [
 			&"esc": "Stability control",
 			&"units": "Speed units",
 		},
+		"World": {
+			&"tire_wear": "Tire wear",
+			&"tire_heat": "Tire temperature",
+			&"wind": "Wind",
+			&"weather": "Weather",
+			&"damage": "Damage",
+		},
 	},
 	{
 		"Audio": {

@@ -243,6 +243,10 @@ func alpha_peak() -> float:
 func _step_tire_state(delta: float, rolling_w: float, sliding_w: float, speed: float) -> void:
 	var ambient_c: float = Atmosphere.config.air_temperature_c
 
+	if detached:
+		inflation.update(tire_model, thermal.cavity_c, normal_load_n)
+		return
+
 	wear.step(tire_model, tire_area_scale(), sliding_w, delta)
 
 	if not tire_model.temperature_enabled:
@@ -276,7 +280,15 @@ func _step_tire_state(delta: float, rolling_w: float, sliding_w: float, speed: f
 		road_w_k,
 	)
 
-	inflation.update(tire_model, thermal.cavity_c, normal_load_n)
+	var air_inside_c: float = thermal.cavity_c
+
+	if not GameSettings.tire_heat():
+		thermal.grip_factor = 1.0
+		thermal.rolling_factor = 1.0
+
+		air_inside_c = ambient_c
+
+	inflation.update(tire_model, air_inside_c, normal_load_n)
 
 
 func rolling_radius_m() -> float:
@@ -386,6 +398,14 @@ func settle() -> void:
 
 	_stick_x = 0.0
 	_stick_y = 0.0
+
+
+func renew_tire() -> void:
+	thermal.start(tire_model, Atmosphere.config.air_temperature_c)
+	wear.start(tire_model)
+
+	inflation.air_left = 1.0
+	inflation.update(tire_model, thermal.cavity_c, normal_load_n)
 
 
 func detach() -> void:

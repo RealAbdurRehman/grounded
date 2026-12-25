@@ -157,7 +157,7 @@ func _on_crash(points: PackedVector3Array, _push: Vector3, delta_v: float) -> vo
 		var tail_db: float = level_db + TAIL_DB + (3.0 if size == "heavy" else 0.0)
 		_later(TAIL_LAG_S, _pick("tail"), at, tail_db, randf_range(0.9, 1.05) * heavy)
 
-	if delta_v >= GLASS_FROM_MPS:
+	if delta_v >= GLASS_FROM_MPS and GameSettings.body_damage():
 		var chance: float = clampf(inverse_lerp(GLASS_FROM_MPS, FULL_MPS, delta_v), 0.3, 1.0)
 		if randf() < chance:
 			var kind: String = "glass_big" if delta_v >= BIG_GLASS_MPS else "glass_small"

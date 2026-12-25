@@ -100,7 +100,7 @@ func on_crash(points: PackedVector3Array, _push: Vector3, delta_v: float) -> voi
 		(delta_v * delta_v - CarDamage.MIN_DELTA_V_MPS * CarDamage.MIN_DELTA_V_MPS)
 		/ (CarDamage.FULL_DELTA_V_MPS * CarDamage.FULL_DELTA_V_MPS)
 	)
-	if points.is_empty() or energy <= 0.0:
+	if points.is_empty() or energy <= 0.0 or not GameSettings.body_damage():
 		return
 
 	var middle: Vector3 = Vector3.ZERO

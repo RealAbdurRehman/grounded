@@ -632,7 +632,9 @@ func _start_crashes() -> void:
 
 	for crash in crashes:
 		crashed.emit(crash["points"], crash["push"], crash["delta_v"])
-		_start_job(crash["points"], crash["push"], crash["delta_v"] * crash["gain"])
+
+		if GameSettings.body_damage():
+			_start_job(crash["points"], crash["push"], crash["delta_v"] * crash["gain"])
 
 
 func _start_job(points: PackedVector3Array, push: Vector3, delta_v: float) -> void:

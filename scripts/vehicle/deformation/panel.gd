@@ -161,6 +161,9 @@ func _init(car: RigidBody3D, model: Node3D, definitions: Array[CarPanel]) -> voi
 
 
 func on_crash(points: PackedVector3Array, push: Vector3, delta_v: float) -> void:
+	if not GameSettings.body_damage():
+		return
+
 	delta_v = minf(delta_v, _slowed_by().length() * SLOWED_RATIO + SLOWED_SLACK_MPS)
 
 	var area: PackedVector3Array = (_car as RoadCar).deformer._probe(points, push)
@@ -180,6 +183,9 @@ func on_crash(points: PackedVector3Array, push: Vector3, delta_v: float) -> void
 
 
 func on_piece_pushed(piece_name: String, impulse_ns: float) -> void:
+	if not GameSettings.body_damage():
+		return
+
 	for state in panels:
 		var def: CarPanel = state.def
 		if def.touch_piece != piece_name or def.touch_limit_ns <= 0.0:

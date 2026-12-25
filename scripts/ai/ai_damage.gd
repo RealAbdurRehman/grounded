@@ -41,6 +41,18 @@ var _wrecks: Dictionary[AICar, Wreck] = { }
 var _threaded: bool = OS.has_feature("threads")
 
 
+func _ready() -> void:
+	add_to_group(GameSettings.GROUP)
+
+
+func apply_setting(id: StringName) -> void:
+	if id != &"damage" or GameSettings.part_damage():
+		return
+
+	for car in _of_car:
+		repair(car)
+
+
 func add_model(model: AICarModel) -> void:
 	var kind := Kind.new()
 	kind.model = model
@@ -292,7 +304,8 @@ func _on_hit(
 	from_car: bool,
 	car: AICar,
 ) -> void:
-	car.wear = minf(car.wear + maxf(delta_v - WEAR_FREE_MPS, 0.0) / WEAR_FULL_MPS, 1.0)
+	if GameSettings.part_damage():
+		car.wear = minf(car.wear + maxf(delta_v - WEAR_FREE_MPS, 0.0) / WEAR_FULL_MPS, 1.0)
 
 	var gain: float = CarDeformer.CAR_HIT_GAIN if from_car else 1.0
 	if delta_v * gain <= CarDeformer.DENT_FROM_MPS:

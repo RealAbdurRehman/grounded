@@ -17,6 +17,7 @@ const COLUMNS: Array[Dictionary] = [
 		"Car and camera": {
 			"Repair car": ["R"],
 			"Unflip car": ["F"],
+			"Tire status": ["Tab"],
 			"Cockpit view": ["C"],
 			"Look around": ["Mouse"],
 		},

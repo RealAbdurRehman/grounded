@@ -646,7 +646,7 @@ func _step_engine(frame: Transform3D, delta: float, gravity: float) -> void:
 		if not engine_drowned and _under_s >= DROWN_S:
 			engine_drowned = true
 
-			if _vehicle.engine_node.current_rpm > HYDROLOCK_RPM:
+			if _vehicle.engine_node.current_rpm > HYDROLOCK_RPM and GameSettings.part_damage():
 				var mechanical: MechanicalDamage = _vehicle.mechanical_damage
 				mechanical.break_part(MechanicalDamage.Part.ENGINE)
 				mechanical.break_part(MechanicalDamage.Part.ENGINE)

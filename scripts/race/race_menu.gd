@@ -100,6 +100,7 @@ var _flash_s: float = 0.0
 var _shown_s: float = 0.0
 var _leaving_s: float = 0.0
 var _hud_share: float = 1.0
+var _covered: bool = false
 
 var _is_open: bool = false
 var _sheet: bool = false
@@ -252,6 +253,10 @@ func flash(text: String) -> void:
 	_canvas.queue_redraw()
 
 
+func cover_hud(covered: bool) -> void:
+	_covered = covered
+
+
 func _open(title: String, rows: Array[StringName], picked: int) -> void:
 	_title = title
 	_rows = rows
@@ -317,8 +322,9 @@ func _slide(x: float) -> void:
 
 
 func _fade_hud(delta: float) -> void:
-	var share: float = move_toward(_hud_share, 0.0 if _is_open else 1.0, delta / HUD_FADE_S)
-	if share == _hud_share:
+	var hidden: bool = _is_open or _covered
+	var share: float = move_toward(_hud_share, 0.0 if hidden else 1.0, delta / HUD_FADE_S)
+	if share == _hud_share and not _covered:
 		return
 
 	_hud_share = share
@@ -500,10 +506,10 @@ func _draw_canvas() -> void:
 	var beneath: float = smoothstep(0.0, 1.0, _hud_share)
 
 	if not _prompt.is_empty():
-		_draw_prompt(view, beneath if is_open() else shown)
+		_draw_prompt(view, beneath if is_open() else shown * beneath)
 
 	if _flash_s > 0.0 and not _flash.is_empty():
-		_draw_flash(view, beneath)
+		_draw_flash(view, 1.0 if _covered and not is_open() else beneath)
 
 	if is_open():
 		_draw_panel(view, shown)

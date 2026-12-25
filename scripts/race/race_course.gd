@@ -132,6 +132,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 
 
+func cover_hud(covered: bool) -> void:
+	if _menu != null:
+		_menu.cover_hud(covered)
+
+
 func _load() -> void:
 	var scene: Node = get_tree().current_scene
 	if scene == null:

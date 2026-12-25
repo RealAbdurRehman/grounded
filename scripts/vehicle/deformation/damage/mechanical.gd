@@ -248,7 +248,7 @@ func _init(vehicle: Vehicle) -> void:
 
 
 func on_crash(points: PackedVector3Array, push: Vector3, delta_v: float) -> void:
-	if points.is_empty():
+	if points.is_empty() or not GameSettings.part_damage():
 		return
 
 	delta_v = minf(delta_v, _slowed_by().length() * SLOWED_RATIO + SLOWED_SLACK_MPS)
@@ -329,7 +329,7 @@ func step(delta: float) -> void:
 	_history[_head] = _vehicle.linear_velocity
 	_head = (_head + 1) % HISTORY_TICKS
 
-	if _clock > SPAWN_SAFE_S:
+	if _clock > SPAWN_SAFE_S and GameSettings.part_damage():
 		_belly_strikes(delta)
 
 	_step_cooling(delta)
@@ -791,7 +791,7 @@ func _step_aero() -> void:
 	lift_front = 0.0
 	lift_rear = 0.0
 
-	if _vehicle.panel_damage == null:
+	if _vehicle.panel_damage == null or not GameSettings.part_damage():
 		return
 
 	for state in _vehicle.panel_damage.panels:

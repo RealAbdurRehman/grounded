@@ -201,6 +201,10 @@ func _ready() -> void:
 	course.fielded.connect(minimap.show_rivals)
 	add_child(course)
 
+	var tires := TireHud.new(self)
+	tires.toggled.connect(course.cover_hud)
+	add_child(tires)
+
 	add_child(LoadingScreen.new(self))
 
 
@@ -368,7 +372,10 @@ func _move_clear(pose: Transform3D) -> void:
 	damage.protect(UNFLIP_SAFE_MS)
 
 
-func apply_setting(_id: StringName) -> void:
+func apply_setting(id: StringName) -> void:
+	if id == &"damage":
+		_undo_damage()
+
 	if assists_config != null:
 		assists_config.abs_enabled = GameSettings.pick(&"abs", _factory_assists.abs_enabled)
 		assists_config.tcs_enabled = GameSettings.pick(&"tcs", _factory_assists.tcs_enabled)
@@ -383,6 +390,20 @@ func apply_setting(_id: StringName) -> void:
 
 		2:
 			drivetrain_node.transmission_type = Drivetrain.TransmissionType.MANUAL_SEQUENTIAL
+
+
+func repair_tire(wheel: Wheel) -> void:
+	wheel_damage.repair_wheel(wheel)
+	wheel.renew_tire()
+
+
+func _undo_damage() -> void:
+	if not GameSettings.body_damage():
+		damage.reset()
+
+	elif not GameSettings.part_damage():
+		wheel_damage.repair()
+		mechanical_damage.repair()
 
 
 func _take_settings() -> void:

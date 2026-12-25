@@ -207,7 +207,7 @@ func repair() -> void:
 
 
 func on_crash(points: PackedVector3Array, push: Vector3, delta_v: float) -> void:
-	if points.is_empty():
+	if points.is_empty() or not GameSettings.body_damage():
 		return
 
 	var carried: Vector3 = _carried()

@@ -468,41 +468,51 @@ func _put_wheel_back(state: WheelState) -> void:
 
 func repair() -> void:
 	for state in states:
-		_put_wheel_back(state)
+		_repair_state(state)
 
-		state.swing_rad = 0.0
-		state.lean_rad = 0.0
-		state.sideways_m = 0.0
 
-		state.sag_m = 0.0
-		state.setback_m = 0.0
-		state.crumple = Vector3.ZERO
+func repair_wheel(wheel: Wheel) -> void:
+	for state in states:
+		if state.wheel == wheel:
+			_repair_state(state)
 
-		state.tilt_rad = 0.0
 
-		state.air = 1.0
-		state.leak_per_s = 0.0
-		state.burst = false
+func _repair_state(state: WheelState) -> void:
+	_put_wheel_back(state)
 
-		state.worst_n = 0.0
-		state.pull = 0.0
-		state.bottom_mps = 0.0
+	state.swing_rad = 0.0
+	state.lean_rad = 0.0
+	state.sideways_m = 0.0
 
-		state.well_give_m = 0.0
-		state.well_due = false
-		state.landed_clock = -INF
+	state.sag_m = 0.0
+	state.setback_m = 0.0
+	state.crumple = Vector3.ZERO
 
-		state.strike_n = Vector3.ZERO
-		state.strike_spot = Vector3.ZERO
+	state.tilt_rad = 0.0
 
-		state.carve_due = false
-		state.carved_center = Vector3.INF
+	state.air = 1.0
+	state.leak_per_s = 0.0
+	state.burst = false
 
-		state.strength = _roll_strength()
-		state.tire_strength = _roll_strength()
+	state.worst_n = 0.0
+	state.pull = 0.0
+	state.bottom_mps = 0.0
 
-		_apply(state)
-		state.wheel.inflation.air_left = 1.0
+	state.well_give_m = 0.0
+	state.well_due = false
+	state.landed_clock = -INF
+
+	state.strike_n = Vector3.ZERO
+	state.strike_spot = Vector3.ZERO
+
+	state.carve_due = false
+	state.carved_center = Vector3.INF
+
+	state.strength = _roll_strength()
+	state.tire_strength = _roll_strength()
+
+	_apply(state)
+	state.wheel.inflation.air_left = 1.0
 
 
 func _land(state: WheelState, speed_mps: float) -> void:
@@ -519,7 +529,7 @@ func _land(state: WheelState, speed_mps: float) -> void:
 	_load(state, spot, Vector3.UP, force, false)
 
 	var give: float = minf((speed_mps - LAND_SAFE_MPS) * WELL_GIVE_PER_MPS, WELL_GIVE_MAX_M)
-	if give > state.well_give_m:
+	if give > state.well_give_m and GameSettings.body_damage():
 		state.well_give_m = give
 		state.well_due = true
 
@@ -531,6 +541,9 @@ func _load(
 	force_n: float,
 	can_tear: bool = true,
 ) -> void:
+	if not GameSettings.part_damage():
+		return
+
 	force_n /= _suspension_strength
 	state.worst_n = maxf(state.worst_n, force_n)
 

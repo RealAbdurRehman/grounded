@@ -28,7 +28,8 @@ func start(tire: Tire) -> void:
 
 
 func step(tire: Tire, area_scale: float, sliding_w: float, delta: float) -> void:
-	if not tire.wear_enabled:
+	var pace: float = GameSettings.tire_wear_rate()
+	if not tire.wear_enabled or pace <= 0.0:
 		reset_factors()
 
 		return
@@ -42,7 +43,7 @@ func step(tire: Tire, area_scale: float, sliding_w: float, delta: float) -> void
 	var power_w: float = clampf(sliding_w, 0.0, MAX_SLIDING_W) if is_finite(sliding_w) else 0.0
 
 	var mm_per_joule: float = tire.wear_mm_per_mj * 0.000001 / maxf(area_scale, 0.05)
-	var lost_mm: float = power_w * delta * mm_per_joule * maxf(tire.wear_rate_scale, 0.0)
+	var lost_mm: float = power_w * delta * mm_per_joule * maxf(tire.wear_rate_scale, 0.0) * pace
 
 	lost_mm = minf(lost_mm, tread_mm)
 	tread_mm -= lost_mm

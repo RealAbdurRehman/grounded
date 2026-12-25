@@ -528,7 +528,7 @@ func _raise_dust(spot: Spot, touch: Touch, delta: float) -> void:
 
 func _rub_body(key: Variant, touch: Touch, delta: float) -> void:
 	var amount: float = _wear_of(key, touch, delta)
-	if amount <= 0.0:
+	if amount <= 0.0 or not GameSettings.body_damage():
 		return
 
 	var to_car: Transform3D = _vehicle.global_transform.affine_inverse()
@@ -614,7 +614,7 @@ func _panels(delta: float) -> void:
 
 func _rub_panel(key: Variant, panel: PanelDamage.PanelState, touch: Touch, delta: float) -> void:
 	var amount: float = _wear_of(key, touch, delta)
-	if amount <= 0.0:
+	if amount <= 0.0 or not GameSettings.body_damage():
 		return
 
 	if _pieces.is_empty():

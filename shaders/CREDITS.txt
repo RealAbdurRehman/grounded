@@ -1,7 +1,0 @@
-shaders/world/terrain3d_look.gdshaderinc
-Texturing from the Terrain3D v1.1.0 generated shader (MIT, Tokisan Games).
-Licence: addons/terrain_3d/LICENSE.txt
-
-shaders/world/tree_leaves.gdshader
-Copyright © 2026 CosmonautFrog - MIT License
-Two sided leaf cards that keep the CosmoTreeGen canopy normals on both faces.

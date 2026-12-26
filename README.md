@@ -119,4 +119,4 @@ Open Godot 4.7, click **Import**, and select the `project.godot` file in the clo
 
 ## AI Disclosure
 
-I made the car physics myself, using AI to help explain the car physics from my sources so I could turn them into code, and to help refactor and optimize it. Beyond that, I mostly used AI for shaders, effects like ruts and ripples, visuals like terrain, and a lot of optimizing and tuning. I also used it for things I had no idea how to make, like the AI cars and opponents.
+I made the car physics myself, using AI to help explain the car physics from my sources so I could turn them into code, and to help refactor and optimize it. Beyond that, I mostly used AI for shaders, effects like ruts and ripples, visuals for stuff like terrain, and a lot of optimizing and tuning. I also used it for things I had no idea how to make, like the AI cars and opponents.

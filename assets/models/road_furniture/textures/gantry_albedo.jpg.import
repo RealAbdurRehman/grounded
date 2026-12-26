@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://ce5i3v5jh7d6d"
 path.s3tc="res://.godot/imported/gantry_albedo.jpg-72424a5b885cd31fa5afe9c37b416ec5.s3tc.ctex"
+path.etc2="res://.godot/imported/gantry_albedo.jpg-72424a5b885cd31fa5afe9c37b416ec5.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/models/road_furniture/textures/gantry_albedo.jpg"
-dest_files=["res://.godot/imported/gantry_albedo.jpg-72424a5b885cd31fa5afe9c37b416ec5.s3tc.ctex"]
+dest_files=["res://.godot/imported/gantry_albedo.jpg-72424a5b885cd31fa5afe9c37b416ec5.s3tc.ctex", "res://.godot/imported/gantry_albedo.jpg-72424a5b885cd31fa5afe9c37b416ec5.etc2.ctex"]
 
 [params]
 

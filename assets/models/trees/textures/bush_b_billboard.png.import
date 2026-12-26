@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cx4dvxboihptc"
 path.s3tc="res://.godot/imported/bush_b_billboard.png-1c21ccd9b68352f630e2d9cd523afa9c.s3tc.ctex"
+path.etc2="res://.godot/imported/bush_b_billboard.png-1c21ccd9b68352f630e2d9cd523afa9c.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/models/trees/textures/bush_b_billboard.png"
-dest_files=["res://.godot/imported/bush_b_billboard.png-1c21ccd9b68352f630e2d9cd523afa9c.s3tc.ctex"]
+dest_files=["res://.godot/imported/bush_b_billboard.png-1c21ccd9b68352f630e2d9cd523afa9c.s3tc.ctex", "res://.godot/imported/bush_b_billboard.png-1c21ccd9b68352f630e2d9cd523afa9c.etc2.ctex"]
 
 [params]
 

@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://btopyb0ca0xd1"
 path.s3tc="res://.godot/imported/volkswagen_golf_39.png-d3463f33eb4e30bfa361057a83f98c14.s3tc.ctex"
+path.etc2="res://.godot/imported/volkswagen_golf_39.png-d3463f33eb4e30bfa361057a83f98c14.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/models/vehicles/volkswagen/golf/volkswagen_golf_39.png"
-dest_files=["res://.godot/imported/volkswagen_golf_39.png-d3463f33eb4e30bfa361057a83f98c14.s3tc.ctex"]
+dest_files=["res://.godot/imported/volkswagen_golf_39.png-d3463f33eb4e30bfa361057a83f98c14.s3tc.ctex", "res://.godot/imported/volkswagen_golf_39.png-d3463f33eb4e30bfa361057a83f98c14.etc2.ctex"]
 
 [params]
 

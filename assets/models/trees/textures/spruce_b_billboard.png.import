@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://hcijtarq6fao"
 path.s3tc="res://.godot/imported/spruce_b_billboard.png-d137fc6dc7e4f71dc3cd37094c7f72fb.s3tc.ctex"
+path.etc2="res://.godot/imported/spruce_b_billboard.png-d137fc6dc7e4f71dc3cd37094c7f72fb.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/models/trees/textures/spruce_b_billboard.png"
-dest_files=["res://.godot/imported/spruce_b_billboard.png-d137fc6dc7e4f71dc3cd37094c7f72fb.s3tc.ctex"]
+dest_files=["res://.godot/imported/spruce_b_billboard.png-d137fc6dc7e4f71dc3cd37094c7f72fb.s3tc.ctex", "res://.godot/imported/spruce_b_billboard.png-d137fc6dc7e4f71dc3cd37094c7f72fb.etc2.ctex"]
 
 [params]
 

@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://c1dmfi65d3i04"
 path.s3tc="res://.godot/imported/warning_signs_a.png-c5a06d921696a48b275f8e5da85b3888.s3tc.ctex"
+path.etc2="res://.godot/imported/warning_signs_a.png-c5a06d921696a48b275f8e5da85b3888.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/models/road_furniture/textures/warning_signs_a.png"
-dest_files=["res://.godot/imported/warning_signs_a.png-c5a06d921696a48b275f8e5da85b3888.s3tc.ctex"]
+dest_files=["res://.godot/imported/warning_signs_a.png-c5a06d921696a48b275f8e5da85b3888.s3tc.ctex", "res://.godot/imported/warning_signs_a.png-c5a06d921696a48b275f8e5da85b3888.etc2.ctex"]
 
 [params]
 

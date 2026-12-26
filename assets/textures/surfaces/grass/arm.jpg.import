@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://c7ma8ggfipg"
 path.s3tc="res://.godot/imported/arm.jpg-cfd68f7692ec5324d166d0cee27b3213.s3tc.ctex"
+path.etc2="res://.godot/imported/arm.jpg-cfd68f7692ec5324d166d0cee27b3213.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/surfaces/grass/arm.jpg"
-dest_files=["res://.godot/imported/arm.jpg-cfd68f7692ec5324d166d0cee27b3213.s3tc.ctex"]
+dest_files=["res://.godot/imported/arm.jpg-cfd68f7692ec5324d166d0cee27b3213.s3tc.ctex", "res://.godot/imported/arm.jpg-cfd68f7692ec5324d166d0cee27b3213.etc2.ctex"]
 
 [params]
 

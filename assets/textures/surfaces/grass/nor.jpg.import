@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://c4iuxf2c8214a"
 path.s3tc="res://.godot/imported/nor.jpg-e5d7e2b063c082e6469f6f5090326d92.s3tc.ctex"
+path.etc2="res://.godot/imported/nor.jpg-e5d7e2b063c082e6469f6f5090326d92.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/surfaces/grass/nor.jpg"
-dest_files=["res://.godot/imported/nor.jpg-e5d7e2b063c082e6469f6f5090326d92.s3tc.ctex"]
+dest_files=["res://.godot/imported/nor.jpg-e5d7e2b063c082e6469f6f5090326d92.s3tc.ctex", "res://.godot/imported/nor.jpg-e5d7e2b063c082e6469f6f5090326d92.etc2.ctex"]
 
 [params]
 

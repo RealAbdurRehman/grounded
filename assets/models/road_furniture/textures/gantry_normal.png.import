@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://kx5ue1hjetrc"
 path.s3tc="res://.godot/imported/gantry_normal.png-ea5e318d3e72ecb7c42d394a3880cffd.s3tc.ctex"
+path.etc2="res://.godot/imported/gantry_normal.png-ea5e318d3e72ecb7c42d394a3880cffd.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/models/road_furniture/textures/gantry_normal.png"
-dest_files=["res://.godot/imported/gantry_normal.png-ea5e318d3e72ecb7c42d394a3880cffd.s3tc.ctex"]
+dest_files=["res://.godot/imported/gantry_normal.png-ea5e318d3e72ecb7c42d394a3880cffd.s3tc.ctex", "res://.godot/imported/gantry_normal.png-ea5e318d3e72ecb7c42d394a3880cffd.etc2.ctex"]
 
 [params]
 

@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bhu77go163paf"
 path.s3tc="res://.godot/imported/concrete_alb_ht.webp-0e76cc999af95f630c39c7ffba55ae71.s3tc.ctex"
+path.etc2="res://.godot/imported/concrete_alb_ht.webp-0e76cc999af95f630c39c7ffba55ae71.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/terrain/concrete_alb_ht.webp"
-dest_files=["res://.godot/imported/concrete_alb_ht.webp-0e76cc999af95f630c39c7ffba55ae71.s3tc.ctex"]
+dest_files=["res://.godot/imported/concrete_alb_ht.webp-0e76cc999af95f630c39c7ffba55ae71.s3tc.ctex", "res://.godot/imported/concrete_alb_ht.webp-0e76cc999af95f630c39c7ffba55ae71.etc2.ctex"]
 
 [params]
 

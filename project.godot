@@ -18,9 +18,9 @@ config/icon="res://icon.svg"
 [autoload]
 
 DebugDraw="*uid://dxiv0d80avgqq"
-ImGuiRoot="*uid://dugmpnsxaagba"
 Atmosphere="*uid://ds6f0882p2i5g"
 RenderQuality="*res://scripts/world/render_quality.gd"
+ImGuiRoot="*uid://dugmpnsxaagba"
 
 [display]
 
@@ -135,5 +135,6 @@ common/physics_ticks_per_second=120
 rendering_device/driver.windows="d3d12"
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
+textures/vram_compression/import_etc2_astc=true
 anti_aliasing/quality/msaa_3d=2
 renderer/rendering_method.macos="mobile"

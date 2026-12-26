@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://d0lwtg0ukeeox"
 path.s3tc="res://.godot/imported/lexus_lc500_11.png-14bc906312d414cb1eff4910b1628a60.s3tc.ctex"
+path.etc2="res://.godot/imported/lexus_lc500_11.png-14bc906312d414cb1eff4910b1628a60.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/models/vehicles/lexus/lc500/lexus_lc500_11.png"
-dest_files=["res://.godot/imported/lexus_lc500_11.png-14bc906312d414cb1eff4910b1628a60.s3tc.ctex"]
+dest_files=["res://.godot/imported/lexus_lc500_11.png-14bc906312d414cb1eff4910b1628a60.s3tc.ctex", "res://.godot/imported/lexus_lc500_11.png-14bc906312d414cb1eff4910b1628a60.etc2.ctex"]
 
 [params]
 

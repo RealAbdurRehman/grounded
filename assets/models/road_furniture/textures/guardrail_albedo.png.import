@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://c0ck6xy6bip1x"
 path.s3tc="res://.godot/imported/guardrail_albedo.png-2c4994b4e77d5cd80861a403bcd73449.s3tc.ctex"
+path.etc2="res://.godot/imported/guardrail_albedo.png-2c4994b4e77d5cd80861a403bcd73449.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/models/road_furniture/textures/guardrail_albedo.png"
-dest_files=["res://.godot/imported/guardrail_albedo.png-2c4994b4e77d5cd80861a403bcd73449.s3tc.ctex"]
+dest_files=["res://.godot/imported/guardrail_albedo.png-2c4994b4e77d5cd80861a403bcd73449.s3tc.ctex", "res://.godot/imported/guardrail_albedo.png-2c4994b4e77d5cd80861a403bcd73449.etc2.ctex"]
 
 [params]
 

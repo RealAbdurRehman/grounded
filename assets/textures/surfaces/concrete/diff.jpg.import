@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://c0joxs4t1rr4e"
 path.s3tc="res://.godot/imported/diff.jpg-9629857ce355c966ef9a84bce2e5bcaf.s3tc.ctex"
+path.etc2="res://.godot/imported/diff.jpg-9629857ce355c966ef9a84bce2e5bcaf.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/surfaces/concrete/diff.jpg"
-dest_files=["res://.godot/imported/diff.jpg-9629857ce355c966ef9a84bce2e5bcaf.s3tc.ctex"]
+dest_files=["res://.godot/imported/diff.jpg-9629857ce355c966ef9a84bce2e5bcaf.s3tc.ctex", "res://.godot/imported/diff.jpg-9629857ce355c966ef9a84bce2e5bcaf.etc2.ctex"]
 
 [params]
 

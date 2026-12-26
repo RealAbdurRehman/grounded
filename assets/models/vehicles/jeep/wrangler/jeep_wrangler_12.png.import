@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://b646m5xabw006"
 path.s3tc="res://.godot/imported/jeep_wrangler_12.png-ca55bfe854b560aa7e3168723e51c849.s3tc.ctex"
+path.etc2="res://.godot/imported/jeep_wrangler_12.png-ca55bfe854b560aa7e3168723e51c849.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/models/vehicles/jeep/wrangler/jeep_wrangler_12.png"
-dest_files=["res://.godot/imported/jeep_wrangler_12.png-ca55bfe854b560aa7e3168723e51c849.s3tc.ctex"]
+dest_files=["res://.godot/imported/jeep_wrangler_12.png-ca55bfe854b560aa7e3168723e51c849.s3tc.ctex", "res://.godot/imported/jeep_wrangler_12.png-ca55bfe854b560aa7e3168723e51c849.etc2.ctex"]
 
 [params]
 

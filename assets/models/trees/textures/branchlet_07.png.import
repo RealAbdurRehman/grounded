@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bm0xr1e46pv1u"
 path.s3tc="res://.godot/imported/branchlet_07.png-ddf128c081070e8545794e830808356e.s3tc.ctex"
+path.etc2="res://.godot/imported/branchlet_07.png-ddf128c081070e8545794e830808356e.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/models/trees/textures/branchlet_07.png"
-dest_files=["res://.godot/imported/branchlet_07.png-ddf128c081070e8545794e830808356e.s3tc.ctex"]
+dest_files=["res://.godot/imported/branchlet_07.png-ddf128c081070e8545794e830808356e.s3tc.ctex", "res://.godot/imported/branchlet_07.png-ddf128c081070e8545794e830808356e.etc2.ctex"]
 
 [params]
 

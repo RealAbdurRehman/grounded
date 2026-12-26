@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bx42f06h2760q"
 path.s3tc="res://.godot/imported/concrete_nrm_rgh.webp-a6afaf9b7bbb204cf36e530e5436e876.s3tc.ctex"
+path.etc2="res://.godot/imported/concrete_nrm_rgh.webp-a6afaf9b7bbb204cf36e530e5436e876.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/terrain/concrete_nrm_rgh.webp"
-dest_files=["res://.godot/imported/concrete_nrm_rgh.webp-a6afaf9b7bbb204cf36e530e5436e876.s3tc.ctex"]
+dest_files=["res://.godot/imported/concrete_nrm_rgh.webp-a6afaf9b7bbb204cf36e530e5436e876.s3tc.ctex", "res://.godot/imported/concrete_nrm_rgh.webp-a6afaf9b7bbb204cf36e530e5436e876.etc2.ctex"]
 
 [params]
 

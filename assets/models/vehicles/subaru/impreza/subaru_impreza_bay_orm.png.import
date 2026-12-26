@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dottr616gec5n"
 path.s3tc="res://.godot/imported/subaru_impreza_bay_orm.png-3393518efb7642134396e9ea11d53d10.s3tc.ctex"
+path.etc2="res://.godot/imported/subaru_impreza_bay_orm.png-3393518efb7642134396e9ea11d53d10.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/models/vehicles/subaru/impreza/subaru_impreza_bay_orm.png"
-dest_files=["res://.godot/imported/subaru_impreza_bay_orm.png-3393518efb7642134396e9ea11d53d10.s3tc.ctex"]
+dest_files=["res://.godot/imported/subaru_impreza_bay_orm.png-3393518efb7642134396e9ea11d53d10.s3tc.ctex", "res://.godot/imported/subaru_impreza_bay_orm.png-3393518efb7642134396e9ea11d53d10.etc2.ctex"]
 
 [params]
 

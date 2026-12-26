@@ -363,9 +363,9 @@ func _read_slow() -> void:
 		_status.show_levels(_status_data.read())
 
 	for lamp in DashLamps.read(vehicle):
-		if lamp.kind == DashIcons.Icon.TEMPERATURE:
+		if lamp.kind == DashLamps.Icon.TEMPERATURE:
 			_temp_level = float(lamp.level)
-		elif lamp.kind == DashIcons.Icon.OIL:
+		elif lamp.kind == DashLamps.Icon.OIL:
 			_oil_level = float(lamp.level)
 
 		if lamp.level != DashLamps.Level.OFF:

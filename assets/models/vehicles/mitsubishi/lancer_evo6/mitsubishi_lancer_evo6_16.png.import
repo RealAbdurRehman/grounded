@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://h6euyau5cr6h"
 path.s3tc="res://.godot/imported/mitsubishi_lancer_evo6_16.png-295317839c06bc4fe516a7f3782753bb.s3tc.ctex"
+path.etc2="res://.godot/imported/mitsubishi_lancer_evo6_16.png-295317839c06bc4fe516a7f3782753bb.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/models/vehicles/mitsubishi/lancer_evo6/mitsubishi_lancer_evo6_16.png"
-dest_files=["res://.godot/imported/mitsubishi_lancer_evo6_16.png-295317839c06bc4fe516a7f3782753bb.s3tc.ctex"]
+dest_files=["res://.godot/imported/mitsubishi_lancer_evo6_16.png-295317839c06bc4fe516a7f3782753bb.s3tc.ctex", "res://.godot/imported/mitsubishi_lancer_evo6_16.png-295317839c06bc4fe516a7f3782753bb.etc2.ctex"]
 
 [params]
 

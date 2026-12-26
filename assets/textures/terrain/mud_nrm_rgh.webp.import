@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://djy17dk4xffos"
 path.s3tc="res://.godot/imported/mud_nrm_rgh.webp-0b520ff8b88ec9c31efa96789f0be5ae.s3tc.ctex"
+path.etc2="res://.godot/imported/mud_nrm_rgh.webp-0b520ff8b88ec9c31efa96789f0be5ae.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/terrain/mud_nrm_rgh.webp"
-dest_files=["res://.godot/imported/mud_nrm_rgh.webp-0b520ff8b88ec9c31efa96789f0be5ae.s3tc.ctex"]
+dest_files=["res://.godot/imported/mud_nrm_rgh.webp-0b520ff8b88ec9c31efa96789f0be5ae.s3tc.ctex", "res://.godot/imported/mud_nrm_rgh.webp-0b520ff8b88ec9c31efa96789f0be5ae.etc2.ctex"]
 
 [params]
 

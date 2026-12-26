@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dqiqn3fplj5yb"
 path.s3tc="res://.godot/imported/nissan_march_41.png-a10ac186e837b054fa7c72c24c7f26b5.s3tc.ctex"
+path.etc2="res://.godot/imported/nissan_march_41.png-a10ac186e837b054fa7c72c24c7f26b5.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/models/vehicles/nissan/march/nissan_march_41.png"
-dest_files=["res://.godot/imported/nissan_march_41.png-a10ac186e837b054fa7c72c24c7f26b5.s3tc.ctex"]
+dest_files=["res://.godot/imported/nissan_march_41.png-a10ac186e837b054fa7c72c24c7f26b5.s3tc.ctex", "res://.godot/imported/nissan_march_41.png-a10ac186e837b054fa7c72c24c7f26b5.etc2.ctex"]
 
 [params]
 

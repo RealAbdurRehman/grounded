@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://blfht1cu2p3sj"
 path.s3tc="res://.godot/imported/porsche_930_turbo_55.png-ce047e42f5232a41f7610108de3f8d5f.s3tc.ctex"
+path.etc2="res://.godot/imported/porsche_930_turbo_55.png-ce047e42f5232a41f7610108de3f8d5f.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/models/vehicles/porsche/930_turbo/porsche_930_turbo_55.png"
-dest_files=["res://.godot/imported/porsche_930_turbo_55.png-ce047e42f5232a41f7610108de3f8d5f.s3tc.ctex"]
+dest_files=["res://.godot/imported/porsche_930_turbo_55.png-ce047e42f5232a41f7610108de3f8d5f.s3tc.ctex", "res://.godot/imported/porsche_930_turbo_55.png-ce047e42f5232a41f7610108de3f8d5f.etc2.ctex"]
 
 [params]
 

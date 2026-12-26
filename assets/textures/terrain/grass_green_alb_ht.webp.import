@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://ds716kk1kb06g"
 path.s3tc="res://.godot/imported/grass_green_alb_ht.webp-20a619491071820c60479d327588574d.s3tc.ctex"
+path.etc2="res://.godot/imported/grass_green_alb_ht.webp-20a619491071820c60479d327588574d.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/terrain/grass_green_alb_ht.webp"
-dest_files=["res://.godot/imported/grass_green_alb_ht.webp-20a619491071820c60479d327588574d.s3tc.ctex"]
+dest_files=["res://.godot/imported/grass_green_alb_ht.webp-20a619491071820c60479d327588574d.s3tc.ctex", "res://.godot/imported/grass_green_alb_ht.webp-20a619491071820c60479d327588574d.etc2.ctex"]
 
 [params]
 

@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://b38d80ihag1kn"
 path.s3tc="res://.godot/imported/subaru_impreza_64.png-5dacbe28168f88d68c5472780f0d2021.s3tc.ctex"
+path.etc2="res://.godot/imported/subaru_impreza_64.png-5dacbe28168f88d68c5472780f0d2021.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/models/vehicles/subaru/impreza/subaru_impreza_64.png"
-dest_files=["res://.godot/imported/subaru_impreza_64.png-5dacbe28168f88d68c5472780f0d2021.s3tc.ctex"]
+dest_files=["res://.godot/imported/subaru_impreza_64.png-5dacbe28168f88d68c5472780f0d2021.s3tc.ctex", "res://.godot/imported/subaru_impreza_64.png-5dacbe28168f88d68c5472780f0d2021.etc2.ctex"]
 
 [params]
 

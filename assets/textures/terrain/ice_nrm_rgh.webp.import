@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://boh45q0t7502m"
 path.s3tc="res://.godot/imported/ice_nrm_rgh.webp-c55925489ccdff7bbde0d99f9031150e.s3tc.ctex"
+path.etc2="res://.godot/imported/ice_nrm_rgh.webp-c55925489ccdff7bbde0d99f9031150e.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/terrain/ice_nrm_rgh.webp"
-dest_files=["res://.godot/imported/ice_nrm_rgh.webp-c55925489ccdff7bbde0d99f9031150e.s3tc.ctex"]
+dest_files=["res://.godot/imported/ice_nrm_rgh.webp-c55925489ccdff7bbde0d99f9031150e.s3tc.ctex", "res://.godot/imported/ice_nrm_rgh.webp-c55925489ccdff7bbde0d99f9031150e.etc2.ctex"]
 
 [params]
 

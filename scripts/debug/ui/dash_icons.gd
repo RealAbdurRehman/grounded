@@ -1,17 +1,7 @@
 class_name DashIcons
 extends RefCounted
 
-enum Icon {
-	ENGINE,
-	TEMPERATURE,
-	OIL,
-	BRAKES,
-	STEERING,
-	GEARBOX,
-	AXLE,
-	SUSPENSION,
-	TIRE,
-}
+const Icon = DashLamps.Icon
 
 const SIZE_SCALE: float = 1.8
 const SEGMENTS: int = 20

@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dnssc10aty8uc"
 path.s3tc="res://.godot/imported/honda_civic_fd2_58.png-a2b5628689655e9d84cb3fe949d75ec1.s3tc.ctex"
+path.etc2="res://.godot/imported/honda_civic_fd2_58.png-a2b5628689655e9d84cb3fe949d75ec1.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/models/vehicles/honda/civic_fd2/honda_civic_fd2_58.png"
-dest_files=["res://.godot/imported/honda_civic_fd2_58.png-a2b5628689655e9d84cb3fe949d75ec1.s3tc.ctex"]
+dest_files=["res://.godot/imported/honda_civic_fd2_58.png-a2b5628689655e9d84cb3fe949d75ec1.s3tc.ctex", "res://.godot/imported/honda_civic_fd2_58.png-a2b5628689655e9d84cb3fe949d75ec1.etc2.ctex"]
 
 [params]
 

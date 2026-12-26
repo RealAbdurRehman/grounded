@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bum21u31q2qdk"
 path.s3tc="res://.godot/imported/grass_nrm_rgh.webp-b5af7b99bc714d03af7347f73f259449.s3tc.ctex"
+path.etc2="res://.godot/imported/grass_nrm_rgh.webp-b5af7b99bc714d03af7347f73f259449.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/terrain/grass_nrm_rgh.webp"
-dest_files=["res://.godot/imported/grass_nrm_rgh.webp-b5af7b99bc714d03af7347f73f259449.s3tc.ctex"]
+dest_files=["res://.godot/imported/grass_nrm_rgh.webp-b5af7b99bc714d03af7347f73f259449.s3tc.ctex", "res://.godot/imported/grass_nrm_rgh.webp-b5af7b99bc714d03af7347f73f259449.etc2.ctex"]
 
 [params]
 

@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dm03i2jucylwn"
 path.s3tc="res://.godot/imported/nor.jpg-85ed01274be3454c0cc2de364f570fcd.s3tc.ctex"
+path.etc2="res://.godot/imported/nor.jpg-85ed01274be3454c0cc2de364f570fcd.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/surfaces/asphalt/nor.jpg"
-dest_files=["res://.godot/imported/nor.jpg-85ed01274be3454c0cc2de364f570fcd.s3tc.ctex"]
+dest_files=["res://.godot/imported/nor.jpg-85ed01274be3454c0cc2de364f570fcd.s3tc.ctex", "res://.godot/imported/nor.jpg-85ed01274be3454c0cc2de364f570fcd.etc2.ctex"]
 
 [params]
 

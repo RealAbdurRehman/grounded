@@ -9,8 +9,11 @@
 <p align="center">
   <img src="./media/demo.gif" alt="Demo">
   <br>
-  <a href="">Live demo</a>
+  <a href="https://realabdurrehman.itch.io/grounded">Live demo</a>
 </p>
+
+> [!NOTE]
+> The web build is only a preview, with lower detail, performance, and long loading times. Grounded is meant to be played on desktop, so download it for the full experience.
 
 ## About
 
@@ -78,7 +81,7 @@ _Additional controls are listed in the in-game controls menu._
 
 - **Tire and grip model.** This was pretty much the hardest part to get right since the tires are what dictate how a car drives and feels in the end more than anything else. I had to do a ton of tuning and bug fixing to make things feel realistic.
 - **Damage.** Adding damage and deformation was fun but needed to be optimized a lot and it took a long time making it look somewhat convincing and good looking.
-- **Performance.** As always, performance was a really big issue. The to the AI cars, and all the other effects added up and optimizing them was difficult and time consuming.
+- **Performance.** As always, performance was a really big issue. The AI cars, and all the other effects added up and optimizing them was difficult and time consuming.
 - **Web export.** The browser export needed even more optimization, plus extra work to get things like the extensions running.
 
 ## Running Locally
